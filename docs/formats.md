@@ -424,20 +424,21 @@ A child node:
 
 ### What the class sees
 
-The class the `.form` names has its controls in scope in every instance method:
-`BtnSave.Text` is `this.BtnSave.Text`. A child at any depth is a name; a menu
-item (`this.MnuSave`), a part (`this.Clock`) and a control the code makes are
-not. `this.` stays for the form itself, its fields and its methods, and reaches
-a control too.
+The class the `.form` names has its controls and parts in scope in every
+instance method: `BtnSave.Text` is `this.BtnSave.Text`, and `Clock.Delay` is
+`this.Clock.Delay`. A child at any depth and a part in `components` are names;
+a menu item (`this.MnuSave`) and a control the code makes are not. `this.`
+reaches the form itself, its fields and its methods, and reaches a control or a
+part too.
 
 The name is **read-only** — `BtnSave = …`, `BtnSave++`, `delete BtnSave` and
-`for (BtnSave of …)` are refused when the file is compiled — while its
-properties are ordinary: `BtnSave.Text = …`, `delete BtnSave.Tag`. It is a
-scope, not a rewrite, so a parameter or local of the same name wins; a
-constructor, a `static` method and a class field initializer do not see the
-controls. A control may not take a name the project declares at top level or
-the runtime owns: it would shadow it, so the form refuses to load and the
-project check reports it.
+`for (BtnSave of …)` are refused when the file is compiled, and a part's name
+is the same — while its properties are ordinary: `BtnSave.Text = …`,
+`delete BtnSave.Tag`. It is a scope, not a rewrite, so a parameter or local of
+the same name wins; a constructor, a `static` method and a class field
+initializer do not see the controls. A control or part may not take a name the
+project declares at top level or the runtime owns: it would shadow it, so the
+form refuses to load and the project check reports it.
 
 **A file that is not a form is refused, not half-read.** The root has to be a
 JSON object: a list, a scalar or `null` is an error naming the file, not an

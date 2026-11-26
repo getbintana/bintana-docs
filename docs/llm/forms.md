@@ -95,7 +95,7 @@ Pure JSON. The loader knows no control in particular: it applies each entry of
 | `class` | the class this file belongs to. A class finds `<Class>.form` by name, anywhere in the tree |
 | `properties` | assigned to the form itself |
 | `menus` | the menu bar; forms only. See [Menus](#menus) |
-| `components` | the non-visual parts a form owns, forms only. Each entry is `{ "type", "name", "properties" }`; `type` is a `FormPart` class (`Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `SerialPort`, `UdpSocket`, `WebSocket` or `SmtpClient`), `name` is what the form reaches it by, and its handler is `<name>_<event>` |
+| `components` | the non-visual parts a form owns, forms only. Each entry is `{ "type", "name", "properties" }`; `type` is a `FormPart` class (`Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `SerialPort`, `UdpSocket`, `WebSocket` or `SmtpClient`), `name` is what the form reaches it by — bare in its methods, `this.<name>` anywhere else — and its handler is `<name>_<event>` |
 | `children` | the widget tree |
 
 A child node:
@@ -179,17 +179,18 @@ class MainForm extends Form {
 - A method named `<Control>_<Event>` is connected by name. Nothing else is.
 - The form's own events are `Form_Open`, `Form_Close`, `Form_Resize` —
   **literally `Form_`**, whatever the class is called.
-- **The `.form`'s controls are in scope in its instance methods**: a named
-  child of the form, at any depth, is `BtnSave` — not `this.BtnSave`. `this.`
-  reaches a control too, and is the way around a local of that name; it is
-  also how the form itself, its fields and methods, a menu item, a part and a
-  control the code makes (`this.MnuSave`, `this.Clock`) are reached. A
-  constructor, a static member and a class field initializer do not see the
-  controls.
-- **A control's name is read-only.** `BtnSave = x`, `BtnSave++` and
+- **The `.form`'s controls and parts are in scope in its instance methods**: a
+  named child of the form, at any depth, and a part in `components` are
+  `BtnSave` and `Clock` — not `this.BtnSave` and `this.Clock`. `this.` reaches
+  them too, and is the way around a local of that name; it is also how the form
+  itself, its fields and methods, a menu item and a control the code makes
+  (`this.MnuSave`) are reached. A constructor, a static member and a class
+  field initializer do not see them.
+- **A form name is read-only.** `BtnSave = x`, `BtnSave++` and
   `delete BtnSave` are refused when the file is compiled; write `this.BtnSave`
   if that is what you mean. `BtnSave.Text = …` and `delete BtnSave.Tag` are
-  ordinary property changes.
+  ordinary property changes. A part's name is the same: `Clock = …` is
+  refused, `Clock.Delay = …` is not.
 - Ordinary state goes on `this`. There is no model layer imposed on you.
 - A handler that returns a value matters in exactly five places: `Form_Close`
   (`true` vetoes), `KeyPress`/`MouseWheel` (`true` consumes), `TableView`'s
@@ -708,7 +709,7 @@ its own. A group that appears once is a `Panel`.
 A `FormPart` is something the form owns that is not a control: it has no
 `X`/`Y`, no `Bounds` and no `Children`, so it is not in `children`. It is
 declared in `components`, and the form reaches it by name just as it reaches a
-control:
+control: `Clock` in the form's methods, `this.Clock` anywhere else.
 
 ```json
 {
@@ -747,9 +748,9 @@ name too:
 ```
 
 ```js
-this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
-this.Db.Query("select * from pulse");
-this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
+Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
+Db.Query("select * from pulse");
+Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
 **A `Connection` is one database and a `Model` is one record over one
