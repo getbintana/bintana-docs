@@ -39,7 +39,7 @@ symptom is a `ReferenceError` from the loader with no other clue.
 resolved against the directory being run: a class's `.form` is looked for under
 that directory, and `Application.Directory` is that directory. So listing
 `"../MainForm.js"` gets you the class and not its window — the `.form` is not
-found, every `this.<control>` is `undefined`, and **nothing says so**, because a
+found, every control the class names is `undefined`, and **nothing says so**, because a
 form with no `.form` is legal and built from code. A second project that drives an
 application has to bring the `.form` and the data files with it, by copy or by
 symlink. See [validation.md](https://github.com/getbintana/bintana-llm/blob/main/docs/llm/validation.md#2-make-it-check-itself).
@@ -103,7 +103,7 @@ A child node:
 | Key | Meaning |
 |---|---|
 | `type` | a class name: a runtime control, or one of the project's own components |
-| `name` | becomes `Widget.Name`, is exposed as `this.<name>`, and prefixes its handlers. Must be a valid identifier **in ASCII** — `A-Z`, `a-z`, `_`, `$` and then digits, which is narrower than the JavaScript underneath, where `año` is a legal name and here is not; the same holds for a node's `type`, for `startup`/`entry` and for a `Task` class — unique on the form, and **not something a `Form` already answers to** — `Actions`, `Menus`, `Controls`, `DefaultButton` and `CancelButton` are read-only, so a control called one of them binds to nothing and the form refuses to load, saying which. The same rule holds for a **menu item** and a **command**: all three blocks bind what they name on the form, by name, in the same way |
+| `name` | becomes `Widget.Name`, is in scope as `<name>` in the form's methods (`this.<name>` anywhere else), and prefixes its handlers. Must be a valid identifier **in ASCII** — `A-Z`, `a-z`, `_`, `$` and then digits, which is narrower than the JavaScript underneath, where `año` is a legal name and here is not; the same holds for a node's `type`, for `startup`/`entry` and for a `Task` class — unique on the form, and **not something a `Form` already answers to** — `Actions`, `Menus`, `Controls`, `DefaultButton` and `CancelButton` are read-only, so a control called one of them binds to nothing and the form refuses to load, saying which. It may also not be a name the program already has — a top-level class, function, variable, import or export of the project, or a global of the runtime: the control would shadow it in every form method that names it, so the form refuses to load and `Check` reports it. The same rule about a `Form`'s own members holds for a **menu item** and a **command**: all three blocks bind what they name on the form, by name, in the same way |
 | `properties` | applied **in the order written** |
 | `children` | nested, at most **128** deep. A container's children are added to it |
 | `design` | what the *designer* shows instead; unreachable from a running application |
@@ -144,7 +144,7 @@ A form with no `.form` file is legal; it is built from code.
 
 `properties` is what the application runs with. `design` is what the designer
 should show, so a label the code fills in can still be laid out. It cannot reach
-a running application. `this.LblStatus.Fill(files.length, dirty.length)` fills
+a running application. `LblStatus.Fill(files.length, dirty.length)` fills
 the declared template at runtime.
 
 ## Behaviour: one class, methods named after events
@@ -155,13 +155,13 @@ the declared template at runtime.
 class MainForm extends Form {
 
     Form_Open() {
-        this.TxtName.SetFocus();
+        TxtName.SetFocus();
         this.reload();
     }
 
     BtnNew_Click() { … }
 
-    TxtName_Change() { this.List.Refilter(); }
+    TxtName_Change() { List.Refilter(); }
 
     /* Returning true keeps the window open. Returning nothing lets it close. */
     Form_Close() {
@@ -179,7 +179,17 @@ class MainForm extends Form {
 - A method named `<Control>_<Event>` is connected by name. Nothing else is.
 - The form's own events are `Form_Open`, `Form_Close`, `Form_Resize` —
   **literally `Form_`**, whatever the class is called.
-- `this.<name>` is any named child of the `.form`, and any menu item.
+- **The `.form`'s controls are in scope in its instance methods**: a named
+  child of the form, at any depth, is `BtnSave` — not `this.BtnSave`. `this.`
+  reaches a control too, and is the way around a local of that name; it is
+  also how the form itself, its fields and methods, a menu item, a part and a
+  control the code makes (`this.MnuSave`, `this.Clock`) are reached. A
+  constructor, a static member and a class field initializer do not see the
+  controls.
+- **A control's name is read-only.** `BtnSave = x`, `BtnSave++` and
+  `delete BtnSave` are refused when the file is compiled; write `this.BtnSave`
+  if that is what you mean. `BtnSave.Text = …` and `delete BtnSave.Tag` are
+  ordinary property changes.
 - Ordinary state goes on `this`. There is no model layer imposed on you.
 - A handler that returns a value matters in exactly five places: `Form_Close`
   (`true` vetoes), `KeyPress`/`MouseWheel` (`true` consumes), `TableView`'s
@@ -429,7 +439,7 @@ class AskName extends Form {
     }
 
     BtnOk_Click() {
-        const name = this.TxtName.Text.trim();
+        const name = TxtName.Text.trim();
         if (!name) return;                /* nothing typed is not an answer */
         this.Close();
         if (this.onName) this.onName(name);
@@ -553,7 +563,7 @@ reassigning replaces the menu. `PopupMenu(x, y)` opens it from code, in the
 widget's coordinates — which is also how a button that drops a menu is built:
 
 ```js
-BtnMore_Click() { this.BtnMore.PopupMenu(0, 0); }
+BtnMore_Click() { BtnMore.PopupMenu(0, 0); }
 ```
 
 A control with no menu of its own passes the click outwards to the nearest
@@ -630,8 +640,8 @@ so is a control that cannot be pressed — a `Label` has no command.
 Two properties and one event:
 
 ```js
-this.BtnLabel.DragData = "Label";      /* draggable; this string is what travels */
-this.Canvas.AcceptDrop = true;         /* receives */
+BtnLabel.DragData = "Label";           /* draggable; this string is what travels */
+Canvas.AcceptDrop = true;              /* receives */
 
 Canvas_Drop(data, x, y) { this.place(data, x, y); }
 ```
@@ -716,7 +726,7 @@ control:
 ```js
 class ClockForm extends Form {
     Clock_Tick() {
-        this.LblTime.Text = Time.Now();     /* this.Clock is the part */
+        LblTime.Text = Time.Now();          /* this.Clock is the part */
     }
 }
 ```
@@ -739,7 +749,7 @@ name too:
 ```js
 this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
 this.Db.Query("select * from pulse");
-this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
+this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
 **A `Connection` is one database and a `Model` is one record over one
@@ -801,9 +811,9 @@ const row = new Panel();
 row.Arrangement = "Horizontal";        /* before it has children */
 row.Spacing = 6;
 row.Add(label);
-this.List.Add(row);
+List.Add(row);
 
-this.List.AddNode({ type: "Button", name: "B1", properties: { Text: "Go" } });
+List.AddNode({ type: "Button", name: "B1", properties: { Text: "Go" } });
 ```
 
 `Add(widget)`, `Clear()`, `Children` (read-only), `Reorder(child, index)`,
@@ -830,8 +840,8 @@ found by name; nothing in `project.btp` points at it.
 ```
 
 ```js
-this.BtnDelete.Style = "danger";
-this.Title.Style     = "title-1";      /* one of the theme's own */
+BtnDelete.Style = "danger";
+Title.Style     = "title-1";           /* one of the theme's own */
 ```
 
 `Style` is a list, so `"card title-3"` wears both. A name that could not be a
@@ -934,7 +944,7 @@ the template in the `.form` and pass data with `Fill`:
 ```
 
 ```js
-this.LblStatus.Fill(files.length, dirty.length);
+LblStatus.Fill(files.length, dirty.length);
 ```
 
 ## What the serialiser writes back

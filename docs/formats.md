@@ -389,9 +389,10 @@ A child node:
   then the project's own classes -- which is how a component appears in a `.form`
   as an ordinary type. A project's classes live in the global lexical scope and
   never land on `globalThis`, so looking one up there would find nothing.
-- `name` becomes `widget.Name`, is exposed on the form as `this.<name>`, and is the
-  prefix of its handlers. It has to be a valid identifier **in ASCII** — see the
-  note below, because that is narrower than what JavaScript itself accepts.
+- `name` becomes `widget.Name`, is in scope as the bare name in the form's
+  instance methods, and is the prefix of its handlers. It has to be a valid
+  identifier **in ASCII** — see the note below, because that is narrower than
+  what JavaScript itself accepts.
 - `properties` are applied **in the order written**, as plain assignments. A
   value that is a **plain object or array** is written as JSON and assigned as
   the same shape — a report's `Sections` is the case — while a class instance is
@@ -420,6 +421,23 @@ A child node:
 - `children` nest to at most **128** deep. A container's children are added to
   it, not to the form.
 - `design` is the other dictionary a node may carry: see below.
+
+### What the class sees
+
+The class the `.form` names has its controls in scope in every instance method:
+`BtnSave.Text` is `this.BtnSave.Text`. A child at any depth is a name; a menu
+item (`this.MnuSave`), a part (`this.Clock`) and a control the code makes are
+not. `this.` stays for the form itself, its fields and its methods, and reaches
+a control too.
+
+The name is **read-only** — `BtnSave = …`, `BtnSave++`, `delete BtnSave` and
+`for (BtnSave of …)` are refused when the file is compiled — while its
+properties are ordinary: `BtnSave.Text = …`, `delete BtnSave.Tag`. It is a
+scope, not a rewrite, so a parameter or local of the same name wins; a
+constructor, a `static` method and a class field initializer do not see the
+controls. A control may not take a name the project declares at top level or
+the runtime owns: it would shadow it, so the form refuses to load and the
+project check reports it.
 
 **A file that is not a form is refused, not half-read.** The root has to be a
 JSON object: a list, a scalar or `null` is an error naming the file, not an

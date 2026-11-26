@@ -19,16 +19,16 @@ any other control.
 
 ```js
 Form_Open() {
-    this.Lines.Columns = [
+    Lines.Columns = [
         { Text: "Code",   Width: 70 },
         { Text: "Client", Width: 160 },
         { Text: "Qty",    Width: 70,  Alignment: "Right", Total: "sum" },
         { Text: "Amount", Width: 100, Alignment: "Right", Total: "sum", Decimals: 2 },
         { Text: "Notes",  Width: 240, Editor: "Text" },
     ];
-    this.Lines.Frozen   = 2;          // Code and Client stay put
-    this.Lines.Sortable = true;
-    this.Lines.AddRows(rows);         // each row: its values in column order
+    Lines.Frozen   = 2;          // Code and Client stay put
+    Lines.Sortable = true;
+    Lines.AddRows(rows);         // each row: its values in column order
 }
 
 Lines_CellEdit(row, column, text) {

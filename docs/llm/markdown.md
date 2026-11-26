@@ -13,8 +13,8 @@ library is: name it in `project.btp`, then use its class in a `.form`.
 ```
 
 ```js
-this.Doc.Load(File.Join(Application.Directory, "Guide.md"));
-for (const h of this.Doc.Headings) this.Contents.Add(h.Text);
+Doc.Load(File.Join(Application.Directory, "Guide.md"));
+for (const h of Doc.Headings) Contents.Add(h.Text);
 ```
 
 It is the same engine as [`report`](report.md) pointed at a different problem: a
@@ -188,7 +188,7 @@ application.
 
 ```js
 Doc_Link(href, text) {
-    if (href.endsWith(".md")) { this.show(File.Join(File.Directory(this.Doc.Path), href)); return true; }
+    if (href.endsWith(".md")) { this.show(File.Join(File.Directory(Doc.Path), href)); return true; }
     if (File.Exists(href))    { File.Open(href); return true; }
     return false;                       /* #anchors scroll; the rest is nobody's */
 }

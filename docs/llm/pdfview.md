@@ -14,9 +14,9 @@ through them. It ships in the `pdfview` library and is a
 ```
 
 ```js
-this.Viewer.Open(path, password);                 // one that wants a password
-this.Viewer.Print(() => this.Status.Text = "sent");
-const text = this.Viewer.Document.Text(this.Viewer.Page);
+Viewer.Open(path, password);                 // one that wants a password
+Viewer.Print(() => Status.Text = "sent");
+const text = Viewer.Document.Text(Viewer.Page);
 ```
 
 **It is a `DrawingArea` and [`PdfDocument.Draw`](../reference/globals/PdfDocument.md), and

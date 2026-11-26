@@ -55,7 +55,7 @@ in the section.
 | `Menu` | a context menu, as the same array of items a form's `menus` uses | [commands, menus and keys](#commands-menus-and-keys) |
 | `MinWidth` | the floor a stretched control may not be squeezed below | [how it is placed](#how-it-is-placed) |
 | `MinHeight` | the same for `VAlign` | [how it is placed](#how-it-is-placed) |
-| `Name` | how the form reaches it — `this.BtnSave` — and the prefix its handlers carry | [name and identity](#name-and-identity) |
+| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry | [name and identity](#name-and-identity) |
 | `Opacity` | `0`…`1`, where `1` is *nothing said* | [how it looks](#how-it-looks) |
 | `Padding` | room **inside** it, one to four sizes | [how it looks](#how-it-looks) |
 | `Radius` | rounded corners, one to four sizes in CSS order | [how it looks](#how-it-looks) |
@@ -136,7 +136,7 @@ in the section.
 
 | | |
 |---|---|
-| `Name` | how the form reaches it — `this.BtnSave` — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
+| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
 
 **The name is the wiring.** Events are dispatched by name: a control called
 `BtnSave` raises its `Click` at the method `BtnSave_Click` on the form that owns

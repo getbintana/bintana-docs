@@ -17,7 +17,7 @@ library is: name it in `project.btp`, then use its class in a `.form`.
 ```
 
 ```js
-this.Sales.Series = [{ Name: "2026", Values: rows.map((r) => r.Total) }];
+Sales.Series = [{ Name: "2026", Values: rows.map((r) => r.Total) }];
 ```
 
 That division is the whole idea: **what the chart is** goes in the `.form`, where

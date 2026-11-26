@@ -22,7 +22,7 @@ assigns it once the object exists:
 
 ```js
 Form_Open() {
-    this.Props.Target = this.printer;
+    Props.Target = this.printer;
 }
 ```
 
@@ -57,11 +57,11 @@ class Printer extends Record {
 }
 
 Form_Open() {
-    this.Props.Target = new Printer();
+    Props.Target = new Printer();
 }
 
 Props_Change(name, value) {
-    this.Status.Text = `${name} is now ${value}`;
+    Status.Text = `${name} is now ${value}`;
 }
 ```
 

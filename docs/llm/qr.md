@@ -15,7 +15,7 @@ in a `.form`, or call the encoder from code.
 ```
 
 ```js
-this.Card.Text = "https://example.com/c/" + id;
+Card.Text = "https://example.com/c/" + id;
 ```
 
 The example is `examples/qr`: any text, the version, mode and mask the encoder
