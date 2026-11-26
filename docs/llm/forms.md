@@ -773,6 +773,14 @@ MySQL) refuses: create the table and the Model uses it. `Field.List` and `Field.
 The creation never migrates an existing table: a shape that no longer fits is
 `Table`'s error, and changing the schema is a decision the program makes.
 
+**The smallest working version of the record binding is
+[`examples/bound`](https://github.com/getbintana/bintana/tree/main/examples/bound)**:
+a `Customer.record`, a `TextBox` per field with `DataField`, and `Record` plus
+`Source` in the `.form`. [`examples/clients`](https://github.com/getbintana/bintana/tree/main/examples/clients)
+is the same screen over a table, with the loop written by hand, and
+[`examples/uptime`](https://github.com/getbintana/bintana/tree/main/examples/uptime)
+is the `Connection`/`Model` version.
+
 `Connection` opens its database on first use, with `Db`, `Query`,
 `Execute`, `Table` and the rest of the connection's verbs; `Model` is the
 `Table` for its record; `HttpClient` makes the session on first use and offers
