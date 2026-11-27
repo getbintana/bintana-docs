@@ -2080,6 +2080,17 @@ engine with no `LIMIT` (SQL Server) previews with a bare `SELECT`.
 **The connection is the console's and is closed after each run** -- this is a
 window onto a file, not the application's session.
 
+**The console keeps what it ran, copies a query and exports the answer.**
+*History*, beside *Run*, holds the last twenty statements (newest first) and
+selecting one puts it back in the box without running it, so a statement can be
+changed before it is tried again. *Copy*, on the schema bar, puts the selected
+table's or column's `SELECT` on the clipboard -- the same query the preview
+builds, quotes and `LIMIT` included. *Export* writes the rows the query answered as CSV
+(`Csv.Save`, header first), all of them and not only the page the table shows,
+and is on only while there are rows; it asks for a file with `rows.csv`
+suggested. None of the three opens a connection: they act on what the console
+already has.
+
 #### A connection, edited
 
 *File > New connection...* writes a `.conn`, and *Edit connection...* on the
@@ -2965,9 +2976,10 @@ off and says so, rather than opening nothing.
 ## Exporting the project
 
 *Project → Export project…* (`Ctrl+Shift+E`) writes the whole directory as one
-`.tar` beside it. Not [packaging the application](llm/package.md) — that is an
-application *without* its project tree — but the smaller question that comes
-before it:
+`.tar` beside it. It is not the packaged application described under
+[Package for Flatpak](#package-for-flatpak) -- an archive carries the project
+tree, a package carries the program without it -- but the smaller question that
+comes before it:
 handing a project to somebody without either end needing the IDE to do it.
 
 **Plain tar and nothing else.** A Bintana project is text, so what an archive of
@@ -3004,6 +3016,28 @@ Two decisions in `write` that are not obvious:
 It is also the first caller of `Dialog.SaveFile`, and reads the way that call was
 meant to: a name to suggest, a folder to start in, and a filter whose label is
 the caller's own prose.
+
+## Package for Flatpak
+
+*Project → Package for Flatpak…* writes the build context a Flatpak is built
+from, into a folder named `<project>-flatpak` inside the one chosen. It is the
+IDE's door to [`lib/package`](llm/package.md): the metainfo (validated against
+`project.btp`), the `.desktop` entry, the icon named after the id, a copy of
+the project and `<id>.json` pointing at all of them.
+
+`Exporter.package()` asks `Dialog.SelectFolder` -- opening beside the project,
+so choosing the projects folder does not drop four files among the projects --
+and `writePackage(folder)` is the half with no dialog: it calls
+`Package.Write(project, folder/<name>-flatpak)` and shows the refusal as a
+sentence. Every refusal is `lib/package`'s and comes before the first write: no
+id, a metainfo that disagrees with `project.btp`, no icon. A project that has
+never opened *Application info* has no metainfo, and the refusal says so.
+
+`tests/ide`'s `export` phase replaces `Dialog.SelectFolder` and `Package.Write`
+to assert the folder suggested, the project's absolute path and the output
+path; the files themselves are `tests/pack`'s. The output is input:
+`flatpak-builder <folder>/<id>.json` builds it, and the manifest is the JSON
+[the package library](llm/package.md) describes.
 
 ## The Windows installer
 

@@ -11,7 +11,8 @@ icon and the Flatpak manifest that turns them into an application.
 Three classes: `Package`, which writes the artefacts, `Metainfo`, the AppStream
 file the project carries, and `Nsis`, the same project as a Windows installer.
 The IDE uses `Metainfo` to edit it -- *Project → Application info…* -- and
-`tools/pack` is the command line around `Package`:
+*Project → Package for Flatpak…* calls `Package.Write`; `tools/pack` is the
+command line around the same call:
 
 ```sh
 tools/pack.sh <project> <out> [--finish-args <a,b,c>]
