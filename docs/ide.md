@@ -2011,7 +2011,8 @@ unchecked and one click puts it all in.
   hears it while the box has the focus. What gets committed is **what is
   staged**, never what is selected -- a button that quietly staged something
   first would make *Commit* mean two different things depending on where the
-  pointer had been.
+  pointer had been. **A successful commit empties the box and says so with a
+  Toast**; the list below is the other half of the answer.
 - *Discard* is the one command here with no undo, so it asks, by count, and says
   *deleted* rather than *restored* about a file git has never been told about --
   because that is what happens to it.
@@ -3020,6 +3021,9 @@ It is also the first caller of `Dialog.SaveFile`, and reads the way that call wa
 meant to: a name to suggest, a folder to start in, and a filter whose label is
 the caller's own prose.
 
+A successful export says where with a **Toast**; the Output keeps the `tar`
+command and what it reported.
+
 ## Package for Flatpak
 
 *Project → Package for Flatpak…* writes the build context a Flatpak is built
@@ -3039,8 +3043,8 @@ is the half with no dialog: it calls
 sentence. Every refusal is `lib/package`'s and comes before the first write: no
 id, a metainfo that disagrees with `project.btp`, no icon.
 
-On success the Output carries the manifest and, under it,
-`flatpak-builder <manifest>`, ready to copy. `tests/ide`'s `export` phase
+A Toast says where the build context went. On success the Output carries the
+manifest and, under it, `flatpak-builder <manifest>`, ready to copy. `tests/ide`'s `export` phase
 replaces `Metainfo.find`, `Dialog.SelectFolder`, `Package.Write` and
 `Message.Info` to assert the door without application info, the folder
 suggested, the project's absolute path, the output path and the command; the
@@ -3064,7 +3068,9 @@ metainfo that disagrees with `project.btp`, a tree that is not a staged
 runtime — and the compiler is the tree's own `share/bintana/tools/nsis` first,
 a `makensis` on the PATH after it. `tests/ide` drives the item with a double
 in the chooser and runs the script half on a scratch project; the mapping, the
-payload and the refusals are `tests/pack`'s.
+payload and the refusals are `tests/pack`'s. A finished setup says where it is
+with a Toast; when it carries databases from the project, the list stays a
+Message, because what travels with the program is worth reading.
 
 ## Installing it in the menu
 
@@ -3073,7 +3079,7 @@ payload and the refusals are `tests/pack`'s.
 — pointing at this runtime and this project. The application then appears in the
 desktop's menu, for that one user: no root, no package, nothing to restart. The
 same dialog removes it, because that is where one looks when the question
-arrives.
+arrives. Installing or removing it says so with a Toast over the IDE.
 
 Three fields: a name, a comment, an icon. The icon is either a name from the
 desktop's theme or a path to an image, and the recommendation is the project's
