@@ -1411,6 +1411,10 @@ tab*](#the-terminal-tab).
 
 ### Run with profiling
 
+A run that ends while the IDE is behind another application -- the program
+under test, or another one -- sends a desktop notification; clicking it brings
+the IDE forward. When the IDE is in front, the Output already says so.
+
 *Project → Run with profiling* is *Run* with `--profile <file>` added, the file
 in the temporary directory and not in the project: a capture is a measurement of
 one run, not a file of the program. The run is otherwise the same one -- the
@@ -1462,7 +1466,9 @@ line. What the run prints that is not a result goes to Output.
 *Project → Debug tests* runs the same thing under the debugger --
 `bintana test --debug --json` -- so a breakpoint inside a test stops it, with
 the stack, the values, the steps and the pointer's values as for the program,
-and the results still arrive on the Tests page. **With the caret inside a test
+and the results still arrive on the Tests page. A finished run is a Toast over
+the window, or a desktop notification when the IDE is elsewhere; either says
+how many passed and failed. **With the caret inside a test
 method, only that test runs**: a failing test is the one being debugged, and
 the other forty would only pass on the way to it.
 
@@ -3022,7 +3028,9 @@ meant to: a name to suggest, a folder to start in, and a filter whose label is
 the caller's own prose.
 
 A successful export says where with a **Toast**; the Output keeps the `tar`
-command and what it reported.
+command and what it reported. If the IDE is not the active window when it ends
+-- another application in front, or the window minimized -- the same answer is a
+desktop notification, and clicking it brings the IDE back.
 
 ## Package for Flatpak
 
@@ -3043,8 +3051,10 @@ is the half with no dialog: it calls
 sentence. Every refusal is `lib/package`'s and comes before the first write: no
 id, a metainfo that disagrees with `project.btp`, no icon.
 
-A Toast says where the build context went. On success the Output carries the
-manifest and, under it, `flatpak-builder <manifest>`, ready to copy. `tests/ide`'s `export` phase
+A Toast says where the build context went; if the IDE is elsewhere when it
+ends, a desktop notification does, and a click brings the IDE back. On success
+the Output carries the manifest and, under it, `flatpak-builder <manifest>`,
+ready to copy. `tests/ide`'s `export` phase
 replaces `Metainfo.find`, `Dialog.SelectFolder`, `Package.Write` and
 `Message.Info` to assert the door without application info, the folder
 suggested, the project's absolute path, the output path and the command; the
@@ -3069,8 +3079,9 @@ runtime — and the compiler is the tree's own `share/bintana/tools/nsis` first,
 a `makensis` on the PATH after it. `tests/ide` drives the item with a double
 in the chooser and runs the script half on a scratch project; the mapping, the
 payload and the refusals are `tests/pack`'s. A finished setup says where it is
-with a Toast; when it carries databases from the project, the list stays a
-Message, because what travels with the program is worth reading.
+with a Toast -- or a desktop notification when the IDE is not the active window
+-- and when it carries databases from the project, the list stays a Message,
+because what travels with the program is worth reading.
 
 ## Installing it in the menu
 
