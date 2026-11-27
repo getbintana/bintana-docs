@@ -2088,8 +2088,11 @@ table's or column's `SELECT` on the clipboard -- the same query the preview
 builds, quotes and `LIMIT` included. *Export* writes the rows the query answered as CSV
 (`Csv.Save`, header first), all of them and not only the page the table shows,
 and is on only while there are rows; it asks for a file with `rows.csv`
-suggested. None of the three opens a connection: they act on what the console
-already has.
+suggested. A write that fails -- a folder that is not there, a path without
+permission -- is a line in the console saying what the filesystem answered,
+not a traceback: the chooser's callback runs inside a signal, where an
+uncaught error would reach nobody. None of the three opens a connection: they
+act on what the console already has.
 
 #### A connection, edited
 
@@ -3025,17 +3028,23 @@ IDE's door to [`lib/package`](llm/package.md): the metainfo (validated against
 `project.btp`), the `.desktop` entry, the icon named after the id, a copy of
 the project and `<id>.json` pointing at all of them.
 
-`Exporter.package()` asks `Dialog.SelectFolder` -- opening beside the project,
-so choosing the projects folder does not drop four files among the projects --
-and `writePackage(folder)` is the half with no dialog: it calls
+`Exporter.package()` checks the metainfo first: a project that has never
+opened *Application info* has none, and a package is described by it. The
+sentence comes before any folder is chosen and *Application info* opens --
+the same order *Windows installer…* uses for a missing id. With one, it asks
+`Dialog.SelectFolder` -- opening beside the project, so choosing the projects
+folder does not drop four files among the projects -- and `writePackage(folder)`
+is the half with no dialog: it calls
 `Package.Write(project, folder/<name>-flatpak)` and shows the refusal as a
 sentence. Every refusal is `lib/package`'s and comes before the first write: no
-id, a metainfo that disagrees with `project.btp`, no icon. A project that has
-never opened *Application info* has no metainfo, and the refusal says so.
+id, a metainfo that disagrees with `project.btp`, no icon.
 
-`tests/ide`'s `export` phase replaces `Dialog.SelectFolder` and `Package.Write`
-to assert the folder suggested, the project's absolute path and the output
-path; the files themselves are `tests/pack`'s. The output is input:
+On success the Output carries the manifest and, under it,
+`flatpak-builder <manifest>`, ready to copy. `tests/ide`'s `export` phase
+replaces `Metainfo.find`, `Dialog.SelectFolder`, `Package.Write` and
+`Message.Info` to assert the door without application info, the folder
+suggested, the project's absolute path, the output path and the command; the
+files themselves are `tests/pack`'s. The output is input:
 `flatpak-builder <folder>/<id>.json` builds it, and the manifest is the JSON
 [the package library](llm/package.md) describes.
 
