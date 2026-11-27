@@ -922,6 +922,7 @@ already own the position:
 
 ```js
 Message.Info("Saved");                                /* already a text position */
+Toast.New("Saved").Show();                            /* and so is this one */
 Message.Error("Cannot open {0}: {1}", path, e.message);
 Locale.Text("Hello {0}!", name)
 Locale.Plural("{0} file", "{0} files", n)

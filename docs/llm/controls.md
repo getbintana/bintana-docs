@@ -1445,13 +1445,13 @@ A message over the content instead of in front of it, which is what
     { "type": "Panel",   "name": "Content", "properties": { "Arrangement": "Vertical" } },
     { "type": "Spinner", "name": "Spn",
       "properties": { "HAlign": "Center", "VAlign": "Center", "Visible": false } },
-    { "type": "Panel",   "name": "Toast",
+    { "type": "Panel",   "name": "Banner",
       "properties": { "HAlign": "Center", "VAlign": "Start", "Margin": 12,
                       "Style": "osd", "Visible": false } } ] }
 ```
 
 ```js
-this.Toast.Visible = true;                  /* over the content, not over the app */
+this.Banner.Visible = true;                  /* over the content, not over the app */
 this.Spn.Raise();                           /* and above the toast while it spins */
 ```
 

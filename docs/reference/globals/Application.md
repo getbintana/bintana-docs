@@ -6,8 +6,10 @@ The running program: what it is called, where its files are, and how it ends.
 
 | | | |
 |---|---|---|
+| `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) | [the current form](#the-current-form) |
 | `Arguments` | whatever followed the project directory on the command line, as an array | [the project](#the-project) |
 | `CheckSource(text, [class], [names])` | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` | [asking about the machine](#asking-about-the-machine) |
+| `CurrentForm()` | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) | [the current form](#the-current-form) |
 | `FormUses(text, class, names)` | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in | [asking about the machine](#asking-about-the-machine) |
 | `Symbols(text)` | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run | [asking about the machine](#asking-about-the-machine) |
 | `FreeNames(text)` | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run | [asking about the machine](#asking-about-the-machine) |
@@ -44,6 +46,29 @@ The running program: what it is called, where its files are, and how it ends.
 | `Version` | what the **project** calls its release; `""` when it declares none. **`BTA_VERSION` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
 | `BTA_VERSION` | **a bare global, not a member of this** — the runtime's own release as text, the one number `CMakeLists.txt` declares, and what `bintana --version` prints. It is here because this is where the confusion lives; a worker has it too |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
+
+## The current form
+
+| | |
+|---|---|
+| `CurrentForm()` | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later). It is the form `this` would be in a handler, without needing `this`; a component's handler answers with the form that hosts it. A closed form is `null`. Under a project with a `main` it is always `null` |
+| `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind). It is what a timer callback has when it wants the window a person is looking at; a project with a `main` has no window, so it is always `null` |
+
+A handler's `this` is its form. `CurrentForm()` is the same answer for code that
+has no `this` — a library call, a `Toast`, a helper function — and it is `null`
+outside an event. **`Form_Open` counts**: the form exists before its window is
+presented, which is exactly the moment when asking for the active window would
+name the previous one. A component's handler answers with the form that hosts
+it.
+
+`ActiveForm()` is for a timer callback or a library that runs outside a
+handler: it is the form of the application's active window. The active window
+may be a `Message`, a dialog of another kind or a window of another program, in
+which case there is no form to answer and it is `null`.
+
+[`Toast`](Toast.md) uses `CurrentForm()` first and `ActiveForm()` second, so a
+message shown from a button and one shown from a timer land in the same window
+without the caller naming it.
 
 ## Where its files are
 

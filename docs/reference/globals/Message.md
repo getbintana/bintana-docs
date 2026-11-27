@@ -63,5 +63,7 @@ what the user must not miss — and `Error` for what actually failed.
 
 ## See also
 
+[`Toast`](Toast.md), for a message that goes by itself ·
+[`Notification`](Notification.md) ·
 [`Logger`](Logger.md), for what goes in a log rather than in front of somebody ·
 [`Dialog`](Dialog.md) · [`Form`](../widgets/Form.md)

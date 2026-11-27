@@ -169,6 +169,7 @@ members, twice — once in its summary and once where it is explained.
 | [Lock](globals/Lock.md) | taking turns, by name, when more than one thread writes |
 | [Logger](globals/Logger.md) | what a program writes down for itself |
 | [Message](globals/Message.md) | telling the user something, with no question attached |
+| [Toast](globals/Toast.md) | a message over the window that asks nothing, and goes by itself |
 | [Network](globals/Network.md) | whether there is a network, whether it reaches the internet, and whether one host answers |
 | [Notification](globals/Notification.md) | telling the user something while they are looking at another window |
 | [Printer](globals/Printer.md) | what this machine can print on, and how a drawing gets there |

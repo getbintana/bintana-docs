@@ -30,7 +30,7 @@ A message over the content rather than in front of it:
 { "type": "Overlay", "name": "Stage",
   "children": [
     { "type": "ListBox", "name": "List" },
-    { "type": "Panel", "name": "Toast",
+    { "type": "Panel", "name": "Banner",
       "properties": { "HAlign": "Center", "VAlign": "End", "Margin": 16,
                       "Style": "osd", "Visible": false } } ] }
 ```
