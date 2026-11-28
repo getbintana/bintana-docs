@@ -30,7 +30,7 @@ everything here works the same in both.
 | `Append(text)` | at the end, **scrolling there**, whatever the cursor was doing — which is what a log pane wants and what makes a read-only editor the right control for one | [what is in it](#what-is-in-it) |
 | `Clear()` | empties it | [what is in it](#what-is-in-it) |
 | `CursorBounds()` | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Show(content, editor, { Rect })` points at for a hint beside the cursor | [the cursor](#the-cursor) |
-| `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, and a line it cannot attribute keeps its indentation | [formatting](#formatting) |
+| `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, a line it cannot attribute keeps its indentation, and so does one that continues a statement (a body with no braces, an operator left at the end of the line above, arguments aligned under their parenthesis) when it is deeper than the depth | [formatting](#formatting) |
 | `GotoLine(line)` | puts the cursor there and scrolls to it | [the cursor](#the-cursor) |
 | `Insert(text)` | at the cursor | [what is in it](#what-is-in-it) |
 | `LineOf(index)` | the line a **search's index** falls on, 1-based and clamped — `index` is the number `Regex.Index` gives, and it counts UTF-16 units | [the cursor](#the-cursor) |
@@ -61,7 +61,7 @@ everything here works the same in both.
 
 | | |
 |---|---|
-| `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, and a line it cannot attribute keeps its indentation. `indent` is spaces per level, 4 unless told (0 to 16). One undo step; no reflow and no wrapping. **O(n) and only when called**, so nothing is paid while typing |
+| `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, a line it cannot attribute keeps its indentation, and so does one that continues a statement (a body with no braces, an operator left at the end of the line above, arguments aligned under their parenthesis) when it is deeper than the depth. `indent` is spaces per level, 4 unless told (0 to 16). One undo step; no reflow and no wrapping. **O(n) and only when called**, so nothing is paid while typing |
 
 **It is a reindenter and not a pretty-printer.** The tokens are read well
 enough to know that a brace inside a string, a comment, a template literal or a

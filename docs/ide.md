@@ -4374,9 +4374,13 @@ and does not offer.
 
 Two roads to the same place:
 
-- **Press** it: the control lands in the first free spot, shifted along until it does
-  not overlap, and that type becomes what `Ctrl+Insert` repeats. The active type is
-  marked with the selection blue.
+- **Press** it: the control lands in the first free spot -- down a column from the
+  corner, then the next column a grid step over, so it finds the room beside a
+  narrow control -- and the canvas scrolls to it; that type becomes what
+  `Ctrl+Insert` repeats. With a container selected it goes into the container, and
+  in a `Grid` whose neighbour declares no size it takes its cell like that
+  neighbour instead of the palette's size. The active type is marked with the
+  selection blue.
 - **Drag** it to the form: `Glass_Drop(type, x, y)` puts it where it was dropped,
   centred on the pointer (which is where the drag stamp was), snapped to the grid,
   and inside whatever container it was dropped on.
