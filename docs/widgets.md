@@ -24,8 +24,11 @@ frame has passed, and `OriginIn()` before the first frame answers `(0,0)`.
 actually allocated, in the window's coordinates or in the given container's. It is
 what makes the request-versus-reality difference visible — a `Label` declaring 120
 and drawing 433 has stretched whatever holds it, and nothing else says so. What it
-returns is the *drawn* box, so a theme's margins make a `Button` come out smaller
-than the size it was given, while a `Panel` matches exactly.
+returns is the *drawn* box, border and padding included, so a `Button` declared
+110x34 answers 110x34. `ClientBounds([container])` is the room *inside*: where a
+container's children go, inside its border and padding (and below a form's menu
+bar), the space their `X`/`Y` are written in. `OriginIn(container)` is the corner
+of `Bounds()`.
 
 **Focus.** `SetFocus()` moves it, `Focused` reports whether it is here, and
 `GotFocus`/`LostFocus` fire when it arrives and leaves. All three answer for the

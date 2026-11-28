@@ -193,7 +193,7 @@ Every control and every container has all of this.
 | `Padding` | room **inside** it, one to four sizes. `"0"` asks for none, `""` takes the theme's |
 | `Radius` | rounded corners, one to four sizes in CSS order: `"8"`, `"8 8 0 0"`. `""` or all zeroes is square |
 | `Shadow` | `"x y blur [spread] [colour]"`. One shadow, never inset. A colour alone or a bare number is refused |
-| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` never fires**, the window claiming it for its default button |
+| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
 | `Style` | the CSS classes it wears, space separated: `"card title-3"`. **The first thing to reach for**: the theme draws `suggested-action`, `destructive-action`, `dim-label`, `title-1`…`title-4`, `heading`, `card`, `frame`, `boxed-list`, `toolbar`, `flat`, `linked`, `pill`, `monospace`; the runtime adds `shared-selection`, for a container whose tables are one grid: their selection is drawn as focused while any of them has the focus. A name that could not be a class is refused |
 | `TabIndex` | where Tab reaches it on a surface laid out by coordinate. Sparse, never renumbered; `0` means *in drawn order*. The IDE edits it as a list — *Form > Tab order...* — which is the shape a relation needs |
 | `Tooltip` | plain text, and `""` is none rather than an empty balloon. **Translated** |
@@ -211,7 +211,8 @@ Every control and every container has all of this.
 | `X` | the left edge, in the parent's coordinates. **It means something only inside a container laying out by coordinate**; in a row or a column the parent decides and this reports where it ended up. `-32767`..`32767`, like `Y` and `Move` |
 | `Y` | the top edge, likewise |
 | `Focused` (ro) | whether the focus is **within** it, which is why a `TextBox` answers `true` while the focus really sits on the entry inside it. **On a `Form` it is also whether the window is the one the user is in**: it turns `false` when another window is activated and `true` again when this one is -- measured under a window manager -- which is what a program asks before deciding a notification is worth sending |
-| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated, in window coordinates or in the coordinates of the container you pass |
+| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass. `{0, 0}` in size until the control has been laid out |
+| `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in. For a control with no children, its face less border and padding |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Delete()` | removes it **and destroys it**. What is in it goes too |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form. **What a component announces itself with** |
@@ -959,7 +960,7 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 | `Column` (ro) | the cursor's column |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one |
 | `Selection` (ro) | the selected text, `""` for none |
-| `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from |
+| `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from. **Not inside `Change`**: GTK closes the undo step after it announces the edit, so there it still answers the state before it (false on every keystroke). Read it on the next turn: `Timer.After(0, () => MnuUndo.Enabled = Ed.CanUndo)` |
 | `CanRedo` (ro) | the same, forwards |
 | `ScrollX` / `ScrollY` | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll. **Not** the cursor: `Line` and `GotoLine` are about that, with the scroll following as a side effect |
 | `ScrollMaxX` / `ScrollMaxY` (ro) | the furthest `ScrollX` can go — the content's width less the part on screen, and `0` when it all fits |

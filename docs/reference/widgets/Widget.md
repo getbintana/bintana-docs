@@ -75,7 +75,8 @@ in the section.
 
 | | | |
 |---|---|---|
-| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated, in window coordinates or in the coordinates of the container you pass | [where it is and how big](#where-it-is-and-how-big) |
+| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass | [where it is and how big](#where-it-is-and-how-big) |
+| `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in | [where it is and how big](#where-it-is-and-how-big) |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK** | [accessibility](#accessibility) |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) | [what it answers about itself](#what-it-answers-about-itself) |
 | `Delete()` | removes it **and destroys it** | [shown, enabled, focused](#shown-enabled-focused) |
@@ -160,7 +161,8 @@ if you want events from it, and why two controls on one form may not share one.
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
 | `Resize(width, height)` | sets `Width` and `Height` together; on a shown `Form` it is the window's size, asked again for a few frames so that a configure for an earlier size cannot undo it |
 | `SizeRequest()` | `[width, height]` as requested, with `-1` on an axis nobody declared. What the serialiser asks, so that a measurement never becomes a floor |
-| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated, in window coordinates or in the coordinates of the container you pass |
+| `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass. `{0, 0}` in size until the control has been laid out |
+| `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in. For a control with no children, its face less border and padding |
 | `OriginIn(container)` | `[x, y]`: where this widget's corner is in that container's space |
 
 **A declared size is a floor, not a promise.** `Width: 80` on a `Label` with a
@@ -302,7 +304,7 @@ translated string can carry `{0}` at all.
 | | |
 |---|---|
 | `Action` | the **command** this control points at, or `""`. A control that has one takes its `Enabled` — and its `Text` and `Icon`, when it declared neither — from the command, and **refuses** to be told an `Enabled` of its own. Only a control that is pressed can have one; a name that is not one of the form's `actions` is refused. See [forms.md](../../llm/forms.md#actions-one-command-in-several-places) |
-| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` never fires**, the window claiming it for its default button |
+| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
 | `Menu` | a context menu, as the same array of items a form's `menus` uses. Reassigning replaces it. The items name handlers on the form, so a control built in code is **added before** its `Menu` is assigned — before that it is refused with a sentence. **An item's name belongs to one menu**: a second menu declaring it, or a name already taken by a control or a member of the form, is refused — one command in several menus is a form `action` with an `{ "action": … }` item in each. Rebuilding the same menu is fine |
 | `PopupMenu(x, y)` | opens that menu at a point in this control's own coordinates — how a button that drops a menu is built |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form. **What a component announces itself with** |

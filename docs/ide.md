@@ -415,6 +415,12 @@ where every layout puts it; an installation without one does not offer the
 command. A project open *inside* the examples does not make them the base a
 new project or the next copy goes into.
 
+**That folder is `~/Bintana` until one is chosen**: beside the open project, or
+the last folder *New project* created one in, or else `Bintana` in the home folder
+-- made the first time a project or a copy goes in it, and never just for being
+offered. Not home itself, where every example opened used to land loose beside
+the person's own folders.
+
 ## What it says about itself
 
 *Help > About Bintana* is `AboutForm`, and like every other dialog here it is a
@@ -3396,12 +3402,12 @@ every designer's convention, and the only one that lets the user decide the resu
 Selecting a container drops its descendants from the set, or moving them as well as
 the parent would shift them twice.
 
-The chrome is placed on what a control **draws**, taken from `Bounds()` -- origin
-and size from the same measurement. Mixing the two frames is what made the
-highlight sit visibly off its control: `Width` is a request, and a theme's margins
-make a `Button`'s face smaller than it and offset inside it (17 px a side here),
-so an outline that started at the drawn corner and ran the requested width missed
-on both ends.
+The chrome is placed on what a control **draws**, taken from `Bounds()` -- its face,
+border and padding included, origin and size from the same measurement. `Width` is a
+request, and a control can draw bigger than it. (Until 2026-11-28 `Bounds()` answered the
+content box, 17 px inside each side of a `Button`, and the outline sat that far inside
+every button.) Where the question is the room *inside* a container -- keeping a
+dragged control in it -- the designer asks `ClientBounds()`.
 
 Positioning uses `OriginIn`, which reads GTK's layout — so a control just created,
 moved or rebuilt by an undo has none yet and would answer `(0,0)`. Every reposition
@@ -3506,14 +3512,11 @@ now says out loud instead of leaving to be discovered on screen.
 
 **A control can come out bigger.** A `Label` declaring 120 with too much text
 draws 433 and stretches its window by the difference. `Designer.overflow()`
-compares `Bounds()` against the request and reports only that direction --
-smaller is the theme's margins, which every button has and nobody needs told
-about. The outline turns amber and the status bar says the real size.
+compares `Bounds()` against the request and reports only that direction. The outline turns amber and the status bar says the real size.
 
-**A control can come out smaller and offset.** A theme draws a `Button`'s face
-inside its box, 17 px a side here, so aligning declared coordinates put a button
-and a label visibly out of line. `align` corrects for that inset, and *same
-width* means the same drawn width.
+**Aligning lines up what is drawn.** `align` compares the faces `Bounds()` gives and
+corrects for any inset between a control's box and its face, and *same width* means
+the same drawn width.
 
 The inset is taken from the *size* difference and not from drawn positions,
 because sizes are stable where positions are not: a control moved a moment ago

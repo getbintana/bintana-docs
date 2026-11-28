@@ -215,7 +215,7 @@ want. `key` is a name (`Tab`, `Return`, `Escape`, `a`), as in `KeyPress`.
 |---|---|
 | `Undo()` | one step back |
 | `Redo()` | one step forward |
-| `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from |
+| `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from. **Not inside `Change`**: GTK closes the undo step after it announces the edit, so there it still answers the state before it (false on every keystroke). Read it on the next turn: `Timer.After(0, () => MnuUndo.Enabled = Ed.CanUndo)` |
 | `CanRedo` (ro) | the same, forwards |
 
 The history is the widget's, so it survives everything except the widget being
