@@ -1173,6 +1173,10 @@ are copied into
 named after a digest of the project's path — not its name, since two directories
 can share one and recovering the wrong `hello` is worse than recovering nothing.
 
+**A save rewrites it at once**, with what is still dirty, or takes it away when
+nothing is: an IDE that died within the interval after a save would otherwise
+offer, next time, work older than the file it had just written.
+
 **The project directory is never written to.** That is the whole design and not a
 detail of it: an autosave that saved *in place* takes away the one thing closing
 without saving is for, and takes it away silently. So what a crash costs is at
@@ -3505,6 +3509,11 @@ After a restore the controls are new objects, so the selection is recovered by
 entry — a spin sends an event per click, and one entry per event would make the
 history useless.
 
+**Undoing back to what was saved is not an edit.** The history remembers how deep
+it was at the last save; an undo or a redo that lands there leaves the tab clean,
+with nothing for Save to write and nothing for recovery to offer. A form opened
+dirty (recovered work, a reload kept unsaved) has no such depth and stays dirty.
+
 ## What is drawn against what was asked for
 
 `Width` and `Height` are a *request*: a minimum. Two consequences the designer
@@ -4282,6 +4291,11 @@ It does not merge by itself. Keeping a translator's work while strings come and 
 is `msgmerge`'s whole job; with gettext-tools absent the `.pot` is written anyway,
 which is what Poedit's "update from POT file" wants.
 
+**The answer says what is left.** After the merge each catalogue is counted the
+way the catalogue editor marks its entries -- empty or fuzzy -- and a catalogue
+with any left is named with the count, in a Message, since translating them is
+the next step; with nothing left the answer is a Toast.
+
 It also lints, for the two silent failures nothing else is in a position to see: a
 **template literal** in a position that holds prose (the msgid arrives already
 interpolated, so no catalogue can match it) and a **literal assigned to a text
@@ -4376,7 +4390,8 @@ Two roads to the same place:
 
 - **Press** it: the control lands in the first free spot -- down a column from the
   corner, then the next column a grid step over, so it finds the room beside a
-  narrow control -- and the canvas scrolls to it; that type becomes what
+  narrow control; on a form with no room left, the place that hides the least of
+  the others -- and the canvas scrolls to it; that type becomes what
   `Ctrl+Insert` repeats. With a container selected it goes into the container, and
   in a `Grid` whose neighbour declares no size it takes its cell like that
   neighbour instead of the palette's size. The active type is marked with the
@@ -4501,7 +4516,9 @@ The scan feeds two things, both from `listFiles()`:
 Placing one creates a **stand-in**: the designer has the runtime's widgets and none
 of the project's, so there is nothing to instantiate. The stand-in is a `Component`
 carrying the original node in `__node`, and `nodeOf()` writes that node back with
-the geometry and the name the designer gave it. Its property grid offers
+the geometry and the name the designer gave it -- in a box, by the runtime
+serialiser's rule: a size only when the node declared one or the designer resized
+it, never the size it happened to be drawn at. Its property grid offers
 `Name`, `X`, `Y`, `Width` and `Height` -- what the designer really owns -- and
 `Visible`, which every control has and which lives in the node. Everything
 else belongs to the component, and a property one could edit and lose on the next

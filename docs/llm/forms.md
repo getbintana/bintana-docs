@@ -965,6 +965,7 @@ Only if you save a form from code (`SaveForm(path)`), or want to know why a
 - Properties with both a getter and a setter, discovered along the prototype
   chain. Read-only ones are skipped.
 - Only what differs from a freshly constructed control.
+- `Expand: true` alone, never beside the `HExpand`/`VExpand` it already says.
 - `Arrangement` first.
 - `X`/`Y` only when the parent lays out by coordinate; `Width`/`Height` in a box
   only if one was declared.

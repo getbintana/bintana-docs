@@ -41,8 +41,8 @@ that did it. `SourceWidth` and `SourceHeight` measure whichever is in force.
 
 | | |
 |---|---|
-| `Fit` | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"` |
-| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide* |
+| `Fit` | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"`. Kept while a `Zoom` is on, and in force again when it is taken off |
+| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide*. Given more room than the zoom needs -- an `Expand`ing picture in an arranged `Scroller` -- it is drawn at its zoom in the middle of it |
 | `SourceWidth` (ro) | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows. `0` when nothing is loaded |
 | `SourceHeight` (ro) | the picture's own height, from the file or the Bitmap |
 

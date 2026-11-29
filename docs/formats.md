@@ -684,7 +684,9 @@ one node. They are the exact inverse of the loader, and what to write is
    was actually changed. The comparison instantiates one bare control per type,
    once, and caches it.
 3. Skip `Name` (written as the node's `name`), `Caption` (an alias of `Text`, which
-   would be written twice) and `Modified` (editing state, not design state).
+   would be written twice) and `Modified` (editing state, not design state); and
+   skip `HExpand`/`VExpand` when `Expand: true` is written, since it already says
+   both. A half on its own is written as that half.
 4. Skip `X`/`Y` unless the parent lays out by coordinate -- which a box, a
    `Grid`, a `Flow`, a `RowList` and an **`Overlay`** do not: a layer of a stack
    is placed by `HAlign`/`VAlign`/`Margin`, so a hand-written file carrying
