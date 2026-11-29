@@ -3387,7 +3387,10 @@ the one being waited for is how a form drops a stale answer
 {Kind:"Cancelled"}`; the guard instead sets `TimedOut=true` + `onError
 {Kind:"Timeout"}`. `onError` is `{Message, Kind, Status: 0}` with `Kind` one of
 `Timeout|Dns|Tls|Refused|Cancelled|Redirect|Error`, and the message names the
-caller (`Http.Get: cannot reach '...': ...`). What a `Wait` **throws** carries
+caller (`Http.Get: cannot reach '...': ...`) -- or, for a server that answered
+and then stopped, says so (`Http.Get: '...' answered 200 and then stopped:
+timeout`, with that `Status`). A deadline's sentence ends in `timeout` in both
+spellings. What a `Wait` **throws** carries
 the same `Kind` and `Status` on it, so a `catch` can tell a name that does not
 resolve from a deadline without reading the prose back. A callback is required
 (`a callback is required: http is async`); `Wait` takes none. `Headers must be

@@ -215,7 +215,9 @@ Http.Get(url, {
   `Timeout` ms ends with `Kind: "Timeout"`. That holds for a `…Wait` too, whose
   default 30 s become *30 s with nothing arriving*. A failure of the disk —
   no space, no permission — is `Kind: "Error"` with a message that says
-  *cannot save … to …* rather than *cannot reach*.
+  *cannot save … to …* rather than *cannot reach*, and a server that answered
+  and then went quiet is *answered 200 and then stopped: timeout*, with
+  `Status` the answer it gave.
 - Refused before anything is sent: a folder that is not there, a `SaveTo` that
   is a folder, a `HEAD` (it has no body), and `Stream` (which hands lines over).
 

@@ -748,7 +748,7 @@ A list of strings.
 |---|---|
 | `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
 | `Index` | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
-| `Items` | the whole list, as an array of strings. Assigning replaces every row at once; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
+| `Items` | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
 | `MultiSelect` | more than one row at a time |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection |
 | `Count` (ro) | how many rows there are |
