@@ -688,7 +688,10 @@ one node. They are the exact inverse of the loader, and what to write is
    skip `HExpand`/`VExpand` when `Expand: true` is written, since it already says
    both. A half on its own is written as that half. A `ComboBox` with `Items`
    written never writes `Text` (the chosen row's words), nor an `Index` that is
-   the one assigning `Items` picks.
+   the one assigning `Items` picks. A `Grid` or a `Flow` writes its two gaps as `Spacing`
+   when they are equal and as `RowSpacing`/`ColumnSpacing` when they are not --
+   never all three: `Spacing` sets both, and applied after the halves it would
+   put the rows at the columns' gap.
 4. Skip `X`/`Y` unless the parent lays out by coordinate -- which a box, a
    `Grid`, a `Flow`, a `RowList` and an **`Overlay`** do not: a layer of a stack
    is placed by `HAlign`/`VAlign`/`Margin`, so a hand-written file carrying

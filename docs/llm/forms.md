@@ -967,6 +967,8 @@ Only if you save a form from code (`SaveForm(path)`), or want to know why a
 - Only what differs from a freshly constructed control.
 - `Expand: true` alone, never beside the `HExpand`/`VExpand` it already says.
 - A `ComboBox`'s `Items` without the `Text` and the first-row `Index` they imply.
+- A `Grid`'s or `Flow`'s gaps as `Spacing` when equal, as `RowSpacing`/`ColumnSpacing` when not -- never both.
+- Colours as they were written (`"#e01b24"` stays `"#e01b24"`).
 - `Arrangement` first.
 - `X`/`Y` only when the parent lays out by coordinate; `Width`/`Height` in a box
   only if one was declared.
