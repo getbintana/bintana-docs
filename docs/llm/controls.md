@@ -1272,7 +1272,10 @@ nothing (`Buffering` answers `100`, since nothing is ever waited for) — while
 every property above still answers,
 because a `.form` assigns them and the designer reads them back: a runtime
 that cannot play a clip is still one a form with a `Video` in it can be drawn,
-loaded and saved in. The frames themselves need GStreamer's GTK4 sink
+loaded and saved in. The same holds where the runtime was built with GStreamer
+but **its media part is not installed** -- an application's package may leave
+it out, with GStreamer and its plugins -- and then the refusal says the part
+is missing and where it was looked for. The frames themselves need GStreamer's GTK4 sink
 (gst-plugins-rs); where only the base plugins are installed, `Play` says which
 element is missing and `AudioPlayer` still works.
 

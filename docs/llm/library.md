@@ -2732,6 +2732,16 @@ a stream that runs its buffer dry is held until it refills (`Buffering` says
 how far along that is), and GStreamer is optional at build time — without it the constructor says which package is
 missing.
 
+**A console program has it too.** In a `main`, `AudioPlayer` and `Media` (its
+elements and devices -- everything but the `Video` control) are the same, loaded
+the first time the program touches either, so a tool can decode, convert and
+play with no window; `examples/convert` is `ffmpeg -i in.flac out.mp3` written
+that way. GStreamer lives in a part of the runtime of its own
+(`bintana-media`, `bintana-gui-media`), and an installation may leave it out:
+then the class still exists, `Media.Available` is `false`, and the constructor
+says the media part is not installed and where it was looked for -- a packaged
+application that plays nothing can ship without it.
+
 ## Others
 
 `print(...)` — a line to stdout, arguments joined with a space.
