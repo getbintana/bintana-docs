@@ -19,6 +19,7 @@ display and cannot make a [`Picture`](../widgets/Picture.md) to ask.
 | | | |
 |---|---|---|
 | `Image(path)` | the picture's pixels, from its header | [image](#image) |
+| `Media(path)` | what an audio or video file is, without playing it | [media](#media) |
 | `Pdf(path)` | what a PDF is, without keeping it: how many pages, the first one's size in **points**, and what it says it is called and by whom | [pdf](#pdf) |
 
 ## Image
@@ -93,6 +94,39 @@ Probe.Pdf("notes.txt")    // null
 
 The size is the **first** page's, in points; a document's pages need not all be
 one size, and [`PdfDocument`](PdfDocument.md) answers each.
+
+## Media
+
+| | |
+|---|---|
+| `Media(path)` | what an audio or video file is, without playing it: `Duration` in seconds (`-1` when it cannot say), `Seekable`, `Bitrate` in bits per second (the file's declared one, else its size over its length), `Container` (`"Ogg"`, `"Matroska"`, `"MP4"`, `null` for a bare stream such as FLAC or MP3), and `Title`, `Artist`, `Album` (`""` when it has none). `Audio` is one `{ Codec, Channels, Rate, Caps }` per sound stream, `Video` one `{ Codec, Width, Height, Rate, Caps }` per picture stream -- `Codec` a name (`"FLAC"`, `"MP3"`, `"H.264"`), `Caps` GStreamer's whole description -- and `Tags` every tag the file carries, by GStreamer's name (`"track-number"`, `"genre"`), a cover picture left out. `null` when `path` is not there or not a file this machine's GStreamer can read. Nothing is decoded: the streams are parsed up to their first frame, tens of milliseconds for a local file. Both hosts, a `main` included; where the media part is not installed it says so |
+
+```js
+Probe.Media("song.flac")
+// { Duration: 214.6, Seekable: true, Bitrate: 941000, Container: null,
+//   Title: "Song", Artist: "Band", Album: "Record",
+//   Audio: [{ Codec: "FLAC", Channels: 2, Rate: 44100, Caps: "audio/x-flac, …" }],
+//   Video: [], Tags: { title: "Song", artist: "Band", album: "Record", "track-number": 3, … } }
+Probe.Media("clip.webm").Video   // [{ Codec: "VP8", Width: 1280, Height: 720, Rate: 30, Caps: "…" }]
+Probe.Media("notes.txt")         // null
+```
+
+**Nothing is decoded**: GStreamer reads the file up to each stream's first
+frame and stops, so a local file answers in tens of milliseconds -- a list of
+songs with their lengths and titles is a loop over `Probe.Media`. `Container`
+and each `Codec` are the format's own names (`"Ogg"`, `"MP4"`, `"WebM"`;
+`"MP3"`, `"AAC"`, `"H.264"`), never the descriptions GStreamer writes in the
+desktop's language, and a bare stream -- a FLAC, an MP3 behind its ID3 tag --
+has no container. The title and artist are the file's: a lone stream's
+comments count as the file's, and a video's track names do not. An MP3 with
+no length in its header has one estimated from its size and bitrate, as
+`ffprobe` does.
+
+It is GStreamer, which lives in the runtime's **media part**: in a `main` the
+part loads on this first call, and where it is not installed -- or the runtime
+was built without GStreamer -- `Probe.Media` **throws** saying so, rather than
+answering `null`, which would mean "not a media file".
+[`Application.Parts()`](Application.md#its-parts) says which.
 
 ## See also
 

@@ -770,6 +770,7 @@ Probe.Image("notes.txt")         // null
 
 | | |
 |---|---|
+| `Media(path)` | what an audio or video file is, without playing it: `Duration` in seconds (`-1` when it cannot say), `Seekable`, `Bitrate` in bits per second (the file's declared one, else its size over its length), `Container` (`"Ogg"`, `"Matroska"`, `"MP4"`, `null` for a bare stream such as FLAC or MP3), and `Title`, `Artist`, `Album` (`""` when it has none). `Audio` is one `{ Codec, Channels, Rate, Caps }` per sound stream, `Video` one `{ Codec, Width, Height, Rate, Caps }` per picture stream -- `Codec` a name (`"FLAC"`, `"MP3"`, `"H.264"`), `Caps` GStreamer's whole description -- and `Tags` every tag the file carries, by GStreamer's name (`"track-number"`, `"genre"`), a cover picture left out. `null` when `path` is not there or not a file this machine's GStreamer can read. Nothing is decoded: the streams are parsed up to their first frame, tens of milliseconds for a local file. Both hosts, a `main` included; where the media part is not installed it says so |
 | `Pdf(path)` | what a PDF is, without keeping it: how many pages, the first one's size in **points**, and what it says it is called and by whom. `null` when `path` is not there or not a PDF; `{ Encrypted: true }` when it wants a password. Reading it -- its text, its pages drawn -- is `PdfDocument.Load`. A build without poppler says so |
 | `Image(path)` | the picture's pixels, from its header. `null` when `path` is not a picture this machine's loaders read -- exactly the files a `Picture` would not show, an `.svg` included where no SVG loader is installed, and its declared size where one is -- or is not there. **A file's header and nothing else**: the size of a picture already in memory is the handle's to answer, off the decode it already did. **No widget and no display**, which is what makes it answerable in a `main` project and before anything has been drawn |
 
@@ -786,7 +787,9 @@ text is **refused**, so `Probe.Image(undefined)` never probes `./undefined`.
 loading, saving, hashing, watching — and `File.Info` already answers a `Type`, so
 a second question about the same file under `File` would be a second answer for
 one word. A probe is what `ffprobe`, `exiftool` and `identify` call reading a
-header, and the namespace grows by the *kind* of thing (`Image`, `Pdf`). A worker
+header, and the namespace grows by the *kind* of thing (`Image`, `Pdf`, `Media`).
+`Probe.Media(path)` is what an audio or video file is -- length, streams and
+their codecs, title and artist -- with nothing decoded, in both hosts. A worker
 has it: a report sizing a logo on a thread is what it was for.
 
 ## PdfDocument
