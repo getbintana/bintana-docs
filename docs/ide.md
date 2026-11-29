@@ -193,7 +193,7 @@ Split                   HAlign/VAlign Fill: the whole window below the toolbar
                             "Controls"    ControlsBox: SideSplit (Palette +
                                           WidgetTree) with DesignBar under it
                         OutlineBox (Panel)    a .js tab: LblOutline over
-                                              OutlineList, the methods it declares
+                                              OutlineList, the methods and functions it declares
                         Every page carries a `heading` title: Toolbox and
                         Structure above their lists, Inspector (PropTitle,
                         which names the selection: `Button1 (Button)`, or
@@ -956,7 +956,7 @@ per row while it filters and what Enter calls to find the first row still showin
 A second expression for the second question is how the two come to disagree — the
 same argument the design commands' `Action` settled elsewhere in this file.
 
-Which methods there are is `Navigator.symbols`, which asks the runtime's parser,
+Which methods and functions there are is `Navigator.symbols`, which asks the runtime's parser,
 so there is one answer to *what is a declaration* and `SymbolForm` does no
 parsing: it is handed a list and hands back a line. The permanent version of this
 is [the outline](#the-outline-beside-the-code).
@@ -1666,8 +1666,11 @@ have less 260 -- the outline gets a column of its own width -- and not at the
 editor's width, which left the outline wider than the code and almost empty. A
 divider the person dragged still wins (`Session.divider`).
 
-`Outline`: the methods the file on screen declares, in the side panel, for
-the tabs that never had one.
+`Outline`: the methods and top-level functions the file on screen declares, in
+the side panel, for the tabs that never had one. A console project's `Main.js`
+has `function Main()` and no class, and with methods alone its panel was empty;
+a function declared inside another is not listed, and an exported one is its
+`export` row, once.
 
 That panel spoke about a *selection* — properties, events, the control tree — so
 `placeContent` hid it whenever a form was not being designed, which is to say on
