@@ -92,7 +92,10 @@ toast.
 
 [`examples/backup`](https://github.com/getbintana/bintana/tree/main/examples/backup) sends one when a long job ends and the window is not
 the one the user is in — `this.Focused` on a form, which turns `false` the moment
-another window is activated. [`examples/notify`](https://github.com/getbintana/bintana/tree/main/examples/notify) is the other half: the
+another window is activated and stays `true` while the window is in front with no
+control focused in it (the one that had the focus disabled while the job runs).
+`Application.ActiveForm()` alone does not answer it: another program in front
+leaves it as it was. [`examples/notify`](https://github.com/getbintana/bintana/tree/main/examples/notify) is the other half: the
 message *inside* the window, for when it is the one being looked at.
 
 ## Clicking it

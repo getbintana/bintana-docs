@@ -37,7 +37,9 @@ focus sits on the `GtkText` inside its entry, and an editor's on the view
 inside its scroller, so both would answer `false` to `gtk_widget_has_focus()` on
 the outer widget. What is asked instead is whether the focus is *contained* —
 `GtkEventControllerFocus`'s own question — and the controller is kept on the widget
-because it is the only thing that can answer it.
+because it is the only thing that can answer it. **A form asks its window first**:
+it is `Focused` while the window is the active one, also with nothing focused in
+it, which is what disabling the control that had the focus leaves.
 
 `Focused` is read-only: where the focus is is a fact about the moment, not part of
 a design, and a setter would have the serialiser write it into the `.form`.

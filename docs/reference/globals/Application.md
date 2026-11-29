@@ -52,7 +52,7 @@ The running program: what it is called, where its files are, and how it ends.
 | | |
 |---|---|
 | `CurrentForm()` | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later). It is the form `this` would be in a handler, without needing `this`; a component's handler answers with the form that hosts it. A closed form is `null`. Under a project with a `main` it is always `null` |
-| `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind). It is what a timer callback has when it wants the window a person is looking at; a project with a `main` has no window, so it is always `null` |
+| `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind). It is what a timer callback has when it wants the window a person was last looking at: **the application's last focused window, which stays so while another application is in front** -- whether the person is looking at it now is that form's `Focused`. A project with a `main` has no window, so it is always `null` |
 
 A handler's `this` is its form. `CurrentForm()` is the same answer for code that
 has no `this` — a library call, a `Toast`, a helper function — and it is `null`
@@ -63,8 +63,11 @@ it.
 
 `ActiveForm()` is for a timer callback or a library that runs outside a
 handler: it is the form of the application's active window. The active window
-may be a `Message`, a dialog of another kind or a window of another program, in
-which case there is no form to answer and it is `null`.
+may be a `Message` or a dialog of another kind, in which case there is no form
+to answer and it is `null`. It is the application's *last focused* window, and
+**another program in front does not change it**: whether the person is looking
+at that form now is its `Focused`, which is what to ask before sending a
+[`Notification`](Notification.md).
 
 [`Toast`](Toast.md) uses `CurrentForm()` first and `ActiveForm()` second, so a
 message shown from a button and one shown from a timer land in the same window

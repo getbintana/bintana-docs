@@ -408,7 +408,8 @@ once.
 example...* show `ExampleForm`: every folder with a `project.btp` in the
 examples that came with the runtime, `hello` first and selected, each with its
 `description`. Accepting copies the chosen one into the folder *New project*
-uses -- `hello`, then `hello-2` -- and opens the copy at its startup form. The
+uses -- `hello`, then `hello-2` -- and opens the copy at its startup form, or,
+for a project with a `main` and no form, at the source that declares it. The
 examples are installed under a prefix nobody writes to, and in the source tree
 they are the repository's own, so the original is never the project edited.
 The folder is found beside the shipped libraries (`Application.LibraryPath`),
@@ -1424,7 +1425,10 @@ tab*](#the-terminal-tab).
 
 A run that ends while the IDE is behind another application -- the program
 under test, or another one -- sends a desktop notification; clicking it brings
-the IDE forward. When the IDE is in front, the Output already says so.
+the IDE forward. When the IDE is in front, the Output already says so. "In
+front" is the IDE's window being `Focused`: `Application.ActiveForm()` stays
+the IDE's own window while another application is in front. And what the run
+wrote is in the project tree when it ends, as after a save.
 
 *Project → Run with profiling* is *Run* with `--profile <file>` added, the file
 in the temporary directory and not in the project: a capture is a measurement of
