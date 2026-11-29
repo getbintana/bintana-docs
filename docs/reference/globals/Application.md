@@ -14,6 +14,7 @@ The running program: what it is called, where its files are, and how it ends.
 | `Symbols(text)` | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run | [asking about the machine](#asking-about-the-machine) |
 | `FreeNames(text)` | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run | [asking about the machine](#asking-about-the-machine) |
 | `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` | [asking about the machine](#asking-about-the-machine) |
+| `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer | [its parts](#its-parts) |
 | `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program | [protecting the prototype](#protecting-the-prototype) |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](Settings.md) writes there | [where its files are](#where-its-files-are) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured | [where its files are](#where-its-files-are) |
@@ -191,6 +192,27 @@ publishes its own through one mechanism and a class through another.
 It exists for that reason and no other. The IDE's completion used to keep **a
 hand-written table of fourteen global names**, which was missing about eighteen —
 `Printer.` and `Http.` completed nothing, and nothing said so.
+
+## Its parts
+
+| | |
+|---|---|
+| `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer: `Video`, `AudioPlayer`, `Media`), and in a `main` also `drawing` -- **whether each is here**: `File` where it was found (or `null`), `Ready` whether it opened, `Error` why not, as a sentence: not installed (naming every place looked at), from another build, or a runtime built without the library. Asking opens each part and installs none. A packaged application may leave a part out; this is how it tells which, and `bintana --parts` is the same from a shell |
+
+Some of the runtime lives in files of its own -- **parts** -- so a program that
+never uses them never loads what they link, and a package may leave them out:
+`media` is GStreamer (`Video`, `AudioPlayer`, `Media`), and in a console
+program `drawing` is cairo and Pango (`Painter`, `Drawing`, `Bitmap`). Without
+its part a class is still there and says it cannot play; `Parts()` is how a
+program, or whoever supports it, learns which part is missing and why:
+
+```js
+for (const p of Application.Parts())
+    print(p.Ready ? `${p.Name}: ${p.File}` : `${p.Name}: ${p.Error}`);
+```
+
+`bintana --parts` and `bintana-gui --parts` answer the same from a shell, with
+no project.
 
 ## Libraries
 
