@@ -23,6 +23,7 @@ The running program: what it is called, where its files are, and how it ends.
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites | [where its files are](#where-its-files-are) |
 | `HasCommand(name)` | whether that program is on the PATH | [asking about the machine](#asking-about-the-machine) |
 | `HasIcon(name)` | whether that icon will actually **draw** something | [asking about the machine](#asking-about-the-machine) |
+| `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries' | [asking about the machine](#asking-about-the-machine) |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` | [the project](#the-project) |
 | `Inhibit(reason, [what])` | keep the session from doing something while work runs — a backup, an export, a long download | [keeping the session awake](#keeping-the-session-awake) |
 | `Icons([contains])` | every icon name available, sorted, narrowed by substring — what an icon picker is built from | [asking about the machine](#asking-about-the-machine) |
@@ -89,6 +90,7 @@ without the caller naming it.
 |---|---|
 | `HasIcon(name)` | whether that icon will actually **draw** something. Not whether the theme claims it: an icon that cannot be rasterised here is the same nothing as one that is missing |
 | `Icons([contains])` | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
+| `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries'. **Assigning replaces the list** — the folders assigned before are taken out — and a relative folder is the project's. What a program that shows another project's forms needs to draw that project's icons. Default `[]` |
 | `HasCommand(name)` | whether that program is on the PATH. **The question that does not need an exception**, since [`Exec`](Exec.md) throws when the program is not there |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side. What a drawn title bar reads to look like the real one |
 | `CheckSource(text, [class], [names])` | `null` when the text is valid JavaScript, else `{ Message, Line, Column }`. What an editor checks a file with before saving it, and the answer `new Function(src)` is not allowed to give.  With a form's class and the names its `.form` declares, a bare `Btn = 1` or `delete Btn` is refused here, before the form loads |

@@ -23,7 +23,7 @@ gone before it becomes something to dismiss.
 | `Toast.New(text, …args)` | the toast this builder describes | [showing one](#showing-one) |
 | `Action(label, handler)` | the one button the toast carries | [the action](#the-action) |
 | `Duration(seconds)` | how long it stays, in seconds | [how long](#how-long) |
-| `Error()` | an error: red words and six seconds instead of three; answers the toast | [errors](#errors) |
+| `Error()` | an error: an error icon before the words, and six seconds instead of three; answers the toast | [errors](#errors) |
 | `Position(where)` | where it sits | [where it sits](#where-it-sits) |
 | `Show([form])` | show it in `form`, or in the form whose event is running, or in the active window's | [showing one](#showing-one) |
 | `Toast.Current([form])` | the panel showing in `form` (or in the current/active form), or `null` when there is none | [replacing and closing](#replacing-and-closing) |
@@ -84,8 +84,11 @@ two actions, not a backlog.
 
 ## Errors
 
-`.Error()` draws the words in the theme's error colour and gives six seconds
-instead of three; the rest is the same shape. It is for something that failed
+`.Error()` puts the theme's error icon before the words and gives six seconds
+instead of three; the rest is the same shape. The words keep the toast's own
+colour: the panel is the theme's `osd` ground -- Adwaita's dark, see-through
+grey -- and the error red is made for a light page, so red words on it could
+not be read. It is for something that failed
 and that the person can act on now; a failure they must read is a
 [`Message.Error`](Message.md).
 
