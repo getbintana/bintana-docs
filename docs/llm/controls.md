@@ -1110,6 +1110,10 @@ which cannot make a widget, can still write a PNG or a PDF.
 What a `Draw` hands over: a drawing context with names. **It is valid only inside
 the `Draw` it came from** — every call on one whose frame is over throws, because
 keeping it and drawing from a timer later is a write into memory GTK has freed.
+**And a `Draw` changes no other control**: showing, hiding or relabelling one
+from inside it draws that control before it has a size (GTK warns *Trying to
+snapshot … without a current allocation*); do it after the frame, with
+`Timer.After(0, …)`.
 
 It arrives with the theme's ink as `Color`, a line one wide, no dashes, and the
 widget's own font. A painter [`Drawing`](library.md#drawing) hands over has no

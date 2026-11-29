@@ -44,12 +44,17 @@ Plot_Draw(p, width, height) {
 
 What `painter` is, in full, is
 [`Painter`](../../llm/controls.md#painter): colours, the pen, paths, arcs, text
-with `Width`/`Markup`/`Align`, images, transforms and a push/pop of state. Two
+with `Width`/`Markup`/`Align`, images, transforms and a push/pop of state. Three
 things about it are worth knowing before anything else:
 
 - **It is valid only inside the `Draw` it came from.** Keeping one and drawing
   from a timer later is a write into memory GTK has freed, and every call on a
   painter whose frame is over throws.
+- **It paints; it does not change the window.** `Draw` runs while GTK is
+  drawing, so showing, hiding or relabelling another control from it draws that
+  control before it has a size, and GTK warns `Trying to snapshot … without a
+  current allocation`. Note what the frame found and change the window after
+  it, with `Timer.After(0, …)`.
 - **It arrives with the theme's ink, the widget's font and a line one wide.**
   `Dark` is how a drawing chooses a palette that works either way round, and
   `Foreground` is the one fact a drawing cannot work out for itself.
@@ -116,6 +121,8 @@ leaves a dump with no closing `Pop`.
   `Redraw()`.
 - **A painter call threw "the frame is over".** The painter was kept past its
   `Draw`.
+- **GTK warns "Trying to snapshot … without a current allocation".** The `Draw`
+  showed, hid or changed the text of another control; do that after the frame.
 - **`Save` wrote nothing.** The handler threw; the exception reaches the caller.
 - **`Save` with no size wrote nothing useful.** The widget has never been
   allocated: pass a size.
