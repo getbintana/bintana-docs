@@ -15,6 +15,7 @@ ide/
     AskForm          "type a name"                    ConfirmForm    yes/no
     NewProjectForm   name, id, description, folder    ProjectForm    its settings
     MenuForm         the menu editor                  ColumnForm     a TableView's columns
+    ListForm         a list of strings, one per line
     ActionForm       the command editor
     IconForm         the icon chooser                 ImageForm      an image, full size
     SearchForm       find across the project          PoForm         a catalogue, entry by entry
@@ -3931,6 +3932,17 @@ here.
 What the chooser hands back is applied through the same door a typed value goes
 through, so it is one undoable edit and nothing else has to know a chooser was
 involved.
+
+## A list of strings
+
+`ComboBox.Items`, `ListBox.Items`, `Notebook.Tabs` -- any property whose value is
+a list of strings -- carries a button in its field, the same `TextBox.Icon` +
+`IconClick` the `Icon` row uses. It opens `ListForm`: the list one item per line,
+blank lines left out. What comes back is written into the field as JSON and
+applied as if it had been typed, so it goes through the same setter and is one
+undo entry. The JSON stays in the field because it is the value and somebody will
+want to paste one; the dialog is for adding a row without typing quotes and
+brackets.
 
 ## The icon chooser
 

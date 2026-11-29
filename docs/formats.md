@@ -686,7 +686,9 @@ one node. They are the exact inverse of the loader, and what to write is
 3. Skip `Name` (written as the node's `name`), `Caption` (an alias of `Text`, which
    would be written twice) and `Modified` (editing state, not design state); and
    skip `HExpand`/`VExpand` when `Expand: true` is written, since it already says
-   both. A half on its own is written as that half.
+   both. A half on its own is written as that half. A `ComboBox` with `Items`
+   written never writes `Text` (the chosen row's words), nor an `Index` that is
+   the one assigning `Items` picks.
 4. Skip `X`/`Y` unless the parent lays out by coordinate -- which a box, a
    `Grid`, a `Flow`, a `RowList` and an **`Overlay`** do not: a layer of a stack
    is placed by `HAlign`/`VAlign`/`Margin`, so a hand-written file carrying

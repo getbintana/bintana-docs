@@ -966,6 +966,7 @@ Only if you save a form from code (`SaveForm(path)`), or want to know why a
   chain. Read-only ones are skipped.
 - Only what differs from a freshly constructed control.
 - `Expand: true` alone, never beside the `HExpand`/`VExpand` it already says.
+- A `ComboBox`'s `Items` without the `Text` and the first-row `Index` they imply.
 - `Arrangement` first.
 - `X`/`Y` only when the parent lays out by coordinate; `Width`/`Height` in a box
   only if one was declared.
