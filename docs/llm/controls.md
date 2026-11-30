@@ -118,7 +118,9 @@ then the project's own and its libraries' — and a name that is no class, or a
 class that is not a widget, **throws** the same way. **An abstract class
 answers**: `Widget.PropertyNames("Widget")` is the one question no probe could
 ask, because `Widget.New` refuses to build one. Nothing here touches a display,
-so a console project can ask.
+so it answers before any form is shown -- but only where there is a `Widget`: a
+console project (`main`) runs in the core, which has none, and the question is
+a `ReferenceError` there.
 
 **The parameters are declared beside the member**, never in a second list: a
 one-line comment above its C entry — `/* Bounds([container]) */` — and the build
