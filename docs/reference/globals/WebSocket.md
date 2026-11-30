@@ -22,22 +22,39 @@ srv.Start();
 ```
 
 `Send` sends text or `Bytes`, with an optional type override. `Close` starts
-the close handshake; `OnClosed` arrives when it completes. `Protocols` and
-`Headers` are applied to the client handshake; `Protocol` reads the one that
-was agreed.
+the close handshake; `OnClosed` arrives when it completes. `Protocols`,
+`Headers` and `Origin` are applied to the client handshake; `Protocol` reads
+the one that was agreed. On a server-side connection, `Headers`, `Query` and
+`Origin` carry the handshake, and `Http.Server`'s `WebSocketOrigin`,
+`WebSocketProtocols` and `WebSocketKeepalive` shape it.
 
 ## Every member
 
 | | |
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` (ro) | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
 | `Opened` (ro) | whether it can `Send` now |
+| `Origin` (ro) | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client; `""` when there is none |
 | `Protocol` (ro) | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` (ro) | the query parameters the upgrade arrived with, on a server-side connection; `null` on a client |
 | `Send(data, [text])` | one message: text or `Bytes`; `text` overrides the type the value implies. Answers the socket |
 | `State` (ro) | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` (ro) | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
+
+On the server, the handshake is readable before the first message:
+
+```js
+srv.WebSocket = (ws) => {
+    if (ws.Origin !== "https://dash.example.com") { ws.Close(1008, "origin"); return; }
+    const token = ws.Query.token || ws.Headers["x-token"];
+    if (token !== TOKEN) { ws.Close(1008, "token"); return; }
+    ws.OnMessage = (bytes, isText) => ws.Send(bytes, isText);
+};
+```
+

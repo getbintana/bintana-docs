@@ -268,13 +268,16 @@ A client, and the connection `Http.Server.WebSocket` hands to its handler.
 | | |
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` (ro) | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
 | `Opened` (ro) | whether it can `Send` now |
+| `Origin` (ro) | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client; `""` when there is none |
 | `Protocol` (ro) | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` (ro) | the query parameters the upgrade arrived with, on a server-side connection; `null` on a client |
 | `Send(data, [text])` | one message: text or `Bytes`; `text` overrides the type the value implies. Answers the socket |
 | `State` (ro) | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` (ro) | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
@@ -2557,7 +2560,7 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 | `UserAgent` | sent as-is; `""` sends none — and some servers answer the nameless with an error |
 | `Log` | `"none"` unless told: `"minimal"`, `"headers"` or `"body"` sends the traffic through `Logger` at `Debug` — so `Logger.Level = "Debug"` shows it and a `Handler` takes it; a `Wait`'s never reaches a `Handler`, since its context is private and its caller is blocked |
 | `Cookies` | `false` unless told: `true` keeps a jar of the session's own, so a login answers the next request |
-| `Tls` | `{ Ca, Cert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. Either accepts; `null` when none is set. Both files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
+| `Tls` | `{ Ca, Cert, ClientCert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. `ClientCert` is the client's own certificate **and its private key** in one PEM, presented when the server asks for one; it does not change what the server is trusted against. All three files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
 | `new Multipart()` | a file upload as a value: `Field(name, value)` and `File(name, filename, body, [contentType])` (body is text or `Bytes`, `application/octet-stream` unless told), both answering the upload for chaining; `Length` counts the parts. Sent as the body of a `Post`/`Put`/`Patch`, which sets its own `Content-Type` with soup's boundary — an explicit one beside it is refused |
 | `Part(index)` | one part read back: `{ Name, Filename, Type, Data }`, `Data` as `Bytes`. Past the end is refused |
 | `Server([opts])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](../reference/globals/HttpServer.md) |
@@ -2654,14 +2657,18 @@ srv.Start();
 
 | | |
 |---|---|
-| `Server([opts])` | `Port` (`8080` unless told, `0` ephemeral), `Host` (`"local"` loopback only, `"any"` is an explicit word), `ServerName` (the `Server:` header, `""` for soup's own), `Tls`, `Allow`, `Auth`. The options are an object — a bare port is refused |
-| `Tls` | `{ Cert, Key }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them** |
-| `Allow` | a list of **exact** IPs, or nothing (open). A refused remote gets `403` before the handler runs. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1` |
+| `Server([opts])` | `Port` (`8080` unless told, `0` ephemeral), `Host` (`"local"` loopback only, `"any"` is an explicit word), `SocketPath` (a Unix socket instead of `Host`/`Port`), `ServerName` (the `Server:` header, `""` for soup's own), `Tls`, `Allow`, `Auth`. The options are an object — a bare port is refused |
+| `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`. Unix only: `Start` refuses it on Windows. Set before `Start` |
+| `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
+| `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open). A refused remote gets `403` before the handler runs. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1`; `127.0.0.0/8` matches any IPv4 loopback address |
 | `Auth` | `{ Realm, Users }`: Basic over the whole server, `401` with the realm until the right password. Nothing set is open, and it reads back `null`. Like `Allow`, it takes effect at once |
 | `MaxBody` | bytes of request body accepted. **1 MiB when nothing is said**, `0` for no limit; a declared `Content-Length` past it is answered `413` **with the body never read**, and a body that arrives without one (chunked) stops being kept once it passes the number and is refused the same way. The handler runs for neither |
 | `req.Multipart()` | the upload parsed: a `Multipart` to read with `Part(index)` (or re-post). Refused on a plain body |
-| `Request` | assign `(req) => …`. **Required before `Start` unless `WebSocket` is set**, and replaceable while running — even from inside the handler: the running one finishes its request and the next goes to the new one |
-| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/`. Set its `OnMessage`/`OnClosed` handlers here; **the handler itself is the open event**. `Request` is not required when this is set |
+| `Request` | assign `(req) => …`. **Required before `Start` unless `WebSocket` is set**, and replaceable while running — even from inside the handler: the running one finishes its request and the next goes to the new one. **An `Upgrade: websocket` it leaves unanswered is offered to `WebSocket`**; any other request left unanswered is a `500` |
+| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` (which matches every path). Set its `OnMessage`/`OnClosed` handlers here; **the handler itself is the open event**. `Request` is not required when this is set. **`Request` runs first**: answer (401, 404…) to refuse, or return without answering to hand the upgrade here |
+| `WebSocketOrigin` | the only `Origin` a WebSocket handshake may come from; `""` (the default) accepts any. **Read at `Start`**; assigning it while running is refused |
+| `WebSocketProtocols` | the subprotocols the server selects from; `[]` (the default) offers none. **Read at `Start`**; assigning it while running is refused |
+| `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off. Applies to connections made after the assignment |
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside a handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after. `Running` stays true until the deferred disconnect runs |
 | `Running`, `Port`, `Url` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
