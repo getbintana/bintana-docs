@@ -60,6 +60,7 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 | `MaxConns` | how many connections at once, `10` unless told | [the client](#the-client) |
 | `MaxSize` | bytes an answer may hold in memory | [what an answer may hold](#what-an-answer-may-hold) |
 | `MaxPerHost` | how many of those to one host, `2` unless told | [the client](#the-client) |
+| `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock` | [the client](#the-client) |
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing | [a server the system does not trust](#a-server-the-system-does-not-trust) |
 | `UserAgent` | sent as-is | [the client](#the-client) |
 
@@ -285,6 +286,7 @@ reach a request that has not answered. A call handed none is not cancelled by
 | `MaxConns` | how many connections at once, `10` unless told. **Constructor-only**: soup takes it once, so assigning later throws |
 | `MaxSize` | bytes an answer may hold in memory: **256 MiB when nothing is said**, `0` (or `Infinity`) for no ceiling, and a request's own `MaxSize` speaks for that request. A declared length past it is refused before the body is read, and anything else once it passes it -- counted decoded, so a small gzip that inflates is held to it too -- with `Kind: "TooLarge"` and the status the server answered. An answer written to a file with `SaveTo` is not counted |
 | `MaxPerHost` | how many of those to one host, `2` unless told. Likewise |
+| `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock`. The URL still names the request -- `"http://localhost/info"` -- and its host is sent in `Host:`; no proxy is asked. **Constructor-only**, as soup takes it; Unix only: the constructor refuses it on Windows |
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. `ClientCert` is the client's own certificate **and its private key** in one PEM, presented when the server asks for one (a file with no key is refused); it does not change what the server is trusted against. All three files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
 
 A client per service — with its base URL, its headers and its auth — is the shape

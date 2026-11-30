@@ -59,7 +59,7 @@ srv.Start();
 | `Port` | `8080` unless told; **`0` is ephemeral** — read it back after `Start` to learn which one it got, which is how a test or a one-off tool avoids fighting for a number |
 | `Host` | `"local"` is loopback only and the default; **`"any"` is an explicit word**, because opening a port to the network should be something somebody typed |
 | `Port` | `8080` unless told; **`0` is ephemeral** — read it back after `Start` to learn which one it got, which is how a test or a one-off tool avoids fighting for a number |
-| `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`. Unix only: `Start` refuses it on Windows. Set before `Start` |
+| `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`; `Stop` removes the file. **A socket a crash left behind is cleared at `Start`**; one another server listens on, a file that is not a socket, and a path past the 107 bytes a socket can name are refused. An `Http.Client` with the same `SocketPath` talks to it. Unix only: `Start` refuses it on Windows. Set before `Start` |
 | `ServerName` | the `Server:` header; `""` for soup's own |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
