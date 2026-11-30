@@ -99,17 +99,27 @@ one size, and [`PdfDocument`](PdfDocument.md) answers each.
 
 | | |
 |---|---|
-| `Media(path)` | what an audio or video file is, without playing it: `Duration` in seconds (`-1` when it cannot say), `Seekable`, `Bitrate` in bits per second (the file's declared one, else its size over its length), `Container` (`"Ogg"`, `"Matroska"`, `"MP4"`, `null` for a bare stream such as FLAC or MP3), and `Title`, `Artist`, `Album` (`""` when it has none). `Audio` is one `{ Codec, Channels, Rate, Caps }` per sound stream, `Video` one `{ Codec, Width, Height, Rate, Caps }` per picture stream -- `Codec` a name (`"FLAC"`, `"MP3"`, `"H.264"`), `Caps` GStreamer's whole description -- and `Tags` every tag the file carries, by GStreamer's name (`"track-number"`, `"genre"`), a cover picture left out. `null` when `path` is not there or not a file this machine's GStreamer can read. Nothing is decoded: the streams are parsed up to their first frame, tens of milliseconds for a local file. Both hosts, a `main` included; where the media part is not installed it says so |
+| `Media(path)` | what an audio or video file is, without playing it: `Duration` in seconds (`-1` when it cannot say), `Seekable`, `Bitrate` in bits per second (the file's declared one, else its size over its length), `Container` (`"Ogg"`, `"Matroska"`, `"MP4"`, `null` for a bare stream such as FLAC or MP3), and `Title`, `Artist`, `Album` (`""` when it has none). `Cover` is the picture it carries -- its front cover when it says which -- as `Bytes`, for `Bitmap.FromBytes(info.Cover)`, and `CoverType` its MIME type (`"image/jpeg"`); `null` and `""` for none. `Audio` is one `{ Codec, Channels, Rate, Caps }` per sound stream, `Video` one `{ Codec, Width, Height, Rate, Caps }` per picture stream -- `Codec` a name (`"FLAC"`, `"MP3"`, `"H.264"`), `Caps` GStreamer's whole description -- and `Tags` every tag the file carries, by GStreamer's name (`"track-number"`, `"genre"`), the cover picture left out. `null` when `path` is not there or not a file this machine's GStreamer can read. Nothing is decoded: the streams are parsed up to their first frame, tens of milliseconds for a local file. Both hosts, a `main` included; where the media part is not installed it says so |
 
 ```js
 Probe.Media("song.flac")
 // { Duration: 214.6, Seekable: true, Bitrate: 941000, Container: null,
 //   Title: "Song", Artist: "Band", Album: "Record",
+//   Cover: Bytes, CoverType: "image/jpeg",
 //   Audio: [{ Codec: "FLAC", Channels: 2, Rate: 44100, Caps: "audio/x-flac, …" }],
 //   Video: [], Tags: { title: "Song", artist: "Band", album: "Record", "track-number": 3, … } }
 Probe.Media("clip.webm").Video   // [{ Codec: "VP8", Width: 1280, Height: 720, Rate: 30, Caps: "…" }]
 Probe.Media("notes.txt")         // null
+
+// The cover on a form:
+const info = Probe.Media(path);
+this.Art.Source = info && info.Cover ? Bitmap.FromBytes(info.Cover) : null;
 ```
+
+**The cover is the picture the file carries** -- an ID3 picture in an MP3, a
+picture block in a FLAC, artwork in an MP4 -- and when it carries several, the
+one it marks as the front cover. It is the file's bytes as they are, which
+`Bitmap.FromBytes` decodes; it is left out of `Tags`.
 
 **Nothing is decoded**: GStreamer reads the file up to each stream's first
 frame and stops, so a local file answers in tens of milliseconds -- a list of
