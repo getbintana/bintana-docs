@@ -141,6 +141,7 @@ members, twice — once in its summary and once where it is explained.
 |---|---|
 | [Application](globals/Application.md) | the running program: what it is called, where its files are, and how it ends |
 | [AudioPlayer](globals/AudioPlayer.md) | sound with no window |
+| [Media](globals/Media.md) | GStreamer element by element: a recorder, a converter, a camera, a thumbnail |
 | [Bitmap](globals/Bitmap.md) | a picture as a value: load it, scale it, crop it, turn it |
 | [Bytes](globals/Bytes.md) | a file's contents, when they are not text |
 | [Cancellable](globals/Cancellable.md) | a cancellation signal a task and a blocking call can share |
@@ -174,7 +175,7 @@ members, twice — once in its summary and once where it is explained.
 | [Notification](globals/Notification.md) | telling the user something while they are looking at another window |
 | [Printer](globals/Printer.md) | what this machine can print on, and how a drawing gets there |
 | [Popover](globals/Popover.md) | a control floated over another, opened by a verb and in no form's tree |
-| [Probe](globals/Probe.md) | what a file is, read from its header — a picture's size, with nothing decoded |
+| [Probe](globals/Probe.md) | what a file is, read from its header — a picture's size, a PDF's pages, a media file's streams and tags, with nothing decoded |
 | [Random](globals/Random.md) | numbers a program cannot predict, from the operating system |
 | [Record](globals/Record.md) | the shape data has, declared once |
 | [Regex](globals/Regex.md) | a pattern, with nothing remembered between questions |
