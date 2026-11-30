@@ -405,9 +405,13 @@ what is already selected, so without that the same project could be chosen only
 once.
 
 **An example opens as a copy.** `BtnWelcomeExample` and *File > Open an
-example...* show `ExampleForm`: every folder with a `project.btp` in the
-examples that came with the runtime, `hello` first and selected, each with its
-`description`. Accepting copies the chosen one into the folder *New project*
+example...* show `ExampleForm`: the examples that came with the runtime in the
+order they are meant to be read, chapter by chapter as
+[`examples/README.md`](https://github.com/getbintana/bintana/tree/main/examples)
+lists them, each chapter from basic to advanced. A row says the example's level
+and whether it is a console one; selecting it shows its `description`, and
+selecting a chapter shows what the chapter is about. `hello`, the first, starts
+selected. Accepting copies the chosen one into the folder *New project*
 uses -- `hello`, then `hello-2` -- and opens the copy at its startup form, or,
 for a project with a `main` and no form, at the source that declares it. The
 examples are installed under a prefix nobody writes to, and in the source tree
