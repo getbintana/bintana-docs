@@ -186,7 +186,7 @@ A TCP or Unix connection; `OnData` is bytes, `Line: true` is lines, `Tls` is the
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`, `Kind` one of `"Dns"`, `"Refused"`, `"Unreachable"`, `"Timeout"`, `"Tls"`, `"NotAllowed"`, `"Cancelled"` or `"Error"`. `OnClosed` follows |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `OnWritable` | assign `() => …`: the write queue is empty and the socket can take more. `Write` never blocks, so this is the flow-control answer |
-| `Path` | a Unix domain socket path, instead of Host/Port. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
+| `Path` | a Unix domain socket path, instead of Host/Port. A path longer than a Unix socket can name (107 bytes on Linux) makes `Connect` refuse rather than cut it. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
 | `Port` | the TCP port to connect to, 1 to 65535. `0` is refused by `Connect` |
 | `RemoteHost` (ro) | the peer's numeric address (or Unix path) once connected |
 | `RemotePort` (ro) | the peer's port once connected, `0` for a Unix socket |
@@ -240,7 +240,7 @@ A listener; `OnConnection` hands a connected `Socket`, and `Stop` closes what it
 | `Listening` (ro) | whether it is accepting now |
 | `OnConnection` | assign `(client) => …`: a `Socket` already connected. Set its handlers here; `client.Server` is this listener |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; an accept error does not stop the listener |
-| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Path` | a Unix domain socket path, instead of Host/Port. `Listen` clears a socket file a crash left behind and refuses a live server's socket, a file that is not a socket, and a path longer than a Unix socket can name (107 bytes on Linux); `Stop` removes the file it made |
 | `Port` | the TCP port to listen on, 0 to 65535. `0` asks the system for one; read it back after `Listen` |
 | `Stop()` | stop accepting and close every connection the server still holds. Answers the server |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener. A file that cannot be read is refused where it is written |

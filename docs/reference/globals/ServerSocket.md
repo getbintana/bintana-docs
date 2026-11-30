@@ -25,7 +25,7 @@ connection; the client side is [`Socket.Tls`](Socket.md).
 | `Listening` (ro) | whether it is accepting now |
 | `OnConnection` | assign `(client) => …`: a `Socket` already connected. Set its handlers here; `client.Server` is this listener |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; an accept error does not stop the listener |
-| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Path` | a Unix domain socket path, instead of Host/Port. `Listen` clears a socket file a crash left behind and refuses a live server's socket, a file that is not a socket, and a path longer than a Unix socket can name (107 bytes on Linux); `Stop` removes the file it made |
 | `Port` | the TCP port to listen on, 0 to 65535. `0` asks the system for one; read it back after `Listen` |
 | `Stop()` | stop accepting and close every connection the server still holds. Answers the server |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener. A file that cannot be read is refused where it is written |

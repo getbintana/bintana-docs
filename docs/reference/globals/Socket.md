@@ -35,7 +35,7 @@ for a named one; `Path` is a Unix socket on Unix and refused on Windows.
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`, `Kind` one of `"Dns"`, `"Refused"`, `"Unreachable"`, `"Timeout"`, `"Tls"`, `"NotAllowed"`, `"Cancelled"` or `"Error"`. `OnClosed` follows |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `OnWritable` | assign `() => …`: the write queue is empty and the socket can take more. `Write` never blocks, so this is the flow-control answer |
-| `Path` | a Unix domain socket path, instead of Host/Port. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
+| `Path` | a Unix domain socket path, instead of Host/Port. A path longer than a Unix socket can name (107 bytes on Linux) makes `Connect` refuse rather than cut it. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
 | `Port` | the TCP port to connect to, 1 to 65535. `0` is refused by `Connect` |
 | `RemoteHost` (ro) | the peer's numeric address (or Unix path) once connected |
 | `RemotePort` (ro) | the peer's port once connected, `0` for a Unix socket |
