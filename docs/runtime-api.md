@@ -3426,7 +3426,7 @@ general one, both times. A response's repeated header keeps the last of them
 (`Headers` is an object, and `Set-Cookie` is what repeats -- which is what
 `Cookies: true` is for). Nameless clients get refused out in the wild: one echo service
 answers no `User-Agent` with a 402 and no body, which is why the knob exists
-(`examples/session` names itself). `Log` never spews on its own: traffic
+(`examples/http` names its clients too). `Log` never spews on its own: traffic
 arrives as `Debug`, so `Logger.Level = "Debug"` shows it and a `Handler`
 takes it -- except a `Wait`'s, which never reaches a `Handler`, since its
 context is private and its caller is blocked mid-call. Without `Cookies`
@@ -3435,10 +3435,10 @@ alone: a `Set-Cookie`
 answer is kept nowhere, so the next request sends nothing back -- which is the
 default, and what a login flow turns on. libsoup is optional at build time
 (`BTA_HAVE_SOUP`); without it `Http` exists and says which package is missing.
-`examples/http` (a console tool against a public JSON API), `examples/jokes`
-(a window on JokeAPI: async on a form, cancelled on close) and
-`examples/session` (auth plus cookies against httpbingo: login, prove the jar,
-every verb) are the whole of it running.
+`examples/http` (both ends in one console program: a login kept in the jar,
+every verb, a file, against an `Http.Server` of its own on loopback) and
+`examples/jokes` (a window on JokeAPI: async on a form, cancelled on close)
+are the whole of it running.
 
 ### `Tls`: a server the system's store does not trust
 
@@ -3520,8 +3520,8 @@ program lets go of without answering is a `500`, and a `Stop` right after a late
 A listening server counts like a watch: a console project that returned from
 `main` with one running stays for its requests, and `Application.Quit(code)`
 still ends it. Dropping a server without `Stop` disconnects in the finalizer,
-or the port stays held past the program. `examples/serve` is a static file
-server in ten lines of handler: routing, `Bytes` straight from disk to socket,
+or the port stays held past the program. `examples/http`'s `/files/` route is a static file
+server in a dozen lines of handler: routing, `Bytes` straight from disk to socket,
 and statuses. It carries no `".."` refusal, and says why -- soup normalizes a
 request's dot-segments before the handler runs, so `/a/../../x` arrives as
 `/x` and a guard for it would be dead code teaching the wrong lesson.

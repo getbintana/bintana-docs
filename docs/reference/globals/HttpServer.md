@@ -200,7 +200,7 @@ is `Auth`'s job, or a proxy's. A cookie or an `Origin` can be checked here too.
 ## See also
 
 [`Http`](Http.md) · [`Bytes`](Bytes.md) ·
-[`examples/serve`](https://github.com/getbintana/bintana/tree/main/examples/serve) ·
+[`examples/http`](https://github.com/getbintana/bintana/tree/main/examples/http) ·
 [`examples/dash`](https://github.com/getbintana/bintana/tree/main/examples/dash) ·
 [`examples/webhook`](https://github.com/getbintana/bintana/tree/main/examples/webhook) ·
 [../../plans/http-server-plan.md](https://github.com/getbintana/bintana/blob/main/docs/plans/http-server-plan.md)

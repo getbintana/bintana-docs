@@ -453,6 +453,4 @@ and dropped when a property changes or the form closes. See
 
 [`Bytes`](Bytes.md) · [`Logger`](Logger.md) ·
 [`examples/http`](https://github.com/getbintana/bintana/tree/main/examples/http) ·
-[`examples/jokes`](https://github.com/getbintana/bintana/tree/main/examples/jokes) ·
-[`examples/session`](https://github.com/getbintana/bintana/tree/main/examples/session) ·
-[`examples/serve`](https://github.com/getbintana/bintana/tree/main/examples/serve)
+[`examples/jokes`](https://github.com/getbintana/bintana/tree/main/examples/jokes)

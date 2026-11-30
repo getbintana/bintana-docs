@@ -2638,10 +2638,10 @@ per line while the loop is frozen is a contradiction. The framing is yours —
 `data:` is one `startsWith` — and a body that is not valid UTF-8 ends the
 flight through `onError` rather than arriving as mojibake, the same bargain
 `Bytes.ToText()` makes. libsoup is optional at build time; without it `Http`
-says which package is missing. `examples/http` (a console tool),
-`examples/jokes` (a window on JokeAPI), `examples/session` (auth plus cookies
-against httpbingo) and `examples/serve` (a static file server) are the whole
-of it running.
+says which package is missing. `examples/http` (both ends in one console
+program: a login kept in a cookie jar, every verb, a static file, against a
+server of its own on loopback) and `examples/jokes` (a window on JokeAPI) are
+the whole of it running.
 
 ## Http Server
 
@@ -2684,8 +2684,8 @@ disconnects. **A route that must ask something first holds the request**:
 `const later = req.Hold()` in the handler, then `later.Answer(…)` from the
 callback that has the data — never a `Wait`, which freezes the loop the server
 answers on. A client that closed its end is not noticed until the answer is
-written. `examples/serve` is a static file
-server in ten lines of handler; it carries no `".."` refusal because soup
+written. `examples/http`'s `/files/` route is a static file
+server in a dozen lines of handler; it carries no `".."` refusal because soup
 normalizes dot-segments before the handler runs.
 
 ## AudioPlayer
