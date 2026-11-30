@@ -169,6 +169,7 @@ members, twice — once in its summary and once where it is explained.
 | [Locale](globals/Locale.md) | the user's language, and their way of writing numbers, money, dates and names |
 | [Lock](globals/Lock.md) | taking turns, by name, when more than one thread writes |
 | [Logger](globals/Logger.md) | what a program writes down for itself |
+| [Console](globals/Console.md) | the terminal the program was started from: stdin, stderr, a status line |
 | [Message](globals/Message.md) | telling the user something, with no question attached |
 | [Toast](globals/Toast.md) | a message over the window that asks nothing, and goes by itself |
 | [Network](globals/Network.md) | whether there is a network, whether it reaches the internet, and whether one host answers |

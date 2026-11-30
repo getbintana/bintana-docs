@@ -2674,6 +2674,40 @@ The substitution syntax **is** .NET's: `$1`, `${name}`, `$&`, `` $` ``, `$'` and
 rather than handed to `String.replace`, and a translation between the two spellings
 would be a second syntax to get wrong.
 
+## Console
+
+`Console` in `bta_console.c`, installed by both hosts: `Write` and `Error`
+(stdout with no newline, stderr with no prefix), `ReadLine`, `ReadAll` and
+`ReadSecret` on stdin, `Status` (one line on stderr, rewritten in place),
+`Style`, and the facts `IsTerminal`, `InputIsTerminal`, `ErrorIsTerminal`,
+`Width` and `Colors`.
+
+**Three things and not one.** `print` is a line of the program's output;
+`Logger` is the diagnosis, with a level and a target that may be a journal or a
+file. What is left is the terminal: output without a newline, an error line a
+person reads (a command's usage, *no such file*) without a level in front of it,
+the input at all -- nothing in the runtime read stdin before this -- and the
+facts that decide whether a progress line or a colour make sense.
+
+**One stdio.** Every write goes through the C library's `stdout`/`stderr`, the
+same `FILE`s `print` and `Logger` use, flushed at once, so the order written is
+the order a pipe sees.
+
+**The status line** is drawn only while stderr is a terminal, cut to one column
+less than its width (a wrapped line cannot be rewritten with `\r`), and erased
+with spaces rather than an escape sequence, which every console understands.
+`print`, `Logger`'s terminal output and `Console`'s own writes take it off
+before a line and draw it again under it, so a log scrolls past above a
+progress line; one left at exit is erased.
+
+**Reading** blocks, and a terminal's input ends with Ctrl+D (Ctrl+Z then Enter
+on Windows). Bytes that are not UTF-8 arrive as U+FFFD. `ReadSecret` writes its
+prompt to stderr, as `getpass(3)` writes to the terminal, and turns the echo off
+for one line (termios; `ENABLE_ECHO_INPUT` on Windows); from a pipe it is an
+ordinary line. On Windows the console's input is read with `ReadConsoleW`, since
+the C library would read it in the console's code page, and colour asks for
+virtual-terminal processing once.
+
 ## Logger
 
 ```js
@@ -3755,8 +3789,9 @@ and 573 ms cold, and no program should pay that for a feature it never calls.
 
 ## Others
 
-- `print(...)` — a line to stdout. What a program that talks to a terminal
-  writes; the test suites report with it.
+- `print(...)` — a line to stdout: the program's output. What a program that
+  talks to a terminal writes; the test suites report with it. The rest of the
+  terminal is [`Console`](#console), and the diagnosis is [`Logger`](#logger).
 - `BTA_VERSION` — the runtime version string.
 - The language underneath: `JSON`, `Math`, `Map`, `Set`, `Date`, template
   literals, classes, destructuring, generators, and every ordinary object and

@@ -2092,9 +2092,50 @@ name the program did not choose needs it.
 `Logger.Debug`, `Info`, `Warning`, `Error` — arguments joined with a space, like
 `print`. Plus `Level`, `Target` (`"Terminal"`, `"Journal"` on Linux, `"EventLog"`
 on Windows, or a file path to append to) and `Handler`. This is what `console`
-used to be. On Windows, `bintana --register-event-source` from an elevated prompt
+used to be; the terminal itself -- reading stdin, a line on stderr with no
+prefix, a progress line -- is [`Console`](#console). On Windows, `bintana --register-event-source` from an elevated prompt
 gives the Application log a message table, so Event Viewer describes the events
 instead of showing only their data.
+
+## Console
+
+The terminal the program was started from: its three streams, and what they
+are connected to. **`print` is the program's output, `Logger` its diagnosis**;
+`Console` is the rest of what a tool run from a terminal needs and neither of
+them is.
+
+```js
+const first = Console.ReadLine();             // a line typed or piped in; null at the end
+const all   = Console.ReadAll();              // a filter's whole input
+Console.Write("Saving… ");                    // stdout, no newline
+Console.Error("no such file:", path);         // stderr, no level, no prefix
+Console.Status(`${done} of ${total}`);        // one line on stderr, rewritten
+if (Console.Colors) print(Console.Style("ok", "bold green"));
+```
+
+| | |
+|---|---|
+| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces. `print` is the whole line |
+| `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file*. What a person reads when the program could not do what was asked -- `Logger.Error` is the diagnosis, with a level and a target that may be a journal |
+| `ReadLine()` | the next line of stdin, without its line ending, or `null` when the input is over. **It waits**: right for a tool with a `main`, a frozen window anywhere else. Text that is not UTF-8 arrives with U+FFFD in it |
+| `ReadAll()` | everything stdin will ever send, as text -- what a filter reads (`cat data.csv \| bintana tool`) | bintana tool`). On a terminal it waits for the end of the input: Ctrl+D, or Ctrl+Z and Enter on Windows |
+| `ReadSecret([prompt])` | a line typed **without being shown**: `prompt` goes to stderr, the terminal's echo is off until Enter, and the answer is the line, or `null` when the input is over. From a pipe it is an ordinary line, so a script can still answer it |
+| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `print`, `Logger` or `Write` writes meanwhile |
+| `Style(text, style)` | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not. A word it does not know is refused either way |
+| `IsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
+| `InputIsTerminal` (ro) | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
+| `ErrorIsTerminal` (ro) | whether stderr is a terminal, which is where `Status` draws |
+| `Width` (ro) | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |
+| `Colors` (ro) | whether `Style` draws: stdout and stderr are both terminals, `NO_COLOR` is not set and the terminal is not `dumb`. Both, so that a style never lands in a file whichever stream a styled line is written to |
+
+**Reading waits**, as `Exec.Wait` does: right for a tool with a `main`, a frozen
+window anywhere else. **The status line is on stderr** and is drawn only while
+stderr is a terminal, so `tool > out.txt` still shows it and the file gets none
+of it; `print`, `Logger` and `Write` take it off before a line and put it back
+under it. **`Style` draws only when both stdout and stderr are terminals**, so
+no escape sequence lands in a file, and never under `NO_COLOR` or a `dumb`
+terminal. The widget [`Terminal`](controls.md#terminal) is the other side of
+the word: a terminal inside a window.
 
 ## Clipboard
 
