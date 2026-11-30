@@ -952,7 +952,7 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 
 | Member | |
 |---|---|
-| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from |
+| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
 | `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
 | `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
 | `Wrap` | wrap long lines. Default `true` on a [`TextEditor`](../reference/widgets/TextEditor.md), `false` on a [`SourceEditor`](../reference/widgets/SourceEditor.md), which is the right default for each |

@@ -54,7 +54,7 @@ everything here works the same in both.
 | `Clear()` | empties it |
 | `Wrap` | wrap long lines. Default `true` on a [`TextEditor`](TextEditor.md), `false` on a [`SourceEditor`](SourceEditor.md), which is the right default for each |
 | `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
-| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from |
+| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 ## Formatting
