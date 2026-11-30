@@ -270,7 +270,7 @@ A client, and the connection `Http.Server.WebSocket` hands to its handler.
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` (ro) | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
-| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed`. `Kind` is `"Dns"`, `"Refused"`, `"Timeout"`, `"NotAllowed"`, `"Tls"`, `"Handshake"` (the server did not switch: `Status` is what it answered instead, `401` from its gate for one), `"Protocol"` (a broken frame once open) or `"Error"`; `Status` is `0` when no answer came |
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
