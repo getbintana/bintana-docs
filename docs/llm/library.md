@@ -688,7 +688,7 @@ is installed in a worker too, so a big file can be parsed off the main thread.
 | `Make(path)` | creates it **and any missing parent**, so there is no loop to write |
 
 Every path is a string, refused otherwise — see [File](#file).
-| `Copy(from, to, [cancellable])`, `Delete(path)`, `DeleteTree(path, [cancellable])` | |
+| `Copy(from, to, [options], [cancellable])`, `Delete(path)`, `DeleteTree(path, [cancellable])` | |
 
 ```js
 Directory.Files(dir)

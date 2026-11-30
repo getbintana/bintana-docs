@@ -1056,7 +1056,7 @@ streaming are deferred with their triggers named in the plan.
 | `Files(path, pattern-or-options?, cancellable?)` | the **full paths** of the files, sorted |
 | `Folders(path, pattern-or-options?, cancellable?)` | the same for directories |
 | `Make(path)` | creates it and any missing parent |
-| `Copy(from, to, cancellable?)`, `Delete(path)`, `DeleteTree(path, cancellable?)` | |
+| `Copy(from, to, options?, cancellable?)`, `Delete(path)`, `DeleteTree(path, cancellable?)` | |
 
 The blocking verbs of both pages take a [`Cancellable`](reference/globals/Cancellable.md)
 as their **last argument** and stop when it is raised: in a `Task`, the one to
