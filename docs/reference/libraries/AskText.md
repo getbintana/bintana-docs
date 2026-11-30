@@ -23,7 +23,7 @@ Everything on `Widget` and on `Form` is on it too.
 
 | Member | |
 |---|---|
-| `Prompt(label, onAccept, [options])` | the whole dialog. The callback takes the trimmed text and, when a checkbox was asked for, whether it was ticked |
+| `Prompt(label, onAccept, [options])` | the whole dialog. The callback takes the trimmed text (as typed, for a `Password`) and, when a checkbox was asked for, whether it was ticked |
 | `Text` | the window title. **Translated**. `Caption` is an alias |
 | `Modal` | blocks its parent. Made transient for the active window on `Show()` |
 
@@ -34,6 +34,7 @@ Everything on `Widget` and on `Form` is on it too.
 | `Title` | the window's title |
 | `Initial` | what the field starts with, **selected**. `""`. It is an option and not a second positional because it has a default, and a positional with a default is a positional somebody passes `undefined` to |
 | `Option` | `{ Text, Checked }` — a checkbox under the field, hidden unless this is given. Its state arrives as the callback's **second** argument |
+| `Password` | `true` for a secret: the field hides what is typed, and the answer arrives **as typed, not trimmed** -- a space is part of a password |
 
 **The callback is last and the options come before it**, as with every question
 in the runtime: `Dialog.OpenFile(title, options, callback)` and
