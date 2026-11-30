@@ -163,9 +163,11 @@ the live ones. The client side is [`WebSocket`](WebSocket.md).
 
 The socket handed to the handler carries the handshake's `Headers`, `Query` and
 `Origin` (see [`WebSocket`](WebSocket.md)); `Protocol` is the selected
-subprotocol. A token in the path remains the simplest browser credential,
-because the constructor cannot set an `Authorization` header — but a cookie or
-an `Origin` can be checked here.
+subprotocol. A browser's constructor cannot set an `Authorization` header, so
+the usual tie between a page and its socket is a token in the path, written
+into the page: another site's page cannot read ours, so it cannot open the
+socket. **It is not a login** — whoever can load the page has the token; that
+is `Auth`'s job, or a proxy's. A cookie or an `Origin` can be checked here too.
 
 ## What arrived
 
