@@ -499,12 +499,12 @@ keys of a bag. Over text a person reads, write `list.sort(Locale.Compare)`.
 `Locale.Currency` take a `Decimal` and write it from its own digits, never
 through a double.
 
-**Two more calls answer wrongly and say nothing.** A bare `numbers.sort()` compares
-*text* (`[10, 9, 1, 100]` becomes `1, 10, 100, 9`): write `sort((a, b) => a - b)`.
-And `n.toLocaleString()`, like `toLocaleDateString` and `toLocaleTimeString`, ignores
-the desktop's language because there is no `Intl` â `1234567.891` stays
-`1234567.891` and a date is always the US spelling. They are not refused; use
-`Locale.Number`, `Locale.Currency` and `Locale.Date`. `Locale.Compare` is a collator
+**A bare `numbers.sort()` answers wrongly and says nothing**: it compares
+*text* (`[10, 9, 1, 100]` becomes `1, 10, 100, 9`), so write `sort((a, b) => a - b)`.
+**`n.toLocaleString()`, `toLocaleDateString` and `toLocaleTimeString` are refused**,
+naming what to use: there is no `Intl`, so they wrote the engine's format whatever
+the desktop -- `1234567.891` stayed `1234567.891` and a date was always the US
+spelling. Use `Locale.Number`, `Locale.Currency` and `Locale.Date`. `Locale.Compare` is a collator
 and not a *natural* order: `a10` sorts before `a9`.
 
 Most text needs none of this: see
@@ -2049,8 +2049,8 @@ Locale.Date(Zone.Day("Asia/Tokyo", when), "Weekday")   // "lunes", in the reader
 Zone.Instant("America/New_York", "2026-12-24", "18:00")  // a Date
 ```
 
-**There is no `Intl` and `toLocaleString({ timeZone })` ignores the zone**:
-`Zone` is the way to ask. The database is the machine's own on Linux and macOS,
+**There is no `Intl`, and `toLocaleString` is refused** (its `timeZone` option
+answered local time in silence): `Zone` is the way to ask. The database is the machine's own on Linux and macOS,
 updated by the distribution, and a copy the runtime carries on Windows.
 
 **A `Date` never carries a zone.** Keep the instant as a `Date`, and ask `Zone`

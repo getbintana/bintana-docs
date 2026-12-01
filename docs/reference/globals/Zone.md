@@ -116,8 +116,9 @@ positive, which is what a sunrise or a map wants.
 | `Local` | the zone this machine is set to, as an IANA id (`"America/Argentina/Buenos_Aires"`): `TZ` when it names a zone, else `/etc/localtime`, else on Windows the registry's zone through CLDR's table -- and `"UTC"` when the machine cannot say |
 | `Version` | which release of the IANA database is being read (`"2026f"`), from its `tzdata.zi` or `+VERSION`; `""` when the copy does not say |
 
-**There is no `Intl` here, and `toLocaleString({ timeZone })` ignores the
-zone** -- it answers local time without a word. `Zone` is the way to ask.
+**There is no `Intl` here**, and `toLocaleString({ timeZone })` -- which answered
+local time without a word -- is refused now, with the rest of the `toLocale…String`
+family. `Zone` is the way to ask.
 
 The runtime reads the IANA database's compiled files itself, with the same
 reader on every platform: the machine's own on Linux and macOS
@@ -133,7 +134,7 @@ the registry's zone through CLDR's table -- always an id the database has, and
 ## What goes wrong
 
 - **A time came out in the local zone.** That was `toLocaleString` with a
-  `timeZone` -- ignored. Ask `Zone.Day`/`Zone.Time`, or `Zone.At` for the offset.
+  `timeZone` -- ignored then, refused now. Ask `Zone.Day`/`Zone.Time`, or `Zone.At` for the offset.
 - **A meeting moved by an hour.** It was stored as an instant computed with
   *today's* offset for a date after a clock change. Store the `Day`, the `Time`
   and the zone's id, and make the instant with `Zone.Instant` when it is needed.

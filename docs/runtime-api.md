@@ -2558,7 +2558,8 @@ Locale.Date(Zone.Day("Asia/Tokyo", when), "Weekday")      // "lunes"
 | `Directory` / `Version` | where the database is read from, and which release |
 
 **The runtime reads the database itself.** QuickJS has no `Intl`, so
-`toLocaleString({ timeZone })` silently answers the local zone. GLib takes no
+`toLocaleString({ timeZone })` silently answered the local zone (it is refused now,
+with the rest of the `toLocale…String` family). GLib takes no
 IANA id on Windows (its TZif reader is compiled for Unix only), and the ICU in
 Windows' `System32` carries tzdata 2022g, which reads wrong today for Cairo,
 Almaty and Nuuk. So `bta_zone.c` says where the TZif files are -- `TZDIR`, then

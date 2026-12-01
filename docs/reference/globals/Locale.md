@@ -159,8 +159,9 @@ too, because they are file I/O and touch no catalogue.
   numbers want `sort((a, b) => a - b)`; and `Locale.Compare` is not a natural
   order either (`a10` before `a9`).
 - **`toLocaleString()` printed `1234567.891`.** There is no `Intl`, so it, and
-  `toLocaleDateString`/`toLocaleTimeString`, ignore the desktop's language and are
-  not refused. `Number`, `Currency` and `Date` are the words that follow it.
+  `toLocaleDateString`/`toLocaleTimeString`, wrote the engine's format whatever the
+  desktop; they are refused now, naming `Number`, `Currency` and `Date`, the
+  words that follow it.
 - **A search box could not find a name with an accent in it.** `Matches`.
 - **The window kept the old language after switching.** Assigning `Current`
   affects what is built afterwards: rebuild the form, or restart.
