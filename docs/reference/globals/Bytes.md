@@ -49,7 +49,7 @@ picture.
 | `At(index)` | one byte as a number, `0`–`255`. **Throws** past the end rather than answering `undefined` |
 | `Slice(from, [count])` | a new `Bytes`; **clamped** like a string's, and a negative `from` counts from the end |
 | `Concat(other, …)` | a new one, end to end |
-| `Equals(other)` | byte for byte. `==` compares two objects by identity, so **this is the only comparison there is** |
+| `Equals(other)` | byte for byte. `===` compares two objects by identity, so **this is the only comparison there is** |
 
 **It cannot be changed.** There is no `Set`, no resize, no writing into it: every
 operation answers a new `Bytes`. That is what makes it safe to hand one to a
@@ -73,7 +73,7 @@ encodes UTF-8 and `ToText()` decodes it.
 
 - **`${bytes}` printed `Bytes(763)`.** On purpose; `ToText()` or `ToHex()` is
   what was meant.
-- **`a == b` was false for two identical files.** Identity, not content:
+- **`a === b` was false for two identical files.** Identity, not content:
   `Equals`.
 - **`ToText()` threw.** It is not UTF-8 — which usually means it is not text.
 - **`FromBase64` refused.** The string has whitespace or padding trouble;

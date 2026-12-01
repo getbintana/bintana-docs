@@ -28,6 +28,22 @@ promise, and installing the intrinsic is what registers the engine's async
 classes -- the family whose objects could never be collected. Nothing a program
 writes can make or receive a promise.
 
+**Three more spellings are refused by the compiler**, each a `SyntaxError` at
+the column of the word, because each answered wrong without a word:
+
+- **`==` and `!=`**, which convert their operands before comparing — `0 == ""`
+  and `null == undefined` are true, and two equal `Decimal`s were `!=`. The
+  message names `===` and `!==`.
+- **`__proto__`**, as an object literal's key (`{ __proto__: p }` set the
+  object's prototype — `setPrototypeOf` by another spelling) and after `.` or
+  `?.` (a read answered `undefined` and a write made an own key called
+  `__proto__`). A computed `["__proto__"]` key and `JSON.parse` make an ordinary
+  key, as they always did.
+- **`using`**, the declaration: nothing the runtime hands out is disposable and,
+  with `Symbol` gone, a program cannot make anything that is, so
+  `using r = port` failed at run time. A resource is closed with its `Close()`.
+  `DisposableStack`, `AsyncDisposableStack` and `SuppressedError` went with it.
+
 **A file with `export` is a module.** What it exports is put on the global
 object, so it reaches every file of the program -- and a `.form`'s `type`, a
 `startup`, `Task.Start` -- with no `import`; what it does not export is its own.
@@ -77,7 +93,13 @@ goes as well**, for `async`'s reason arriving by a door the parser cannot
 guard: it is an async function the engine builds the first time the property is
 read, and with no async classes registered that object could never be
 collected — one `typeof Array.fromAsync` was enough for the process to abort on
-its way out.
+its way out. **And the global number readers**: `isNaN("x")` and
+`isFinite(" ")` answered `true`, having converted the text first, while
+`Number.isNaN` and `Number.isFinite` answer about the value they are given.
+`parseInt` and `parseFloat` went with them for one spelling —
+`Number.parseInt` is the very function the global was. Each of these names has
+a row in `Application.Replacements`, so the `ReferenceError` and
+`bintana check` say what to write.
 
 **`Object` is empty.** Every static it carries in JavaScript is gone —
 `create`, `getPrototypeOf`, `setPrototypeOf`, `defineProperty`,
@@ -88,9 +110,13 @@ its way out.
 them `__proto__` and the four accessor hatches every object carried on the
 prototype: `__defineGetter__`, `__defineSetter__`, `__lookupGetter__`,
 `__lookupSetter__`. `Object.prototype` itself stays, because it cannot be taken
-and `rad.js` walks the chain up to it, and so do the members that *ask* about an
-object rather than rewrite it: `hasOwnProperty`, `isPrototypeOf`,
-`propertyIsEnumerable`, `toString` and `valueOf`.
+and `rad.js` walks the chain up to it, and so do `toString` and `valueOf`, which
+are how a value becomes text or a number, and `constructor`. `hasOwnProperty`,
+`isPrototypeOf` and `propertyIsEnumerable` went too, each with a row:
+`Dictionary.Has(bag, key)` and `instanceof` are the words. A plain object's
+`toLocaleString` is refused with its family. **And `Object.prototype` is closed
+to new names** before any project or library runs: `Object.prototype.x = 1`
+throws a `TypeError` where it is written.
 
 What answers instead: what a control can be asked for is
 `Widget.PropertyNames()`; what a plain object holds is
@@ -123,9 +149,13 @@ for (const key in settings) applyOne(key, settings[key]);
 ```
 
 In JavaScript this is a footgun, because an object can inherit enumerable
-properties from its prototype. Here it cannot: `Object.create`,
-`setPrototypeOf` and `__proto__` are all gone, so a plain object holds what was
-put in it and nothing else. Reciting also forgives an absent bag — `for...in`
+properties from its prototype. Here it cannot, for two reasons. What every
+object inherits is not enumerable — that is the engine's, and always was — and
+nothing can add to it, because `Object.prototype` is closed before a project
+runs. And nothing chooses a plain object's prototype: `Object.create` and
+`setPrototypeOf` are gone and the compiler refuses `__proto__`. So a plain
+object recites what was put in it and nothing else. (`key in bag` still sees
+`toString` — ask `Dictionary.Has(bag, key)`.) Reciting also forgives an absent bag — `for...in`
 over nothing is zero turns — so no guard is needed for a dictionary that is not
 there yet.
 

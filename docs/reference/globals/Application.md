@@ -15,7 +15,6 @@ The running program: what it is called, where its files are, and how it ends.
 | `FreeNames(text)` | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run | [asking about the machine](#asking-about-the-machine) |
 | `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` | [asking about the machine](#asking-about-the-machine) |
 | `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer | [its parts](#its-parts) |
-| `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program | [protecting the prototype](#protecting-the-prototype) |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](Settings.md) writes there | [where its files are](#where-its-files-are) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured | [where its files are](#where-its-files-are) |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index | [where its files are](#where-its-files-are) |
@@ -151,23 +150,18 @@ Text that does not compile answers what the parser reached before
 the error: an editor reads this while somebody types, and the complaint is
 `CheckSource`'s to give. Nothing runs.
 
-## Protecting the prototype
+## The prototype every object inherits
 
-| | |
-|---|---|
-| `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program. Existing members can still be replaced; answers `true`, also when it was already closed |
-
-**`for...in` recites the prototype chain**, so a plugin that polyfills
-`Object.prototype.currency` changes every enumeration in the host — an invoice
-total among them. The language has no `Object.preventExtensions` (it went with
-the rest of `Object`), so this is the verb that closes the one object every
-other object inherits from. Call it **before loading code you did not write**;
-there is no way back, which is why the runtime does not do it for every program.
+**`for...in` recites the prototype chain**, so a library that polyfilled
+`Object.prototype.currency` would change every enumeration in the program — an
+invoice total among them. **The runtime closes `Object.prototype` to new names
+before any project or library runs**, in every host and every `Task`: the
+assignment throws a `TypeError` where it is written. There is no verb to call
+and none to undo it. `Application.ProtectPrototype()`, which did this on
+request, is gone; its row in `Replacements()` says so.
 
 **Existing members can still be replaced.** This is `preventExtensions`, not
-`freeze`: a plugin that patches `toString` is a different problem from one that
-adds a key, and the narrower promise is the one a host can make without
-surprising a library that already runs.
+`freeze`.
 
 ## Globals
 
