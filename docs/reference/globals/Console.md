@@ -12,12 +12,13 @@ Console.Status(`${done} of ${total}`);       // one line, rewritten in place
 if (Console.IsTerminal) …                    // a person, or a pipe?
 ```
 
-**Three things, not one.** [`print`](../../runtime-api.md#others) is a line of
-the program's output -- the answer it exists to give. [`Logger`](Logger.md) is
-the diagnosis: a level, a prefix, a target that may be the journal or a file.
-`Console` is the rest of what a program run from a terminal needs: output
-without a newline, an error line with no level in front of it, the input, and
-the facts that decide whether a progress line or a colour make sense. The widget
+**Two things, not one.** `Console` is the program talking to the terminal: its
+output (`WriteLine` for a line, `Write` without the newline), what it tells the
+person there (`Error`, `Status`), what it reads, and the facts that decide
+whether a progress line or a colour make sense. [`Logger`](Logger.md) is the
+diagnosis: a level, a prefix, a target that may be the journal or a file. The
+bare `print` this runtime started with is `WriteLine` now; a program that still
+calls it is told so, by name, in the `ReferenceError`. The widget
 [`Terminal`](../widgets/Terminal.md) is the other side of the word: a terminal
 *inside* a window.
 
@@ -25,7 +26,8 @@ the facts that decide whether a progress line or a colour make sense. The widget
 
 | | | |
 |---|---|---|
-| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces | [writing](#writing) |
+| `WriteLine(...values)` | the values, joined by a space, as **one line of the program's output** on stdout -- the answer it was run for | [writing](#writing) |
+| `Write(...values)` | the values, joined by a space, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces | [writing](#writing) |
 | `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file* | [writing](#writing) |
 | `ReadLine()` | the next line of stdin, without its line ending, or `null` when the input is over | [reading](#reading) |
 | `ReadAll()` | everything stdin will ever send, as text -- what a filter reads (`cat data.csv | bintana tool`). On a terminal it waits for the end of the input: Ctrl+D, or Ctrl+Z and Enter on Windows | [reading](#reading) |
@@ -42,11 +44,12 @@ the facts that decide whether a progress line or a colour make sense. The widget
 
 | | |
 |---|---|
-| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces. `print` is the whole line |
+| `WriteLine(...values)` | the values, joined by a space, as **one line of the program's output** on stdout -- the answer it was run for. A `Status` line is taken off and drawn again under it. What `print` was, before there was a `Console` to put it in |
+| `Write(...values)` | the values, joined by a space, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces. `WriteLine` is the whole line |
 | `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file*. What a person reads when the program could not do what was asked -- `Logger.Error` is the diagnosis, with a level and a target that may be a journal |
 
-Both join their values with a space, the way `print` does, and both go through
-the same C library streams `print` and `Logger` write to, flushed at once -- so
+They join their values with a space, as `Logger` does, and they go through the
+same C library streams `Logger` writes to, flushed at once -- so
 the order the program wrote in is the order a pipe or a terminal sees.
 
 **`Error` is for a person, `Logger.Error` for whoever supervises the program.**
@@ -87,7 +90,7 @@ ordinary line, so a script can still answer it.
 
 | | |
 |---|---|
-| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `print`, `Logger` or `Write` writes meanwhile |
+| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `WriteLine`, `Write` or `Logger` writes meanwhile |
 
 ```js
 for (let i = 0; i < files.length; i++) {
@@ -95,7 +98,7 @@ for (let i = 0; i < files.length; i++) {
     work(files[i]);
 }
 Console.Status();
-print(`${files.length} files`);
+Console.WriteLine(`${files.length} files`);
 ```
 
 **On stderr**, the way `curl` and `ffmpeg` keep their progress there: `tool >
@@ -104,8 +107,8 @@ is a terminal**, so calling it on every step costs a pipe nothing. It is **cut t
 one column less than the terminal's width**, because a line that wraps cannot be
 rewritten, and a newline or a tab in it becomes a space.
 
-**It stays under what is written.** `print`, `Logger` (on the terminal) and
-`Write`/`Error` take the status line off before their line and draw it again
+**It stays under what is written.** `WriteLine`, `Write`, `Error` and `Logger`
+(on the terminal) take the status line off before their line and draw it again
 under it, so a log scrolls past above a progress line instead of being written
 over it. A status line left when the program ends is erased.
 

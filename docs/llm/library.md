@@ -659,7 +659,7 @@ const schema = Xml.Schema(xsd);
 const plan   = File.LoadXml("plan.xml");
 
 for (const p of schema.Validate(plan))
-    print(`${p.Line}: ${p.Message}`);
+    Console.WriteLine(`${p.Line}: ${p.Message}`);
 ```
 
 That replacement is the caller's, and it is there because the official schema
@@ -918,7 +918,7 @@ Both signal the child's whole process group, so a wrapper's children go too.
 
 ```js
 const job = Exec(["make", "-j4"], { Directory: build, Timeout: 180000 },
-                 (line) => print(line), (code) => print(`done ${code}`));
+                 (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
 job.Stop();
 ```
 
@@ -1047,7 +1047,7 @@ crosses as what `Serialize` writes and comes back through `Load`.
 **A worker is this language, not a subset of it.** Its context is built the
 way the main one is — the same `init` functions, then the same `rad.js` — so
 `Decimal`, `Bytes`, `Dictionary`, `Regex`, `Stopwatch`, `UndoStack`, `Record`, `Field` and
-`Table` are all there, with `print`, `Logger`, `Day`/`Time`, `Hash`,
+`Table` are all there, with `Console` (its writing half), `Logger`, `Day`/`Time`, `Hash`,
 `File`/`Directory` for reading, `Database`/`Sqlite`, and an `Application` that
 answers facts (`Name`, `Id`, `Version`, `Directory`, `ConfigDirectory`,
 `DataDirectory`, `CacheDirectory`, `Executable`, `Arguments`) -- so a worker opens the
@@ -1655,7 +1655,7 @@ The container every office document, ebook and jar is: read it, and write one.
 
 ```js
 const z = Zip.Open("accounts.xlsx");
-for (const e of z.Entries) print(e.Name, e.Size);
+for (const e of z.Entries) Console.WriteLine(e.Name, e.Size);
 const sheet = Xml.ParseBytes(z.Read("xl/worksheets/sheet1.xml"));
 z.ExtractAll("/tmp/accounts");
 z.Close();
@@ -2090,7 +2090,7 @@ name the program did not choose needs it.
 ## Logger
 
 `Logger.Debug`, `Info`, `Warning`, `Error` — arguments joined with a space, like
-`print`. Plus `Level`, `Target` (`"Terminal"`, `"Journal"` on Linux, `"EventLog"`
+`Console.WriteLine`. Plus `Level`, `Target` (`"Terminal"`, `"Journal"` on Linux, `"EventLog"`
 on Windows, or a file path to append to) and `Handler`. This is what `console`
 used to be; the terminal itself -- reading stdin, a line on stderr with no
 prefix, a progress line -- is [`Console`](#console). On Windows, `bintana --register-event-source` from an elevated prompt
@@ -2100,9 +2100,10 @@ instead of showing only their data.
 ## Console
 
 The terminal the program was started from: its three streams, and what they
-are connected to. **`print` is the program's output, `Logger` its diagnosis**;
-`Console` is the rest of what a tool run from a terminal needs and neither of
-them is.
+are connected to: the program's output (`WriteLine`, `Write`), what it tells the
+person at the terminal (`Error`, `Status`) and what it reads. **`Console` is the
+program talking to the terminal, `Logger` its diagnosis.** There is no bare
+`print`: it was this runtime's first line writer, and `WriteLine` is it now.
 
 ```js
 const first = Console.ReadLine();             // a line typed or piped in; null at the end
@@ -2110,17 +2111,17 @@ const all   = Console.ReadAll();              // a filter's whole input
 Console.Write("Saving… ");                    // stdout, no newline
 Console.Error("no such file:", path);         // stderr, no level, no prefix
 Console.Status(`${done} of ${total}`);        // one line on stderr, rewritten
-if (Console.Colors) print(Console.Style("ok", "bold green"));
+if (Console.Colors) Console.WriteLine(Console.Style("ok", "bold green"));
 ```
 
 | | |
 |---|---|
-| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces. `print` is the whole line |
+| `Write(...values)` | the values, joined by a space, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces. `WriteLine` is the whole line |
 | `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file*. What a person reads when the program could not do what was asked -- `Logger.Error` is the diagnosis, with a level and a target that may be a journal |
 | `ReadLine()` | the next line of stdin, without its line ending, or `null` when the input is over. **It waits**: right for a tool with a `main`, a frozen window anywhere else. Text that is not UTF-8 arrives with U+FFFD in it |
 | `ReadAll()` | everything stdin will ever send, as text -- what a filter reads (`cat data.csv \| bintana tool`) | bintana tool`). On a terminal it waits for the end of the input: Ctrl+D, or Ctrl+Z and Enter on Windows |
 | `ReadSecret([prompt])` | a line typed **without being shown**: `prompt` goes to stderr, the terminal's echo is off until Enter, and the answer is the line, or `null` when the input is over. From a pipe it is an ordinary line, so a script can still answer it |
-| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `print`, `Logger` or `Write` writes meanwhile |
+| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `WriteLine`, `Write` or `Logger` writes meanwhile |
 | `Style(text, style)` | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not. A word it does not know is refused either way |
 | `IsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
 | `InputIsTerminal` (ro) | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
@@ -2131,7 +2132,7 @@ if (Console.Colors) print(Console.Style("ok", "bold green"));
 **Reading waits**, as `Exec.Wait` does: right for a tool with a `main`, a frozen
 window anywhere else. **The status line is on stderr** and is drawn only while
 stderr is a terminal, so `tool > out.txt` still shows it and the file gets none
-of it; `print`, `Logger` and `Write` take it off before a line and put it back
+of it; `WriteLine`, `Write` and `Logger` take it off before a line and put it back
 under it. **`Style` draws only when both stdout and stderr are terminals**, so
 no escape sequence lands in a file, and never under `NO_COLOR` or a `dumb`
 terminal. The widget [`Terminal`](controls.md#terminal) is the other side of
@@ -2578,7 +2579,7 @@ A native HTTP client over libsoup3. `Http.Client(opts)` holds its own session;
 
 ```js
 const c = Http.Client({ BaseUrl: "https://api.example.com/v1", Timeout: 60000 });
-c.Get("/users", {}, (r) => print(r.Body.ToText()), (e) => print(e.Message));
+c.Get("/users", {}, (r) => Console.WriteLine(r.Body.ToText()), (e) => Console.WriteLine(e.Message));
 const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 ```
 
@@ -2738,8 +2739,8 @@ video branch switched off and never decoded — several may play at once.
 ```js
 const cue = new AudioPlayer();
 cue.Uri = "done.ogg";
-cue.OnEnded = () => print("ding");
-cue.OnError = (msg) => print(`no cue: ${msg}`);
+cue.OnEnded = () => Console.WriteLine("ding");
+cue.OnError = (msg) => Console.WriteLine(`no cue: ${msg}`);
 cue.Play();
 ```
 
@@ -2797,8 +2798,9 @@ application that plays nothing can ship without it.
 
 ## Others
 
-`print(...)` — a line to stdout, arguments joined with a space.
-`BTA_VERSION` — the runtime's version string.
+`BTA_VERSION` — the runtime's version string. A line to stdout is
+[`Console.WriteLine(...)`](#console); the bare `print` this runtime started with
+is gone, and calling it says so.
 
 There is no `Promise`, no `window`, no `document`, no `fetch`, no `require`.
 `Http` above is the one that speaks to a network; anything else still goes through

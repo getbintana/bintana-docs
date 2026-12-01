@@ -208,7 +208,7 @@ program, or whoever supports it, learns which part is missing and why:
 
 ```js
 for (const p of Application.Parts())
-    print(p.Ready ? `${p.Name}: ${p.File}` : `${p.Name}: ${p.Error}`);
+    Console.WriteLine(p.Ready ? `${p.Name}: ${p.File}` : `${p.Name}: ${p.Error}`);
 ```
 
 `bintana --parts` and `bintana-gui --parts` answer the same from a shell, with

@@ -27,7 +27,7 @@ function Main() {
     try {
         api = docApi(root);
     } catch (e) {
-        print(`docs: ${e.message}`);
+        Console.WriteLine(`docs: ${e.message}`);
         Application.Quit(2);
         return;
     }
@@ -48,8 +48,8 @@ function Main() {
         problems.push(`${page}: a row does not say what the manifest says -- ` +
                       `run ./tools/docs.sh`);
 
-    for (const p of problems) print(`  ${p}`);
-    print(problems.length
+    for (const p of problems) Console.WriteLine(`  ${p}`);
+    Console.WriteLine(problems.length
         ? `docs: ${problems.length} wrong, of ${members} members, ` +
           `${events} events, ${libs} in the libraries' pages, ` +
           `${globals} on the globals'`

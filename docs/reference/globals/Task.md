@@ -205,7 +205,9 @@ answer is `null` (see [Answering](#answering)), not a value with a hole in it.
 the main thread does — the same `init` functions, then the same `rad.js` — so
 the classes are the same classes: `Decimal` and `Bytes` out of their own
 files, and `Dictionary`, `Regex`, `Stopwatch`, `Record`, `Field`, `Table` and
-`Namespace` out of the prelude. Plus `print`, `Logger`, `Day`/`Time`, `Hash`,
+`Namespace` out of the prelude. Plus `Console`'s writing half (`WriteLine`,
+`Write`, `Error`, `Style` and the facts -- not `Read*` or `Status`, which are
+the main thread's), `Logger`, `Day`/`Time`, `Hash`,
 `File` and `Directory` for reading, `Database`/`Sqlite`, and an `Application`
 that answers facts (`Name`, `Id`, `Version`, `Directory`, `ConfigDirectory`,
 `DataDirectory`, `CacheDirectory`, `Executable`, `Arguments`) -- so a worker opens the

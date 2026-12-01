@@ -5,7 +5,7 @@ software token, or in a file -- loaded the same way wherever it is.
 
 ```js
 for (const t of Key.Tokens())                          // no PIN: certificates are public
-    for (const s of t.Signers) print(t.Label, s.Subject, s.Key);
+    for (const s of t.Signers) Console.WriteLine(t.Label, s.Subject, s.Key);
 
 const key = Key.Load(signer.Key, pin);                 // a pkcs11: URI, from the list
 const key = Key.Load("yo.p12", password);              // or a file

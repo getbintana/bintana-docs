@@ -8,7 +8,7 @@ stepping it mid-measurement makes the answer wrong or negative.
 ```js
 const w = new Stopwatch().Start();
 doTheWork();
-print(`${w.Elapsed} ms`);
+Console.WriteLine(`${w.Elapsed} ms`);
 ```
 
 ## Every member

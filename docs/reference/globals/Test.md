@@ -86,7 +86,7 @@ With `--json`, one line per test and one at the end:
 {"Event":"Done","Passed":3,"Failed":1}
 ```
 
-Anything else the run prints — the program's own `print`, a traceback — is an
+Anything else the run prints — the program's own `Console.WriteLine`, a traceback — is an
 ordinary line beside them. A file whose class is missing is a `Test` line with
 `Ok: false` and the reason, so it is a red line and not a smaller total.
 

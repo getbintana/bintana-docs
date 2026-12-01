@@ -15,8 +15,8 @@ after the id, a copy of the project, and `<id>.json` -- the Flatpak manifest
 ```js
 const written = Package.Write("/home/ana/Notes", "/tmp/notes-out");
 
-print(written.Command);    // "bintana-notes"
-print(written.Manifest);   // /tmp/notes-out/io.github.you.Notes.json
+Console.WriteLine(written.Command);    // "bintana-notes"
+Console.WriteLine(written.Manifest);   // /tmp/notes-out/io.github.you.Notes.json
 ```
 
 Then the output directory is a build context, and the build is one command:

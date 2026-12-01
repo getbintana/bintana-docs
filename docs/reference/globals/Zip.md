@@ -4,7 +4,7 @@ The container every office document, ebook and jar is: read it, and write one.
 
 ```js
 const z = Zip.Open("accounts.xlsx");
-for (const e of z.Entries) print(e.Name, e.Size);
+for (const e of z.Entries) Console.WriteLine(e.Name, e.Size);
 const sheet = Xml.ParseBytes(z.Read("xl/worksheets/sheet1.xml"));
 z.Close();
 ```

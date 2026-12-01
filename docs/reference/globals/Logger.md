@@ -3,7 +3,7 @@
 What a program writes down for itself.
 
 `Logger.Debug`, `Info`, `Warning`, `Error` — arguments joined with a space, like
-`print`. **This is what `console` used to be**, and `console` is not part of this
+[`Console.WriteLine`](Console.md). **This is what `console` used to be**, and `console` is not part of this
 language.
 
 ## Every member
@@ -28,7 +28,7 @@ language.
 | `Error(…)` | what failed |
 | `Level` | the floor — lines below it are dropped, which is how a program ships with its `Debug` lines still in it |
 
-All four join their arguments with a space, like `print`.
+All four join their arguments with a space, like `Console.WriteLine`.
 
 ## Where it goes
 
@@ -60,8 +60,8 @@ window — a read-only [`TextEditor`](../widgets/TextEditor.md) fed from a
 
 ## What goes wrong
 
-- **`console.log` is not a function.** It is not part of the language: `print`
-  for a console tool, `Logger` for a program.
+- **`console.log` is not a function.** It is not part of the language: `Console.WriteLine`
+  for the program's output, `Logger` for its diagnosis.
 - **Nothing appeared.** `Level` is above the call being made.
 - **A handler swallowed everything.** Assigning `Handler` replaces the
   destination; write to the old one too if both are wanted.

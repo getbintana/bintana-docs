@@ -161,7 +161,7 @@ doc.Sign("factura-firmada.pdf", {
 doc.Close();
 
 for (const s of PdfDocument.Load("factura-firmada.pdf").Signatures)
-    print(s.Field, s.Signer, s.Signature, s.Certificate);   // firma Matías Valid Trusted
+    Console.WriteLine(s.Field, s.Signer, s.Signature, s.Certificate);   // firma Matías Valid Trusted
 ```
 
 With a [`Key`](Key.md) -- a smart card's, a token's, a `.p12`'s -- it is

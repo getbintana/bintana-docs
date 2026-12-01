@@ -14,7 +14,7 @@ spellings are not there: their sources belong to the main loop.
 
 ```js
 const c = Http.Client({ BaseUrl: "https://api.example.com/v1", Timeout: 60000 });
-c.Get("/users", {}, (r) => print(r.Body.ToText()), (e) => print(e.Message));
+c.Get("/users", {}, (r) => Console.WriteLine(r.Body.ToText()), (e) => Console.WriteLine(e.Message));
 
 const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 ```

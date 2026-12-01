@@ -63,7 +63,7 @@ const doc   = File.LoadXml("plan.xml");       // the error names the file
 const tasks = doc.Root.Find("Tasks").FindAll("Task");
 
 for (const task of tasks)
-    print(`${task.Find("UID").Text} ${task.Find("Name").Text}`);
+    Console.WriteLine(`${task.Find("UID").Text} ${task.Find("Name").Text}`);
 ```
 
 `File.LoadXml` reads **bytes** and lets the declaration say what encoding they
@@ -286,7 +286,7 @@ const schema = Xml.Schema(xsd);
 const plan = File.LoadXml("plan.xml");
 
 for (const p of schema.Validate(plan))
-    print(`${p.Line}: ${p.Message}`);
+    Console.WriteLine(`${p.Line}: ${p.Message}`);
 ```
 
 The replacement above is the caller's, and it is not an accident of this

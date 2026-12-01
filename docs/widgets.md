@@ -2094,7 +2094,7 @@ this runtime where two handlers talked through `this`.
 it: a printer is a thing outside the program -- it has a name, a default and a
 dialog -- so the questions about it do not belong on a widget, while `Save`,
 `ToPng` and `SavePdf` do because they write what the drawing *is*. The noun is
-also why it is not called `Print`: `print` is already a global of this runtime,
+also why it is not called `Print`: `print` was a global of this runtime when it was named,
 and `Print` as a verb means *writing text* in the family this language comes
 from. VB6, Delphi, Gambas and .NET all landed on the same word.
 

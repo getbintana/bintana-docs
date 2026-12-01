@@ -52,7 +52,7 @@ what makes *read the last line in the exit handler* correct.
 
 ```js
 const job = Exec(["make", "-j4"], { Directory: build, Timeout: 180000 },
-                 (line) => print(line), (code) => print(`done ${code}`));
+                 (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
 job.Stop();
 ```
 

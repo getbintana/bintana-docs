@@ -13,9 +13,9 @@ function Main() {
     const names = Dictionary.Keys(pages);
 
     for (const page of names) {
-        if (check) print(`${page}: rows out of date`);
-        else { File.Save(File.Join(root, page), pages[page]); print(`${page}: written`); }
+        if (check) Console.WriteLine(`${page}: rows out of date`);
+        else { File.Save(File.Join(root, page), pages[page]); Console.WriteLine(`${page}: written`); }
     }
-    if (!names.length) print("docs: every row says what the code says");
+    if (!names.length) Console.WriteLine("docs: every row says what the code says");
     Application.Quit(check && names.length ? 1 : 0);
 }

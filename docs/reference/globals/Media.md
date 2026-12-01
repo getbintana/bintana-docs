@@ -14,7 +14,7 @@ const enc  = pipe.Add(Media.Element("wavenc"));
 const file = pipe.Add(Media.Element("filesink", { location: "take.wav" }));
 
 mic.Link(conv).Link(enc).Link(file);
-pipe.Bus.On("error", (message) => print(message));
+pipe.Bus.On("error", (message) => Console.WriteLine(message));
 pipe.Bus.On("eos", () => pipe.State = "Null");
 pipe.State = "Playing";
 // ...later, to stop it with the file closed properly:
@@ -120,7 +120,7 @@ dec.On("pad-added", (pad) => {
     if (pad.Caps.startsWith("audio/")) pad.Link(conv.Pad("sink"));
     else pad.Link(pipe.Add(Media.Element("fakesink", { sync: false })).Pad("sink"));
 });
-dec.On("no-more-pads", () => print("every stream is known"));
+dec.On("no-more-pads", () => Console.WriteLine("every stream is known"));
 ```
 
 **A `queue` before each branch** when one source feeds two sinks (a `tee`,

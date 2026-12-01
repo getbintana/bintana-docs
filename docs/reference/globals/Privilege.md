@@ -37,7 +37,7 @@ export function Main() {
 
     const who = Privilege.Invoker;   // the person at the desktop, not root
     // ... write /usr/share/... or HKLM ...
-    print(JSON.stringify({ Ok: true, User: who.Name }));
+    Console.WriteLine(JSON.stringify({ Ok: true, User: who.Name }));
 }
 ```
 
@@ -67,8 +67,8 @@ and a `main` under `bintana` see the same facts and may ask the same way, and
 the helper itself, a `main`, has `Privilege.Elevated` and `Invoker` wherever it
 runs.
 
-The helper receives the arguments as `Application.Arguments`, and `print` is
-its result: one line or JSON per line, which the job's `onLine` receives. It
+The helper receives the arguments as `Application.Arguments`, and `Console.WriteLine`
+is its result: one line or JSON per line, which the job's `onLine` receives. It
 ends when its `main` returns, like any console project.
 
 ## Where the dialog comes from

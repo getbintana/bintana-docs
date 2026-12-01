@@ -9,7 +9,7 @@ branch switched off and never decoded, so **several may play at once**.
 ```js
 const cue = new AudioPlayer();
 cue.Uri = "done.ogg";
-cue.OnEnded = () => print("ding");
+cue.OnEnded = () => Console.WriteLine("ding");
 cue.Play();
 ```
 

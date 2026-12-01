@@ -1178,8 +1178,8 @@ optional at build time -- `CanRead`, `CanWrite` -- and `Load` needs neither.
 
 ```js
 Exec(["git", "status", "--short"],
-     (line) => print(line),        // one call per line of output
-     (code) => print(`done ${code}`));
+     (line) => Console.WriteLine(line),        // one call per line of output
+     (code) => Console.WriteLine(`done ${code}`));
 ```
 
 `argv` is an array, never a shell string: there is no shell to quote for, so a
@@ -1192,8 +1192,8 @@ placeholder:
 
 ```js
 const job = Exec(["make", "-j4"], { Directory: build, Environment: { CC: "clang", MAKEFLAGS: null } },
-                 (line) => print(line),
-                 (code) => print(`done ${code}`));
+                 (line) => Console.WriteLine(line),
+                 (code) => Console.WriteLine(`done ${code}`));
 ```
 
 | Option | |
@@ -1219,7 +1219,7 @@ second argument, `"out"` or `"err"`:
 
 ```js
 Exec(["make"], { Stderr: "separate" },
-     (line, from) => (from === "err" ? complain(line) : print(line)));
+     (line, from) => (from === "err" ? complain(line) : Console.WriteLine(line)));
 ```
 
 Merged, that second argument is `undefined` rather than `"out"`: with one stream
@@ -1800,7 +1800,7 @@ class InvoiceTest extends Test {
 Marks on a Sysprof timeline, and the runtime's own measurement of itself.
 
 ```js
-print(Profile.Active);      // false in an ordinary run, true under a capture
+Console.WriteLine(Profile.Active);      // false in an ordinary run, true under a capture
 
 Profile.Begin("Load");
 loadEverything();
@@ -2682,21 +2682,27 @@ would be a second syntax to get wrong.
 `Style`, and the facts `IsTerminal`, `InputIsTerminal`, `ErrorIsTerminal`,
 `Width` and `Colors`.
 
-**Three things and not one.** `print` is a line of the program's output;
-`Logger` is the diagnosis, with a level and a target that may be a journal or a
-file. What is left is the terminal: output without a newline, an error line a
-person reads (a command's usage, *no such file*) without a level in front of it,
-the input at all -- nothing in the runtime read stdin before this -- and the
-facts that decide whether a progress line or a colour make sense.
+**Two things and not one.** `Console` is the program talking to the terminal:
+its output (`WriteLine`, and `Write` without the newline), an error line a
+person reads (a command's usage, *no such file*) without a level in front of
+it, the input -- nothing in the runtime read stdin before this -- and the facts
+that decide whether a progress line or a colour make sense. `Logger` is the
+diagnosis, with a level and a target that may be a journal or a file.
+
+**There is no `print`.** It was this runtime's first line writer, a bare global
+from before there was a `Console` to put it in; `WriteLine` is the same line.
+It is in `Application.Replacements`, so a program that still calls it stops
+with `ReferenceError: print is not defined: use Console.WriteLine(...values)`,
+and `bintana check` says the same as a warning.
 
 **One stdio.** Every write goes through the C library's `stdout`/`stderr`, the
-same `FILE`s `print` and `Logger` use, flushed at once, so the order written is
+same `FILE`s `Logger` uses, flushed at once, so the order written is
 the order a pipe sees.
 
 **The status line** is drawn only while stderr is a terminal, cut to one column
 less than its width (a wrapped line cannot be rewritten with `\r`), and erased
 with spaces rather than an escape sequence, which every console understands.
-`print`, `Logger`'s terminal output and `Console`'s own writes take it off
+`Logger`'s terminal output and `Console`'s own writes take it off
 before a line and draw it again under it, so a log scrolls past above a
 progress line; one left at exit is erased.
 
@@ -2717,7 +2723,7 @@ Logger.Error("could not save", err.message);
 Logger.Debug("x =", x);
 ```
 
-Arguments are joined with a space, like `print`. What `console` used to be, with
+Arguments are joined with a space, like `Console.WriteLine`. What `console` used to be, with
 the two things it lacked: a level that means something, and somewhere to send it.
 (`console.log` and `console.error` both went to stdout, so the one distinction it
 offered was a lie.)
@@ -3381,7 +3387,7 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 
 const up = new Multipart().Field("note", "hello")
     .File("scan", "a.png", File.LoadBytes("a.png"), "image/png");
-api.Post("/upload", up, (r) => print(r.Status), (e) => print(e.Message));
+api.Post("/upload", up, (r) => Console.WriteLine(r.Status), (e) => Console.WriteLine(e.Message));
 ```
 
 Two callbacks, `Exec`-style: `4xx/5xx` go to `onDone` (it is an answer),
@@ -3568,8 +3574,8 @@ What this machine can print on, and the two ways a drawing gets there. It is in
 **A theme and not a verb on a control.** `Save`, `ToPng` and `SavePdf` are the
 drawing's own -- they write what it *is* -- but a printer is a thing outside the
 program, with a name, a default and a dialog, and those questions do not belong
-on a widget. `Printer` and not `Print` because `print` is already a global here,
-and because `Print` as a verb means writing text in the family this language
+on a widget. `Printer` and not `Print` because `print` was a global here when it
+was named, and because `Print` as a verb means writing text in the family this language
 comes from.
 
 ```js
@@ -3726,7 +3732,7 @@ mail.User     = Settings.Get("smtp.user");
 mail.Password = Keyring.Get("smtp");
 mail.Send({ To: "person@example.com", Subject: "Backup finished",
             Body: "It finished at 03:12.", Attachments: ["/tmp/report.pdf"] },
-          () => print("sent"), (e) => print(e.Message));
+          () => Console.WriteLine("sent"), (e) => Console.WriteLine(e.Message));
 ```
 
 `"StartTls"` is refused: `Socket` is TLS from the first byte or plain. A
@@ -3745,8 +3751,8 @@ never decoded, so several may play at once:
 ```js
 const cue = new AudioPlayer();
 cue.Uri = "done.ogg";
-cue.OnEnded = () => print("ding");
-cue.OnError = (msg) => print(`no cue: ${msg}`);
+cue.OnEnded = () => Console.WriteLine("ding");
+cue.OnError = (msg) => Console.WriteLine(`no cue: ${msg}`);
 cue.Play();
 ```
 
@@ -3789,9 +3795,8 @@ and 573 ms cold, and no program should pay that for a feature it never calls.
 
 ## Others
 
-- `print(...)` — a line to stdout: the program's output. What a program that
-  talks to a terminal writes; the test suites report with it. The rest of the
-  terminal is [`Console`](#console), and the diagnosis is [`Logger`](#logger).
+- A line to stdout is [`Console.WriteLine(...)`](#console) -- the bare `print` is
+  gone -- and the diagnosis is [`Logger`](#logger).
 - `BTA_VERSION` — the runtime version string.
 - The language underneath: `JSON`, `Math`, `Map`, `Set`, `Date`, template
   literals, classes, destructuring, generators, and every ordinary object and

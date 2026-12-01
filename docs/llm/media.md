@@ -12,7 +12,7 @@ library is:
 Transcode.Start("in.flac", "out.mp3", {
     Bitrate:    192,                                   // kbit/s, lossy formats only
     OnProgress: (at, total) => bar.Value = 100 * at / total,
-    OnDone:     (r) => print(`${r.Output}: ${r.Bytes} bytes in ${r.Seconds} s`),
+    OnDone:     (r) => Console.WriteLine(`${r.Output}: ${r.Bytes} bytes in ${r.Seconds} s`),
     OnError:    (message) => Message.Error("{0}", message),
 });
 Transcode.Start("clip.mp4", "clip.webm", { Width: 640, VideoBitrate: 1500 });
