@@ -188,7 +188,7 @@ application.
 
 ```js
 Doc_Link(href, text) {
-    if (href.endsWith(".md")) { this.show(File.Join(File.Directory(Doc.Path), href)); return true; }
+    if (href.endsWith(".md")) { this.show(File.Join(File.Parent(Doc.Path), href)); return true; }
     if (File.Exists(href))    { Desktop.OpenFile(href); return true; }
     return false;                       /* #anchors scroll; the rest is nobody's */
 }

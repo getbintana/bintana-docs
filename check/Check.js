@@ -20,7 +20,7 @@
 "use strict";
 
 function Main() {
-    const root = Application.Arguments[0] || File.Directory(Application.Directory);
+    const root = Application.Arguments[0] || File.Parent(Application.Directory);
     const problems = [];
 
     let api = null;
@@ -362,7 +362,7 @@ function checkReference(root, index, problems) {
         if (w.Members.length) seen[w.Name] = true;
 
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.BaseName(path);
+        const name = File.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -507,7 +507,7 @@ function checkGlobalPages(root, index, problems) {
     for (const t of index.api.Types)   known[t.Name] = true;
 
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.BaseName(path);
+        const name = File.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -563,7 +563,7 @@ function checkLibraryPages(root, index, problems) {
 
     let checked = 0, pages = 0, counted = 0;
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.BaseName(path);
+        const name = File.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -658,7 +658,7 @@ function checkLinks(root, problems) {
                 continue;
             }
 
-            const target = File.Absolute(File.Join(File.Directory(file), href));
+            const target = File.Absolute(File.Join(File.Parent(file), href));
             checked++;
             if (!File.Exists(target))
                 problems.push(`${File.Relative(file, root)}: ${href} does not land`);

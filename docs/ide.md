@@ -1750,7 +1750,7 @@ command, and an item that points at an `action` has no name of its own: the thre
 of those here are the designer's context menu, and a palette has no selection to
 act on.
 
-Matching is `Locale.Matches`, which folds accents — this project's own answer to
+Matching is `Locale.Contains`, which folds accents — this project's own answer to
 *should a search for this find that*, and the reason `Facturación.js` is found by
 typing `factura`. A file is matched on its whole path, so `forms/main` finds what
 `main` finds and narrows it.
@@ -4014,7 +4014,7 @@ kind** of control, then how it **looks**, where it **sits**, and how it
 | **Essential** | `Name`, then `Text` — who this is and what it says |
 | *the class's name* | what this kind of widget adds: a `Slider`'s `Min`/`Max`/`Marks`, a `CheckButton`'s `Active`/`Group` |
 | **Appearance** | `Background`, `Foreground`, `Font`, `FontScale`, `Opacity`, `Style`, `Radius`, `Shadow`, `Padding` |
-| **Layout** | `X`/`Y`, `Width`/`Height`, the minimums, `Margin`, `ColumnSpan`, the alignments and expands |
+| **Layout** | `X`/`Y`, `Width`/`Height`, the minimums, `Margin`, `GridColumnSpan`, the alignments and expands |
 | **Behaviour** | what is left: `Enabled`, `Visible`, `Focusable`, `TabIndex`, `Tooltip`, `Cursor`, `Menu`, drag and drop |
 
 Three of those five are written down in `PropertyGrid.js`. **The one that
@@ -4067,7 +4067,7 @@ other's world, and this is measured rather than assumed: a `Button` given
 the rectangle it had without them (`tests/widgets`).
 
 **The filter box** over the grid is the way to a property in a list of forty. It
-matches anywhere in the name, so `col` finds both `Columns` and `ColumnSpan`; it
+matches anywhere in the name, so `col` finds both `Columns` and `GridColumnSpan`; it
 is a view setting and not an edit, so nothing is applied, nothing is saved, and
 it survives selecting another control — one looks for `Margin` and then walks the
 form with it still typed.

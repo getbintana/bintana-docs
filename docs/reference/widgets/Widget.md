@@ -33,7 +33,7 @@ in the section.
 | `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it | [accessibility](#accessibility) |
 | `Background` | any CSS colour — a value, not a reference | [how it looks](#how-it-looks) |
 | `Border` | width, style and colour in one string | [how it looks](#how-it-looks) |
-| `ColumnSpan` | how many columns of a `Grid` it runs under | [how it is placed](#how-it-is-placed) |
+| `GridColumnSpan` | how many columns of a `Grid` it runs under | [how it is placed](#how-it-is-placed) |
 | `Cursor` | what the pointer looks like over it | [how it looks](#how-it-looks) |
 | `Dark` (ro) | whether it is drawn on a dark ground, derived from the ink its text uses | [how it looks](#how-it-looks) |
 | `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's | [which way it reads](#which-way-it-reads) |
@@ -204,7 +204,7 @@ else               this.Pic.On("Allocated", (b) => this.fitTo(b));
 | `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
 | `VAlign` | the same, vertically |
 | `Margin` | room **around** it: one number for all four sides, never a list. On a `Form` it insets the contents, a window having no outside. Not a list. |
-| `ColumnSpan` | how many columns of a `Grid` it runs under. `1` |
+| `GridColumnSpan` | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
 | `GridRow` | which row of a `Grid` it sits in; `-1` follows the order. `Row` is already a `TableView` method, so the grid's own word has the prefix |
 | `GridColumn` | which column of a `Grid` it sits in; `-1` follows the order. There is no `Column` for it to take: `Editor` answers one |
 | `GridRowSpan` | how many rows of a `Grid` it runs down. `1` |

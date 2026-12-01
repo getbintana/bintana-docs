@@ -43,7 +43,7 @@ half until a PDF became one object.
 | `CanRead` (ro) | whether this build reads a PDF -- pages, text, a page drawn, its signatures -- which is poppler; when false those members refuse naming the package | [opening](#opening) |
 | `CanWrite` (ro) | whether this build writes into a PDF -- `AddFields`, `Encrypt`, `Sign` -- which is PoDoFo; when false those refuse naming the package | [opening](#opening) |
 | `Path` (ro) | the file it was opened from | [the document](#the-document) |
-| `Open` (ro) | whether it still is | [the document](#the-document) |
+| `IsOpen` (ro) | whether it still is | [the document](#the-document) |
 | `Pages` (ro) | how many pages, numbered from 1 as `DrawPage` numbers them | [the document](#the-document) |
 | `Title` (ro) | what the file says it is called | [the document](#the-document) |
 | `Author` (ro) | who the file says wrote it | [the document](#the-document) |
@@ -80,7 +80,7 @@ password is an argument**, never kept by the runtime.
 | | |
 |---|---|
 | `Path` (ro) | the file it was opened from |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Pages` (ro) | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Title` (ro) | what the file says it is called; `""` when it says nothing |
 | `Author` (ro) | who the file says wrote it; `""` when it says nothing |

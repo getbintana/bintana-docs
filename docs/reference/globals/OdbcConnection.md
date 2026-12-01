@@ -41,7 +41,7 @@ message comes in the desktop's language**, so a program branches on `Code`.
 | `Dbms` (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
 | `DbmsVersion` (ro) | the engine's version, as the driver writes it |
 | `Driver` (ro) | the driver's own file name: `"psqlodbcw.so"`, `"msodbcsql18.dll"` |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Close()` | let it go; twice is not an error |
 
 ## Reading
@@ -79,7 +79,7 @@ and a savepoint inside.
 | `DbmsVersion` (ro) | the engine's version, as the driver writes it |
 | `Driver` (ro) | the driver's own file name: `"psqlodbcw.so"`, `"msodbcsql18.dll"` |
 | `Dialect` (ro) | what differs per engine, from `Dbms`: `Placeholder`, `Quote`, `NewKey` (`"Returning"`, `"Output"`, `"Select"` with `KeyQuery`, or `"None"`), `Page`, `Decimal`, `Types` and `AutoKey` -- what `Table`, `Cursor` and `Model` read instead of assuming sqlite |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Close()` | let it go; twice is not an error |
 
 ## What each engine answers

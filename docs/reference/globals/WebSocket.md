@@ -39,7 +39,7 @@ the one that was agreed. On a server-side connection, `Headers`, `Query` and
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
-| `Opened` (ro) | whether it can `Send` now |
+| `IsOpen` (ro) | whether it can `Send` now. Was `Opened`, which reads as *was opened*; `IsOpen` is the one word for the state, as on a `SerialPort` |
 | `Origin` (ro) | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client; `""` when there is none |
 | `Protocol` (ro) | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` (ro) | the query parameters the upgrade arrived with, on a server-side connection; `null` on a client |

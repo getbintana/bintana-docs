@@ -211,7 +211,7 @@ answers** — which is worse than not having it, so it is not had. `rad.js`
 replaces it with a refusal that names the alternative, on both sides, since a
 worker evaluates that file too.
 [`Locale.Compare`](#ordering-names-and-finding-one) is the one that asks the
-desktop, and `Locale.Matches` is its half for a search field.
+desktop, and `Locale.Contains` is its half for a search field.
 
 `Symbol` is **not** among them: it went with the reflection above, in the same
 list. Generators are unaffected, since iterating one never needed the name.
@@ -742,10 +742,10 @@ and `Locale.Number` already knows the rule.
 contacts.sort((a, b) => Locale.Compare(a.Name, b.Name));   // acosta, Álvarez, …, Zapata
 names.sort(Locale.Compare);                                // shaped for it directly
 
-Locale.Matches("Echeverría, Nahuel", "ver")     // true — anywhere in the name
-Locale.Matches("García, Andrés", "garcia")      // true — the accent need not be typed
-Locale.Matches("Álvarez, María", "maria alv")   // true — every word, in any order
-Locale.Matches(anything, "")                    // true — an empty search finds everything
+Locale.Contains("Echeverría, Nahuel", "ver")     // true — anywhere in the name
+Locale.Contains("García, Andrés", "garcia")      // true — the accent need not be typed
+Locale.Contains("Álvarez, María", "maria alv")   // true — every word, in any order
+Locale.Contains(anything, "")                    // true — an empty search finds everything
 ```
 
 **`localeCompare` is not this, and is refused rather than left to mislead.** It
@@ -1183,7 +1183,7 @@ last is what makes a viewer, a print and a preview one code: `lib/pdfview`'s
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions. No white of its own: the paper is the caller's. What a `DrawPage` hands on, which is how a viewer, a print and a preview are the same code |
 | `Keywords` (ro) | the file's keywords, as it wrote them; `""` when it has none |
 | `Modified` (ro) | when the file says it was last changed, a `Date`; `null` when it says nothing |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is |
 | `PageSize(page)` | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` (ro) | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` (ro) | the file it was opened from |
@@ -2071,7 +2071,7 @@ package. Not in a `Task`.
 | `Bits` (ro) | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` (ro) | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does; `null` otherwise, and the caller gives it |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped. Closing twice is not an error |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is |
 | `Sign(digest, [algorithm])` | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"`: PKCS#1 v1.5 for RSA, DER for ECDSA. On a token the token signs, and asks for the PIN again. Exactly what `PdfDocument.Sign`'s `Signer` is asked, so `{ Key: key }` signs a PDF |
 | `Source` (ro) | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` (ro) | the common name on its certificate -- who signs; `""` with none |

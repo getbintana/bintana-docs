@@ -8,7 +8,7 @@
 function Main() {
     const args  = Application.Arguments;
     const check = args.includes("--check");
-    const root  = args.find((a) => !a.startsWith("--")) || File.Directory(File.Directory(Application.Directory));
+    const root  = args.find((a) => !a.startsWith("--")) || File.Parent(File.Parent(Application.Directory));
     const pages = docRows(root);
     const names = Dictionary.Keys(pages);
 

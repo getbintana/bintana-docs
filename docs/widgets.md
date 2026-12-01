@@ -2862,7 +2862,7 @@ translation pushing a dialog out of shape.
 **Children flow into it in order**, left to right, wrapping at `Columns`. There is
 no per-child row and column to fill in: a grid's order *is* its layout, which is
 what makes it the same thing to add to as a box — `Add`, `Reorder` and dragging
-one in the designer all mean what they already meant. `ColumnSpan` on the child is
+one in the designer all mean what they already meant. `GridColumnSpan` on the child is
 the one exception, for the note that runs the width of the form and the row of
 buttons that sits under both columns.
 
@@ -2887,7 +2887,7 @@ thing to learn:
   "children": [
     { "type": "Label",   "name": "LblName", "properties": { "Text": "Name:", "HAlign": "End" } },
     { "type": "TextBox", "name": "TxtName", "properties": { "HExpand": true, "HAlign": "Fill" } },
-    { "type": "Label",   "name": "LblHint", "properties": { "ColumnSpan": 2 } }
+    { "type": "Label",   "name": "LblHint", "properties": { "GridColumnSpan": 2 } }
   ] }
 ```
 

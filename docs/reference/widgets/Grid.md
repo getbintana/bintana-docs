@@ -60,7 +60,7 @@ carry the `Grid` prefix because `Row` is already a `TableView` method and
 A column is **as wide as its widest child** and a row as tall as its tallest. A
 child that should take the slack of its row says
 [`HExpand`](Widget.md#how-it-is-placed); one that should run under several
-columns says [`ColumnSpan`](Widget.md#how-it-is-placed) — which is how a field
+columns says [`GridColumnSpan`](Widget.md#how-it-is-placed) — which is how a field
 that spans the whole dialog, or a separator between sections, is written.  One
 that should run down several rows says
 [`GridRowSpan`](Widget.md#how-it-is-placed); a row span over a row with no other
@@ -83,7 +83,7 @@ rest.
 ## What goes wrong
 
 - **The fields are not lined up.** Something went in in the wrong order, or a
-  child that should span two columns did not say `ColumnSpan`.
+  child that should span two columns did not say `GridColumnSpan`.
 - **A placed child is not where it was written.** Only one of `GridRow` and
   `GridColumn` is set, and a half-named cell follows the order instead. Both
   count from `0`.
@@ -92,7 +92,7 @@ rest.
   the span is meant to be visible.
 - **The caption column is enormous.** One caption in it is long — a sentence
   rather than a label — and a column is as wide as its widest child. Wrap that
-  one, or give it a row of its own with a `ColumnSpan`.
+  one, or give it a row of its own with a `GridColumnSpan`.
 - **Nothing stretches when the window grows.** No child says `HExpand`, so there
   is nobody to give the slack to.
 - **A hole appeared after removing a child.** It does not: a grid **re-flows**

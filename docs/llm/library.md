@@ -275,7 +275,7 @@ A client, and the connection `Http.Server.WebSocket` hands to its handler.
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
-| `Opened` (ro) | whether it can `Send` now |
+| `IsOpen` (ro) | whether it can `Send` now. Was `Opened`, which reads as *was opened*; `IsOpen` is the one word for the state, as on a `SerialPort` |
 | `Origin` (ro) | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client; `""` when there is none |
 | `Protocol` (ro) | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` (ro) | the query parameters the upgrade arrived with, on a server-side connection; `null` on a client |
@@ -424,7 +424,7 @@ backend. The full plan is `docs/plans/tray-plan.md` in the runtime.
 | `Parse(text, [options])` | a [`Decimal`](../reference/globals/Decimal.md), or `null` when the text is not a number. **`null` and not a throw**: a field being typed into is not an error. The same format read backwards |
 | `Date(when, [format])` | `"Date"` `"Time"` `"DateTime"` `"ISO"` `"Weekday"` `"Month"`. `when` is a `Date` **or** a `"YYYY-MM-DD"` string. The default -- `"Date"` -- is the desktop's own pattern **with the year in four digits** |
 | `Compare(a, b)` | `-1`, `0` or `1`, in the order this desktop puts names in. `localeCompare` is **refused** and its message points here: it compares code units and puts `Álvarez` after `Zapata` |
-| `Matches(text, needle)` | whether a search for `needle` should find `text`, **accents folded**: `cordoba` finds `Córdoba` and `ver` finds `Echeverría`. `toLowerCase().includes()` does neither |
+| `Contains(text, needle)` | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text`: `cordoba` finds `Córdoba`, `ver` finds `Echeverría` and `maria alv` finds `Álvarez, María`. `toLowerCase().includes()` does none of them. Was `Locale.Matches`, beside a `Regex.Matches` that answers a list |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
 
 ```js
@@ -439,7 +439,7 @@ Locale.Duration(3723)             // 1:02:03 -- { Hundredths: true }: 4:05,27
 Locale.Date(new Date())           // 31/08/26
 Locale.Date(when, "DateTime")     // lun 31 ago 2026 14:05:09
 Locale.Compare("Ñanculeo", "Ortiz")
-Locale.Matches("Echeverría", "ver")   // true
+Locale.Contains("Echeverría", "ver")   // true
 ```
 
 **`Locale.Size(bytes)` and `Locale.Duration(seconds)` are the size and the
@@ -494,7 +494,7 @@ code units and puts `Álvarez` after `Zapata`. **A bare `list.sort()` and a plai
 `a < b` give that same wrong order and do not refuse** — they never claimed to
 know about language, and they are the right thing for paths, extensions and the
 keys of a bag. Over text a person reads, write `list.sort(Locale.Compare)`.
-`Locale.Matches` is its half for a search field. `Locale.Number` and
+`Locale.Contains` is its half for a search field. `Locale.Number` and
 `Locale.Currency` take a `Decimal` and write it from its own digits, never
 through a double.
 
@@ -547,10 +547,10 @@ made a folder called `undefined`. The one exception is the question:
 | `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 | `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Name(path)` | `/a/b/c.js` → `c.js` |
-| `Directory(path)` | `/a/b/c.js` → `/a/b` |
+| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in. Was `File.Directory`, which read as the `Directory` global |
 | `Extension(path)` | `js` — no dot, `""` when there is none |
 | `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively**. `"js"` and `".js"` are both taken, and a suffix like `"tar.gz"` is refused: the extension is what [`Extension`](../reference/globals/File.md#paths) answers, which stops at the last dot |
-| `BaseName(path)` | `/a/b/c.js` → `c` |
+| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension. Was `File.BaseName`, which everywhere else is the name *with* it |
 
 `Within` and `Relative` are **lexical** and touch no disk, and they are the pair
 `HasCommand`/`Exec` are: the question, and the spelling. The one thing they get
@@ -829,7 +829,7 @@ Area_DrawPage(p, page, w, h) { doc.Draw(p, page, w, h); }   // a viewer, a print
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions. No white of its own: the paper is the caller's. What a `DrawPage` hands on, which is how a viewer, a print and a preview are the same code |
 | `Keywords` (ro) | the file's keywords, as it wrote them; `""` when it has none |
 | `Modified` (ro) | when the file says it was last changed, a `Date`; `null` when it says nothing |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `PageSize(page)` | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` (ro) | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` (ro) | the file it was opened from |
@@ -1019,14 +1019,14 @@ t.Start({ roots: subs });
 | `Running` | `false` once it has ended — written before `Done`/`Error` run, like `Exec`'s |
 | `Cancelled` | whether `Stop()` is what ended it |
 | `TimedOut` | whether the guard is what ended it |
-| `Task.Max([limit])` (static) | the most tasks alive at once, `0` (the default) for no limit. A `Start` over it is refused rather than queued; the program waits for an answer or raises it. With no argument it answers the ceiling; with one it sets it and answers the new value — **a whole number**: a fraction, `NaN`, `Infinity` or a count past 2³¹ is refused and the ceiling stays. One thread and one runtime per task is what makes a ceiling worth having |
+| `Task.Limit` (static) | the most tasks alive at once, `0` (the default) for no limit. A `Start` over it is refused rather than queued; the program waits for an answer or raises it. **A whole number**: a fraction, `NaN`, `Infinity` or a count past 2³¹ is refused and the ceiling stays. One thread and one runtime per task is what makes a ceiling worth having. Was `Task.Max([limit])`, a method that read with no argument and wrote with one |
 
 `Task` itself is abstract: `new Task()` throws, and so does starting a class
 the project has no file for. Options: `{ Timeout }` in milliseconds, absent
 waits forever. A [`Cancellable`](https://github.com/getbintana/bintana-docs/blob/main/docs/reference/globals/Cancellable.md)
 given **last**, `t.Start(msg, opts, stop)`, is shared -- raising it stops every
 task started with it, while one task's `Stop()` or `Timeout` ends that task
-alone; `Task.Max([limit])` is the ceiling on live tasks.
+alone; `Task.Limit` is the ceiling on live tasks (`Task.Limit = 4`).
 
 **One answer, exactly once.** `Done` xor `Error`, however the job went — a
 stopped task reports `Cancelled` rather than going quiet, the way a stopped
@@ -1516,7 +1516,7 @@ key.Close();                                              // wipes the PIN
 | `Bits` (ro) | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` (ro) | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does; `null` otherwise, and the caller gives it |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped. Closing twice is not an error |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Sign(digest, [algorithm])` | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"`: PKCS#1 v1.5 for RSA, DER for ECDSA. On a token the token signs, and asks for the PIN again. Exactly what `PdfDocument.Sign`'s `Signer` is asked, so `{ Key: key }` signs a PDF |
 | `Source` (ro) | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` (ro) | the common name on its certificate -- who signs; `""` with none |
@@ -2450,7 +2450,7 @@ clients.Save(c);                                      // UPDATE, by the key
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
 | `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
 | `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
-| `Path`, `Open` (ro), `Close()` | this driver's own |
+| `Path`, `IsOpen` (ro), `Close()` | this driver's own |
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, as `Query` would have made it, never an array of all of them -- a report over a year, an export. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
 | `Cursor(sql, [params], [{ Window }])` | a [`Cursor`](../reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 
@@ -2567,7 +2567,7 @@ const invoices = db.Table("invoices", Invoice);   // the same Table
 | `Dbms` (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
 | `DbmsVersion` (ro) | the engine's version, as the driver writes it |
 | `Driver` (ro) | the driver's own file name: `"psqlodbcw.so"`, `"msodbcsql18.dll"` |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Close()` | let it go; twice is not an error |
 
 - The connection string is **the driver's**, passed as written (`DSN=…` or

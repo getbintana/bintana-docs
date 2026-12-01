@@ -169,7 +169,7 @@ Every control and every container has all of this.
 | `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)`. Independent of `AcceptDrop`: a control may take one, the other, or both |
 | `Background` | any CSS colour — a value, not a reference: `"@view_bg_color"` is one too, and is refused. **For a ground, `Style` is what to reach for**: a theme paints a surface with a class, and a control that has to be on the same ground as another one wears the same class. `""` restores the theme's. The **exception** to `Style`, for when the colour is data — a status, a category, a swatch. It reads back as it was written (`"#e01b24"`, `"white"`), so a saved form keeps its spelling |
 | `Border` | width, style and colour in one string: `"2 dashed #3584e4"` |
-| `ColumnSpan` | how many columns of a `Grid` it runs under. `1` |
+| `GridColumnSpan` | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
 | `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's. GTK carries it to every child, so a box mirrors its order and a label's `Start` moves to the right; a `Fixed` mirrors its coordinates here because those are ours |
 | `DragData` | the string that travels when this control is dragged. Empty turns dragging off |
 | `Cursor` | what the pointer looks like over it: `Auto` (nothing said) `Arrow` `Hand` `Grab` `Grabbing` `Text` `VerticalText` `Wait` `Progress` `Help` `Crosshair` `Cell` `ContextMenu` `Move` `Scroll` `Copy` `Link` `NoDrop` `NotAllowed` `ZoomIn` `ZoomOut` `None` `ResizeHorizontal` `ResizeVertical` `ResizeTopLeft` `ResizeTopRight` `ResizeColumn` `ResizeRow`. Reaches the parts a control is made of, so it is seen over an entry's text too — but a *child* control with one of its own wins, which is why `Form.Cursor = "Wait"` is not a busy pointer for the whole window |
@@ -1325,7 +1325,7 @@ A `Frame` that folds.
 
 ## Grid
 
-Rows and columns whose sizes come from what is in them. Children flow in order, wrapping at `Columns`; a child with `HExpand` takes the slack and `ColumnSpan` lets one run under several. **A child may name its cell** with `GridRow` and `GridColumn` (both counting from `0`; `-1` follows the order), and `GridRowSpan` lets it run down several rows; the flow walks around the cells a placed child took. **The answer to a caption that grows in translation**, which a row of coordinates has none.
+Rows and columns whose sizes come from what is in them. Children flow in order, wrapping at `Columns`; a child with `HExpand` takes the slack and `GridColumnSpan` lets one run under several. **A child may name its cell** with `GridRow` and `GridColumn` (both counting from `0`; `-1` follows the order), and `GridRowSpan` lets it run down several rows; the flow walks around the cells a placed child took. **The answer to a caption that grows in translation**, which a row of coordinates has none.
 
 | Member | |
 |---|---|

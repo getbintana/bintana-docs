@@ -51,8 +51,8 @@ with `[object Object]`, and is now a refusal that says so.
 | | | |
 |---|---|---|
 | `Absolute(path)` | the path resolved against the working directory | [paths](#paths) |
-| `BaseName(path)` | `/a/b/c.js` → `c` | [paths](#paths) |
-| `Directory(path)` | `/a/b/c.js` → `/a/b` | [paths](#paths) |
+| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension | [paths](#paths) |
+| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in | [paths](#paths) |
 | `Extension(path)` | `js` — no dot, `""` when there is none | [paths](#paths) |
 | `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash | [paths](#paths) |
 | `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively** | [paths](#paths) |
@@ -167,8 +167,8 @@ a verb of this object. It was `File.Open` in earlier releases.
 | `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 | `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Name(path)` | `/a/b/c.js` → `c.js` |
-| `BaseName(path)` | `/a/b/c.js` → `c` |
-| `Directory(path)` | `/a/b/c.js` → `/a/b` |
+| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension. Was `File.BaseName`, which everywhere else is the name *with* it |
+| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in. Was `File.Directory`, which read as the `Directory` global |
 | `Extension(path)` | `js` — no dot, `""` when there is none |
 | `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
 | `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively**. `"js"` and `".js"` are both taken, and a suffix like `"tar.gz"` is refused: the extension is what [`Extension`](#paths) answers, which stops at the last dot |

@@ -114,7 +114,7 @@ function docPages(root, index) {
  * the heading's first word on the compact pages, the file's name on a long
  * one, and the few pages that document more than one thing between them. */
 function docOwners(page, section) {
-    const base = File.BaseName(page);
+    const base = File.Stem(page);
     const sec  = (section || "").split(" —")[0].split(":")[0].trim();
     if (page.endsWith("llm/controls.md"))
         return sec && sec !== "The classes" ? [sec.split(" ")[0]] : ["Widget"];
@@ -154,7 +154,7 @@ function docRelative(target, fromDir) {
  * same text lands in pages in different directories; each page gets them
  * relative to itself, and a link to a place in the page it is on is `#…`. */
 function docLinks(text, page) {
-    const dir = File.Directory(page);
+    const dir = File.Parent(page);
     return text.replace(/\[([^\]]*)\]\((docs\/[^)#\s]+)(#[^)\s]*)?\)/g, (all, label, path, anchor) => {
         if (path === page && anchor) return `[${label}](${anchor})`;
         return `[${label}](${docRelative(path, dir)}${anchor || ""})`;

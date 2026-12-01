@@ -36,7 +36,7 @@ and work that repeats is a new `Task`.
 | `Running` | `false` once it has ended | [answering](#answering) |
 | `Cancelled` | whether `Stop()` is what ended it | [ending](#ending) |
 | `TimedOut` | whether the guard is what ended it | [ending](#ending) |
-| `Task.Max([limit])` (static) | the most tasks alive at once, `0` (the default) for no limit | [starting](#starting) |
+| `Task.Limit` (static) | the most tasks alive at once, `0` (the default) for no limit | [starting](#starting) |
 
 `Task` itself is abstract — `new Task()` throws, and `Start` throws for a
 class the project has no file for, for a class with no `Run(msg)`, and for a
@@ -57,7 +57,7 @@ task started with it, while one task's `Stop()` or `Timeout` does not raise
 it. Raised already when `Start` is called, `Run` is not called at all and the
 task answers `Error` with `Cancelled`, as a stopped one does. Inside `Run`, `this.Cancellable` is the task's own signal, raised by all
 of those; hand it to a blocking call that should end with the task.
-`Task.Max([limit])` is a ceiling on live tasks, refused rather than queued;
+`Task.Limit` is a ceiling on live tasks (`Task.Limit = 4`), refused rather than queued;
 set it before fanning out, and `0` restores no limit. Whatever `data` holds
 must be plain — see below.
 

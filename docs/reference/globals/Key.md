@@ -30,7 +30,7 @@ key is in memory, as in any program that reads one.
 | `Tokens()` | the tokens plugged in, as p11-kit's modules see them | [loading](#loading) |
 | `Available` | whether this build reads keys and talks to tokens, which is GnuTLS; when false every verb refuses naming the package | [loading](#loading) |
 | `Source` (ro) | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token | [the key](#the-key) |
-| `Open` (ro) | whether it still is | [the key](#the-key) |
+| `IsOpen` (ro) | whether it still is | [the key](#the-key) |
 | `Algorithm` (ro) | `RSA`, `ECDSA`, `Ed25519` or `Ed448` | [the key](#the-key) |
 | `Bits` (ro) | the key's size: 2048 for a common RSA key, 256 for a P-256 one | [the key](#the-key) |
 | `Certificate` (ro) | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does | [the key](#the-key) |
@@ -63,7 +63,7 @@ each with the `Key` URI to load.
 | | |
 |---|---|
 | `Source` (ro) | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
-| `Open` (ro) | whether it still is |
+| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Algorithm` (ro) | `RSA`, `ECDSA`, `Ed25519` or `Ed448` |
 | `Bits` (ro) | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` (ro) | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does; `null` otherwise, and the caller gives it |

@@ -29,7 +29,7 @@ are written where they live.
 | `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others | [numbers and money](#numbers-and-money) |
 | `Date(when, [format])` | `"Date"` `"Time"` `"DateTime"` `"ISO"` `"Weekday"` `"Month"` | [dates](#dates) |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back | [numbers and money](#numbers-and-money) |
-| `Matches(text, needle)` | whether a search for `needle` should find `text`, **accents folded** | [order and search](#order-and-search) |
+| `Contains(text, needle)` | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text` | [order and search](#order-and-search) |
 | `Number(value, [decimals \| options])` | grouped, with this desktop's separators | [numbers and money](#numbers-and-money) |
 | `Parse(text, [options])` | a [`Decimal`](Decimal.md), or `null` when the text is not a number | [numbers and money](#numbers-and-money) |
 
@@ -136,7 +136,7 @@ never had one.
 | | |
 |---|---|
 | `Compare(a, b)` | `-1`, `0` or `1`, in the order this desktop puts names in. `localeCompare` is **refused** and its message points here: it compares code units and puts `Álvarez` after `Zapata` |
-| `Matches(text, needle)` | whether a search for `needle` should find `text`, **accents folded**: `cordoba` finds `Córdoba` and `ver` finds `Echeverría`. `toLowerCase().includes()` does neither |
+| `Contains(text, needle)` | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text`: `cordoba` finds `Córdoba`, `ver` finds `Echeverría` and `maria alv` finds `Álvarez, María`. `toLowerCase().includes()` does none of them. Was `Locale.Matches`, beside a `Regex.Matches` that answers a list |
 
 ```js
 rows.sort((a, b) => Locale.Compare(a.Name, b.Name));
