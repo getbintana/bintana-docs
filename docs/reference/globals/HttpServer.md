@@ -63,18 +63,21 @@ srv.Start();
 | `ServerName` | the `Server:` header; `""` for soup's own |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
-| `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside a handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after. `Running` stays true until the deferred disconnect runs |
+| `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
 | `Url` | `""` until `Start`, the real one after, and empty again after `Stop` |
 
 A listening server **counts like a watch**: a console project that returned from
 `main` with one running stays alive for its requests. Dropping it without
-`Stop()` disconnects. **A `Stop` from inside a handler waits for the handler**:
-`Answer` fills the message in and soup sends it when the handler returns, so
-disconnecting during the dispatch cut the response the handler had already
-written — `req.Answer(200, "bye"); srv.Stop();` answered with a closed
-connection. `Running` stays true until the deferred disconnect runs, because the
-port is still held.
+`Stop()` disconnects. **A `Stop` from inside its own handler waits for the
+handler**: `Answer` fills the message in and soup sends it when the handler
+returns, so disconnecting during the dispatch cut the response the handler had
+already written — `req.Answer(200, "bye"); srv.Stop();` answered with a closed
+connection. It waits the same way for an answer it gave late (`Hold`) that is
+still going out. `Running` stays true until the deferred disconnect runs,
+because the port is still held. **Another server's traffic never delays it**:
+an API stopped while a webhook beside it streams an answer is stopped when
+`Stop` returns.
 
 ## Who may reach it
 
