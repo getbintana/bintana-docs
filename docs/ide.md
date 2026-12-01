@@ -1391,7 +1391,7 @@ reason to build them. The arguments a project needs in order to start were the
 second, and two was.
 
 What it cost to make possible, and why a widget's own properties are now exactly
-its properties, is [`plans/strict-plan.md`](https://github.com/getbintana/bintana/blob/main/docs/plans/strict-plan.md).
+its properties, is [`notes/strict-checks.md`](https://github.com/getbintana/bintana/blob/main/docs/notes/strict-checks.md).
 
 **The output pane is a log view, not a console**, and that is the whole of what
 changed here. It ran in a `Terminal` — a real pty — for a consumer that never

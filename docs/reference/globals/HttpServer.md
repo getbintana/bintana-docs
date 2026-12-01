@@ -124,9 +124,9 @@ is not noticed while the request waits**: soup sees it only when it writes, so
 `true` means handed to the connection. A held request dropped unanswered is a
 `500`, and a `Stop` right after a late `Answer` waits for it to be sent.
 
-Why that is so, and what else was deliberately left out — WebSocket, CGI shapes
-— is in [../../plans/http-server-plan.md](https://github.com/getbintana/bintana/blob/main/docs/plans/http-server-plan.md), with the argument for
-each.
+Why that is so, and what was deliberately left out — CGI shapes, a server of
+our own over sockets, per-path registrations — is in
+[the runtime's network notes](https://github.com/getbintana/bintana/blob/main/docs/agents/network.md#httpserver-what-it-does-not-do-and-what-was-rejected), with the argument for each.
 
 **An upgrade is a request too.** `Request` runs first for it; if it returns
 without answering and the request is `Upgrade: websocket`, the `WebSocket`
@@ -206,4 +206,4 @@ is `Auth`'s job, or a proxy's. A cookie or an `Origin` can be checked here too.
 [`examples/http`](https://github.com/getbintana/bintana/tree/main/examples/http) ·
 [`examples/dash`](https://github.com/getbintana/bintana/tree/main/examples/dash) ·
 [`examples/webhook`](https://github.com/getbintana/bintana/tree/main/examples/webhook) ·
-[../../plans/http-server-plan.md](https://github.com/getbintana/bintana/blob/main/docs/plans/http-server-plan.md)
+[what it does not do](https://github.com/getbintana/bintana/blob/main/docs/agents/network.md#httpserver-what-it-does-not-do-and-what-was-rejected)
