@@ -59,6 +59,8 @@ number in it.
 | `Number(value, [decimals \| options])` | grouped, with this desktop's separators. As many decimals as the value has, unless told |
 | `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others |
 | `Parse(text, [options])` | a [`Decimal`](Decimal.md), or `null` when the text is not a number. **`null` and not a throw**: a field being typed into is not an error. The same format read backwards |
+| `Size(bytes, [options])` | a count of bytes as a person reads it: `"0 B"`, `"512 B"`, `"1,5 MB"`, with this desktop's decimal comma and one decimal. Units of 1000 (`kB`, `MB` -- what file managers show); `{ Binary: true }` is units of 1024 (`KiB`, `MiB`); `{ Decimals: n }` another precision |
+| `Duration(seconds, [options])` | a length of time as a clock shows it: `"0:07"`, `"4:05"`, `"1:02:03"` -- minutes and seconds, and hours only when there are some. Rounded to the second; `{ Hundredths: true }` keeps two decimals with this desktop's decimal mark (`"4:05,27"`), cut rather than rounded, as a stopwatch reads. A negative length keeps its sign |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
 
 ```js
@@ -69,6 +71,21 @@ Locale.Currency(v, { Symbol: "US$" })               // US$ 1.234,56
 Locale.Parse("1.234,56")          // → 1234.56
 Locale.Parse("12,5 kg", { Suffix: " kg" })
 ```
+
+```js
+Locale.Size(1536000)                    // 1,5 MB
+Locale.Size(1536, { Binary: true })     // 1,5 KiB
+Locale.Duration(245)                    // 4:05
+Locale.Duration(3723)                   // 1:02:03
+Locale.Duration(245.27, { Hundredths: true })   // 4:05,27
+```
+
+**A size and a length of time are the two numbers every file and media
+application shows**, and before these each example wrote its own -- nine
+copies, one of them with `toFixed(1)`, which writes `1.5 MB` in a window that
+says `1,5` everywhere else. The unit is chosen after rounding, so 999 950
+bytes is `1,0 MB` and never `1000,0 kB`; a duration rounds to the second and
+is not a time of day, which is what [`Date(when, "Time")`](#dates) answers.
 
 **The options object is the same format a [`DecimalBox`](../widgets/DecimalBox.md)
 keeps**, so a label and a field spell an amount the same way:

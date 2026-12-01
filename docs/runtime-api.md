@@ -611,6 +611,8 @@ Locale.Number(3)                  // 3               — never "3,00"
 Locale.Number(km, { Decimals: 1, Suffix: " km" })   // 12,5 km
 Locale.Parse("1.234,56")          // → 1234.56
 Locale.Parse("12,5 kg", { Suffix: " kg" })
+Locale.Size(1536000)              // 1,5 MB         — kB of 1000; { Binary: true } for KiB
+Locale.Duration(3723)             // 1:02:03        — { Hundredths: true }: 4:05,27
 Locale.Date(new Date())           // 31/08/26
 Locale.Date(customer.Since)       // a Field.Date holds "YYYY-MM-DD"
 Locale.Date(when, "DateTime")     // lun 31 ago 2026 14:05:09

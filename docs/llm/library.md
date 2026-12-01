@@ -435,11 +435,21 @@ Locale.Number(km, { Decimals: 1, Suffix: " km" })   // 12,5 km
 Locale.Currency(v, { Symbol: "US$" })               // US$ 1.234,56
 Locale.Parse("1.234,56")          // → 1234.56
 Locale.Parse("12,5 kg", { Suffix: " kg" })
+Locale.Size(1536000)              // 1,5 MB  -- { Binary: true } for KiB
+Locale.Duration(3723)             // 1:02:03 -- { Hundredths: true }: 4:05,27
 Locale.Date(new Date())           // 31/08/26
 Locale.Date(when, "DateTime")     // lun 31 ago 2026 14:05:09
 Locale.Compare("Ñanculeo", "Ortiz")
 Locale.Matches("Echeverría", "ver")   // true
 ```
+
+**`Locale.Size(bytes)` and `Locale.Duration(seconds)` are the size and the
+length of time a file or media application shows** -- write them with these,
+not by hand: `toFixed(1)` writes `1.5 MB` in a window that says `1,5`
+everywhere else. `Size` counts in 1000s as file managers do (`{ Binary: true }`
+for `KiB`, `{ Decimals: n }` for another precision); `Duration` is `m:ss`, or
+`h:mm:ss` once there is an hour, rounded to the second, and `{ Hundredths: true
+}` keeps two decimals with this desktop's mark, as a stopwatch reads.
 
 **In a `Task`, `Locale` is the whole object and its catalogue is the worker's
 own.** It is built from the same `po/` directories and pinned to the language
