@@ -42,6 +42,14 @@ the library beside itself under `share/bintana/`; the source tree finds
 - `this.Control.Member` where the class has no such member, and a
   `Control_Event` handler for an event the control does not raise;
 - a name two modules export and a file uses without importing it;
+- a member a global of the runtime does not have (`Database.Open`), with the
+  nearest one it does; and a global's **method read as a property**
+  (`Printer.Names.length`, `Screen.Monitors[0]`, `for (… of
+  Application.Globals)`), which holds the function and not its answer;
+- a name the language does not have, or a member this runtime renamed, with
+  what to write instead -- the rows of `Application.Replacements`
+  (`fetch`, `console.log`, `Text.Escape`, `BTA_VERSION`): a call anywhere, and
+  a bare name read where the file does not declare it;
 - a member of a component or a form that hides a control's with another shape
   (`Expand(key)` over the layout property `Expand`, `get Remove` over the
   method `Remove()`): rename it for what it does;
