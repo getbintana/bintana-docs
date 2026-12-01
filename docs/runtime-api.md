@@ -28,12 +28,14 @@ promise, and installing the intrinsic is what registers the engine's async
 classes -- the family whose objects could never be collected. Nothing a program
 writes can make or receive a promise.
 
-**Three more spellings are refused by the compiler**, each a `SyntaxError` at
-the column of the word, because each answered wrong without a word:
+**`==` and `!=` are `===` and `!==`.** They no longer convert their operands
+before comparing: `0 == ""`, `1 == "1"`, `"" == false` and
+`new Decimal("1") == 1` are false. **So is `null == undefined`** — `x == null`
+does not catch `undefined`; ask for both.
 
-- **`==` and `!=`**, which convert their operands before comparing — `0 == ""`
-  and `null == undefined` are true, and two equal `Decimal`s were `!=`. The
-  message names `===` and `!==`.
+**Two more spellings are refused by the compiler**, each a `SyntaxError` at the
+column of the word, because each answered wrong without a word:
+
 - **`__proto__`**, as an object literal's key (`{ __proto__: p }` set the
   object's prototype — `setPrototypeOf` by another spelling) and after `.` or
   `?.` (a read answered `undefined` and a write made an own key called
