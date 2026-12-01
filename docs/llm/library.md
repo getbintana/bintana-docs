@@ -2070,6 +2070,10 @@ many. There is no `lastIndex`, so a `Regex` can be a `const`. A replacement
 function is handed **one argument, the `Match`** (a group is `m.Groups[1]`) and
 answers text or a number; `(m, g1) =>` is refused rather than writing
 `undefined` into the result.
+`IsMatchAt(text, index)` asks whether a match starts **exactly at** `index`
+without copying the text -- not `^` on `text.slice(index)`, which is a copy and
+a scan per question and made a checker quadratic; what must come before is a
+lookbehind, `(?<=\bof )`.
 
 **`Regex` is the only way to a pattern built from a string**: the name `RegExp`
 is not in the language any more, and `Unicode` is where the `u` went — without

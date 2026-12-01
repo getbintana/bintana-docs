@@ -6,6 +6,7 @@ A pattern, with nothing remembered between questions.
 const pair = new Regex("(?<key>\\w+)\\s*=\\s*(\\d+)");
 
 pair.IsMatch(text)
+pair.IsMatchAt(text, i)               // starting exactly at i, nothing copied
 const m = pair.Match(text);           // the first, or null
 m.Value; m.Index; m.Length; m.Group("key"); m.Group(1); m.Groups[0]
 for (const m of pair.Matches(text)) …
@@ -20,6 +21,7 @@ Regex.Escape(name)                    // a name as a literal inside a pattern
 |---|---|
 | `new Regex(pattern, [options])` | a pattern. `options` is `{ IgnoreCase, Multiline, Singleline, Unicode, IgnorePatternWhitespace }` |
 | `IsMatch(text)` | whether it matches at all |
+| `IsMatchAt(text, index)` | whether it matches starting exactly at `index` -- the text is not copied, and what must come before is a lookbehind: `(?<=\bof )` |
 | `Match(text, [start])` | the first match at or after `start`, or `null` |
 | `Matches(text)` | every match, for a `for…of` |
 | `Replace(text, with, [count])` | the text with the matches replaced. **All of them** unless a count says how many. The replacement is a text (`$1`, `${name}`, `$&`, `$$`) or a function handed **one argument, the `Match`** -- a group is `m.Groups[1]`, not a second parameter -- that answers text or a number; a function declaring more parameters, or answering anything else, is refused |

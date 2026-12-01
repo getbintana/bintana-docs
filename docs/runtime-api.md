@@ -2593,6 +2593,7 @@ A pattern, with nothing remembered between questions.
 const pair = new Regex("(?<key>\\w+)\\s*=\\s*(\\d+)");
 
 pair.IsMatch(text)                       // is there one
+pair.IsMatchAt(text, i)                  // one starting exactly at i
 const m = pair.Match(text);              // the first, or null
 m.Value; m.Index; m.Length;
 m.Group("key"); m.Group(1); m.Groups[0]  // by name or by number
@@ -2606,6 +2607,7 @@ Regex.Escape(name)                       // a text as a literal in a pattern
 |---|---|
 | `new Regex(pattern, [options])` | a pattern that does not compile throws, **naming itself** |
 | `IsMatch(text)` | whether there is one |
+| `IsMatchAt(text, index)` | whether one starts **exactly at** `index`, with nothing copied: the way to ask about the text beside a place without `^` on a `slice`, which is a copy and a scan per question. What must come before is a lookbehind, `(?<=\bof )` |
 | `Match(text, [start])` | the first match at or after `start`, or `null` |
 | `Matches(text)` | every match, as a list |
 | `Replace(text, replacement, [count])` | **all** of them unless `count` says how many; `replacement` is a text or a function of the `Match` |
