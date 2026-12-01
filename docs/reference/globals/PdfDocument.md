@@ -59,7 +59,7 @@ half until a PDF became one object.
 | `AddFields(fields)` | form fields written into this document's file, **in place**, and how many | [writing](#writing) |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 | [writing](#writing) |
 | `Sign(path, { Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid | [signing](#signing) |
-| `Signatures` (ro) | the signatures in it, **verified** | [signing](#signing) |
+| `Signatures()` | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates) | [signing](#signing) |
 | `Close()` | let it go; closing twice is not an error | [the document](#the-document) |
 
 ## Opening
@@ -149,7 +149,7 @@ never kept in a file of the project.
 | | |
 |---|---|
 | `Sign(path, { Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid: PAdES-B, SHA-256, an RSA key. `Key` is a `Key` -- a token's, a card's, a `.p12`'s -- and brings its certificate. Or **where the key is is the program's**: `Signer(digest, algorithm)` answers the signature over the digest as `Bytes` -- a remote service, anything -- and the runtime never holds it. `Certificate` is the signer's, DER `Bytes` or PEM text. `Field` names an empty signature field (a report's) or a new one, invisible on page 1 unless `Rect` is `{ Page, X, Y, Width, Height }` in PDF points, bottom-left; with none, the first free of `Signature`, `Signature2` ... A field signed already is refused, never signed over. A throw in `Signer` is what `Sign` throws, and the copy it was writing is removed. Needs PoDoFo (`CanWrite`) |
-| `Signatures` (ro) | the signatures in it, **verified**: `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
+| `Signatures()` | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates): `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
 
 ```js
 const doc = PdfDocument.Load("factura.pdf");
@@ -160,7 +160,7 @@ doc.Sign("factura-firmada.pdf", {
 });
 doc.Close();
 
-for (const s of PdfDocument.Load("factura-firmada.pdf").Signatures)
+for (const s of PdfDocument.Load("factura-firmada.pdf").Signatures())
     Console.WriteLine(s.Field, s.Signer, s.Signature, s.Certificate);   // firma Matías Valid Trusted
 ```
 
@@ -180,7 +180,8 @@ is signed already is refused rather than signed over; with no `Field`, the first
 free of `Signature`, `Signature2` ... is taken. PAdES-B, SHA-256, an **RSA** key:
 what the PoDoFo it is built with signs.
 
-**`Signatures` is verification, not a list.** `Signature` says whether the bytes
+**`Signatures()` is verification, not a list**, and it verifies again at
+every call: keep the answer rather than asking twice. `Signature` says whether the bytes
 signed are the bytes there (`Altered` when one changed); `Certificate` says
 whether this machine trusts who signed (`UntrustedIssuer` for a self-signed
 certificate or a CA the system's store lacks). An empty field is `Missing`, with

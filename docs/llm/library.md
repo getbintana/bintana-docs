@@ -848,7 +848,7 @@ Area_DrawPage(p, page, w, h) { doc.Draw(p, page, w, h); }   // a viewer, a print
   service, `Exec.Wait(["openssl", "pkeyutl", "-sign", ...])`). Never ask for a
   `.p12` path as the API: the runtime holds no key. RSA only. A signed field is
   refused, never signed over; with no `Field` the next free name is used.
-- **Verifying**: `doc.Signatures` -> `[{ Field, Signer, Issuer, Time, Signature,
+- **Verifying**: `doc.Signatures()` -> `[{ Field, Signer, Issuer, Time, Signature,
   Certificate }]`. Trust `Signature === "Valid"` for "not changed" and
   `Certificate === "Trusted"` for "signed by someone this machine trusts"; a
   self-signed certificate is `UntrustedIssuer`, an empty field `Missing`.
@@ -861,7 +861,7 @@ Area_DrawPage(p, page, w, h) { doc.Draw(p, page, w, h); }   // a viewer, a print
 | `AddFields(fields)` | form fields written into this document's file, **in place**, and how many. Each is `{ Page, Name, Type, Rect, Value, Checked, ReadOnly, Required, Multiline, MaxLength, Reason }`; `Type` is `"Text"`, `"Check"` or `"Signature"`, `Page` is 1-based, and `Rect` is `{ X, Y, Width, Height }` in **PDF points with the origin at the bottom-left**. A signature field is left empty, for `Sign` naming it or the signer's own application. Every field is checked first, and a failure leaves the file as it was. Needs PoDoFo (`CanWrite`) |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256: `Password` opens it, `OwnerPassword` lifts the restrictions, and `Permissions` lists what is allowed without it -- `Print`, `HighPrint`, `Copy`, `Edit`, `EditNotes`, `FillAndSign`, `Accessible`, `Assemble`; every one when absent. `path` may be this document's own, which is replaced whole and read from then on with the new password. Needs PoDoFo (`CanWrite`) |
 | `Sign(path, { Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid: PAdES-B, SHA-256, an RSA key. `Key` is a `Key` -- a token's, a card's, a `.p12`'s -- and brings its certificate. Or **where the key is is the program's**: `Signer(digest, algorithm)` answers the signature over the digest as `Bytes` -- a remote service, anything -- and the runtime never holds it. `Certificate` is the signer's, DER `Bytes` or PEM text. `Field` names an empty signature field (a report's) or a new one, invisible on page 1 unless `Rect` is `{ Page, X, Y, Width, Height }` in PDF points, bottom-left; with none, the first free of `Signature`, `Signature2` ... A field signed already is refused, never signed over. A throw in `Signer` is what `Sign` throws, and the copy it was writing is removed. Needs PoDoFo (`CanWrite`) |
-| `Signatures` (ro) | the signatures in it, **verified**: `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
+| `Signatures()` | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates): `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
 
 
 
@@ -1159,9 +1159,9 @@ takes.
   runtime's, drawn by the control's own `DrawPage`, with *Print…*; → the
   window. **Offer this for a preview**: when GTK draws the print dialog through
   the desktop portal, as it does on GNOME, that dialog has no *Preview* at all
-- `Printer.Names` — the printers this machine has (`gtk_enumerate_printers` on
+- `Printer.Names()` — the printers this machine has (`gtk_enumerate_printers` on
   Linux, `EnumPrintersW` on Windows), or `null` if it cannot say
-- `Printer.Default` — the one it would use, `""` for none, `null` if it cannot say
+- `Printer.Default()` — the one it would use, `""` for none, `null` if it cannot say
   (`GetDefaultPrinterW` on Windows)
 - `Printer.Papers` — the paper sizes, in points
 
@@ -1220,7 +1220,7 @@ and the **one** table, which is why
 both called it `PAPERS` at the top level, so a project that named both
 libraries did not start.
 
-**`Names` and `Default` have three answers**, because there are three states:
+**`Names()` and `Default()` have three answers**, because there are three states:
 the printers, `[]` for a machine that has none, and **`null` for a session that
 cannot ask at all** — they are GTK's Unix print backend, which is an optional
 module. `null` and not a throw, and not `[]`: a program that wants to know asks,
@@ -1229,7 +1229,7 @@ the dialog is core GTK — and neither is cached, because the printers a machine
 has change while a program runs.
 
 ```js
-const printers = Printer.Names;
+const printers = Printer.Names();
 if (printers === null)      … // this build cannot say
 else if (!printers.length)  … // it can, and there are none
 ```

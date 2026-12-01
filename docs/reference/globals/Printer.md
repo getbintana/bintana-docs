@@ -8,8 +8,8 @@ A printer is a thing outside the program — it has a name, a default and a dial
 `Printer`'s.
 
 ```js
-Printer.Names                                    // ["Ink-Tank-310", "Print to File"]
-Printer.Default                                  // "Ink-Tank-310"
+Printer.Names()                                  // ["Ink-Tank-310", "Print to File"]
+Printer.Default()                                // "Ink-Tank-310"
 
 Printer.Send(this.Sheet, { Pages: 12 }, sent => …)   // the dialog, then a printer
 Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
@@ -19,8 +19,8 @@ Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
 
 | | | |
 |---|---|---|
-| `Default` | the one it would use | [what the machine has](#what-the-machine-has) |
-| `Names` | the printers this session can reach | [what the machine has](#what-the-machine-has) |
+| `Default()` | the one it would use | [what the machine has](#what-the-machine-has) |
+| `Names()` | the printers this session can reach | [what the machine has](#what-the-machine-has) |
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here | [the paper sizes](#the-paper-sizes) |
 | `Preview(area, [setup], [cb])` | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` | [previewing](#previewing) |
 | `Send(area, [setup], cb)` | the print dialog, then a printer | [sending](#sending) |
@@ -219,8 +219,8 @@ is the more specific answer.
 
 | | |
 |---|---|
-| `Names` | the printers this session can reach. `[]` for a machine with none, **`null`** for a session that cannot ask |
-| `Default` | the one it would use. `""` when none is marked, **`null`** when it cannot ask |
+| `Names()` | the printers this session can reach. `[]` for a machine with none, **`null`** for a session that cannot ask. A method: it asks the print system (CUPS, the spooler) every time, and waits for the answer |
+| `Default()` | the one it would use. `""` when none is marked, **`null`** when it cannot ask. A method, asking as `Names()` does |
 
 On Linux they are `gtk_enumerate_printers`; on Windows they ask
 `EnumPrintersW`/`GetDefaultPrinterW`, because GTK's Win32 backend opens the
@@ -233,7 +233,7 @@ throw: an empty list cannot be told apart from a machine with no printer, which
 is an argument for a third value and not for an exception.
 
 ```js
-const printers = Printer.Names;
+const printers = Printer.Names();
 if (printers === null)      … // this build cannot say
 else if (!printers.length)  … // it can, and there are none
 else                        … // these are they

@@ -1168,7 +1168,7 @@ AES-256 copy, re-opening itself on the new file when `path` is its own.
 an incremental update so earlier signatures hold -- with the key wherever the
 program keeps it: `Signer(digest, "SHA256")` answers the signature as `Bytes`,
 so a token, a card, a service or `openssl` signs and the runtime never holds a
-key. `Signatures` reads them back verified by poppler: `Signature` (`Valid`,
+key. `Signatures()` reads them back verified by poppler: `Signature` (`Valid`,
 `Altered`, `Missing` ...) and `Certificate` (`Trusted`, `UntrustedIssuer` ...),
 no OCSP. It was
 `PdfForm` for the writing half until a PDF became one object. Each half is
@@ -3580,8 +3580,8 @@ was named, and because `Print` as a verb means writing text in the family this l
 comes from.
 
 ```js
-Printer.Names                                    // ["Ink-Tank-310", "Print to File"]
-Printer.Default                                  // "Ink-Tank-310"
+Printer.Names()                                  // ["Ink-Tank-310", "Print to File"]
+Printer.Default()                                // "Ink-Tank-310"
 Printer.Send(this.Sheet, { Pages: 12 })          // the dialog, then a printer
 Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
 ```
@@ -3591,11 +3591,11 @@ Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
 | `Send(area, [setup], cb)` | the print dialog, then paper. **Async**; `cb({ Copies, From, To })`, and not called on a cancel |
 | `Preview(area, [setup], [cb])` | the pages in a window of the runtime's, each drawn by the control's own `DrawPage`; *Print…* opens `Send` with the same setup and `cb`. → the window |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, no dialog. → how many pages |
-| `Names` | the printers this session can reach. `[]` for none, `null` if this build cannot ask |
-| `Default` | the one it would use. `""` for none, `null` if it cannot ask |
+| `Names()` | the printers this session can reach. `[]` for none, `null` if this build cannot ask |
+| `Default()` | the one it would use. `""` for none, `null` if it cannot ask |
 | `Papers` | `{ A4: { Width, Height }, … }` in whole points -- the standard sizes, one table in every host, a `main` included |
 
-On Linux `Names`/`Default` are `gtk_enumerate_printers`; on Windows they ask
+On Linux `Names()`/`Default()` are `gtk_enumerate_printers`; on Windows they ask
 `EnumPrintersW`/`GetDefaultPrinterW`, because GTK's Win32 backend opens the
 native dialog and publishes no `GtkPrinter` list. `null` stays for a session
 that cannot ask at all.
@@ -3626,7 +3626,7 @@ file answered *three copies sent* and wrote the same bytes as one copy -- a file
 has no copies, so `ToFile` refuses the key. It is the split `Dialog.OpenFile`
 and `Dialog.SaveFile` already are.
 
-**`Names` and `Default` need `gtk4-unix-print`**, which is a GTK module of its
+**`Names()` and `Default()` need `gtk4-unix-print`**, which is a GTK module of its
 own; a build without it answers **`null`** -- a third value, because `[]` cannot
 be told apart from a machine with no printer and a throw would make a capability
 question something a program has to catch. Printing itself is core GTK and works
