@@ -13,7 +13,7 @@ The running program: what it is called, where its files are, and how it ends.
 | `FormUses(text, class, names)` | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in | [asking about the machine](#asking-about-the-machine) |
 | `Symbols(text)` | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run | [asking about the machine](#asking-about-the-machine) |
 | `FreeNames(text)` | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run | [asking about the machine](#asking-about-the-machine) |
-| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` | [asking about the machine](#asking-about-the-machine) |
+| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` | [asking about the machine](#asking-about-the-machine) |
 | `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer | [its parts](#its-parts) |
 | `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program | [protecting the prototype](#protecting-the-prototype) |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](Settings.md) writes there | [where its files are](#where-its-files-are) |
@@ -38,6 +38,7 @@ The running program: what it is called, where its files are, and how it ends.
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it | [light or dark](#light-or-dark) |
 | `Replacements()` | every name this language takes away, and what to write instead | [asking about the machine](#asking-about-the-machine) |
 | `Version` | what the **project** calls its release | [the project](#the-project) |
+| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares | [the project](#the-project) |
 
 ## The project
 
@@ -45,8 +46,8 @@ The running program: what it is called, where its files are, and how it ends.
 |---|---|
 | `Name` | from `project.btp` |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App`. **Every project that runs declares one**, and a project without one, or with one that is not an application id, does not start. It is **one name in five places**: the window's own class (the runtime hands it to `GtkApplication` for Wayland and to the program name for X11's `WM_CLASS`), the `<id>` of the project's metainfo, the Flatpak app id, on Windows the process's AppUserModelID -- what the taskbar groups by and what a toast belongs to -- and the name of `ConfigDirectory`, `DataDirectory` and `CacheDirectory`. **Changing it leaves those folders behind** under the old name: nothing moves them |
-| `Version` | what the **project** calls its release; `""` when it declares none. **`BTA_VERSION` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
-| `BTA_VERSION` | **a bare global, not a member of this** — the runtime's own release as text, the one number `CMakeLists.txt` declares, and what `bintana --version` prints. It is here because this is where the confusion lives; a worker has it too |
+| `Version` | what the **project** calls its release; `""` when it declares none. **`RuntimeVersion` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
+| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares. A bug report wants it beside `Version`, which is the project's own |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 
 ## The current form
@@ -172,7 +173,7 @@ surprising a library that already runs.
 
 | | |
 |---|---|
-| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm`. **A top-level `class` is a lexical binding and not a property of the global object**, so a library's and a project's classes are *not* in it -- nor what a module exports, which is on the global object and left out on purpose: it is the program's and not the runtime's -- read those out of the sources, which is what the IDE does. It exists because the alternative is a hand-written list of global names, and there are a hundred and sixty-four of them |
+| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger`. **A top-level `class` is a lexical binding and not a property of the global object**, so a library's and a project's classes are *not* in it -- nor what a module exports, which is on the global object and left out on purpose: it is the program's and not the runtime's -- read those out of the sources, which is what the IDE does. It exists because the alternative is a hand-written list of global names, and there are a hundred and sixty-four of them |
 
 `Application.Globals()` answers with **what is on the global object**: `File`,
 `Directory`, `Locale`, `Timer`, `Message`, `Widget` and the rest of the runtime's
@@ -330,10 +331,20 @@ preferences, and not a way to load another theme.
 A window closing does not end a program by itself: what ends it is the last
 window going and the main loop running out, or this.
 
+## With no display
+
+A `main` project and a `Task`'s thread have no desktop to ask, and the members
+that ask it are there anyway, answering what no display means:
+`Inhibit(…)` is `{ Active: false, By: "" }` with a `Release()` that does nothing,
+`HasIcon(name)` is `false`, `Icons()` is `[]`, `DecorationLayout` is `""`,
+`Theme` and `IconFolders` keep what is assigned and change nothing, and
+`OnSecondInstance` holds a function that is never called. Their arguments are
+checked the same as in a window -- a mistake shows up in a console tool too.
+
 ## What goes wrong
 
-- **An About box shows the runtime's version.** `BTA_VERSION` is not
-  `Application.Version`.
+- **An About box shows the runtime's version.** `RuntimeVersion` is not
+  `Version`.
 - **A relative path found nothing.** It resolved against the *working directory*,
   which is where the program was started from; `File.Join(Application.Directory,
   …)` is what a project's own file wants.

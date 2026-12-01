@@ -12,7 +12,7 @@ language.
 |---|---|---|
 | `Debug(…)` | the detail that is only interesting when something is wrong | [the four levels](#the-four-levels) |
 | `Error(…)` | what failed | [the four levels](#the-four-levels) |
-| `Handler` | assign a function and every line goes there instead | [where it goes](#where-it-goes) |
+| `Handler` | assign `(level, text) => …` to take every line over completely -- a panel, a file of the program's own format | [where it goes](#where-it-goes) |
 | `Info(…)` | what the program did | [the four levels](#the-four-levels) |
 | `Level` | the floor — lines below it are dropped, which is how a program ships with its `Debug` lines still in it | [the four levels](#the-four-levels) |
 | `Target` | where the lines are written | [where it goes](#where-it-goes) |
@@ -35,7 +35,7 @@ All four join their arguments with a space, like `Console.WriteLine`.
 | | |
 |---|---|
 | `Target` | where the lines are written: `"Terminal"` (the default, and stdout/stderr under it), `"Journal"` on Linux or `"EventLog"` on Windows where the platform has one, or **a file path** — opened in append mode and flushed per line, and it reads back as the path. Writing to the Event Log needs no administrator; run `bintana --register-event-source` once from an elevated prompt so the viewer can describe the events instead of showing their raw data |
-| `Handler` | assign `(level, text) => …` and every line arrives there instead — which is how a log pane inside the application is fed, and how a test captures what was logged |
+| `Handler` | assign `(level, text) => …` to take every line over completely -- a panel, a file of the program's own format; `null` (the default) gives the lines back to `Target`. `level` is `"Debug"`, `"Info"`, `"Warning"` or `"Error"`. A handler that throws is reported once on stderr, and a line it logs itself does not come back to it |
 
 A target that cannot be opened — a path in a directory that is not there — is
 **refused**, and the target it had stands. `Logger.Target = "Terminal"` closes

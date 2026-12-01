@@ -9,7 +9,7 @@ const all  = Console.ReadAll();              // a filter's whole input
 Console.Write("Saving… ");                   // stdout, no newline
 Console.Error("no such file:", path);        // stderr, no prefix
 Console.Status(`${done} of ${total}`);       // one line, rewritten in place
-if (Console.IsTerminal) …                    // a person, or a pipe?
+if (Console.OutputIsTerminal) …                    // a person, or a pipe?
 ```
 
 **Two things, not one.** `Console` is the program talking to the terminal: its
@@ -34,7 +34,7 @@ calls it is told so, by name, in the `ReferenceError`. The widget
 | `ReadSecret([prompt])` | a line typed **without being shown** | [reading](#reading) |
 | `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width | [the status line](#the-status-line) |
 | `Style(text, style)` | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not | [style](#style) |
-| `IsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file | [what it is connected to](#what-it-is-connected-to) |
+| `OutputIsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file | [what it is connected to](#what-it-is-connected-to) |
 | `InputIsTerminal` (ro) | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read | [what it is connected to](#what-it-is-connected-to) |
 | `ErrorIsTerminal` (ro) | whether stderr is a terminal, which is where `Status` draws | [what it is connected to](#what-it-is-connected-to) |
 | `Width` (ro) | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal | [what it is connected to](#what-it-is-connected-to) |
@@ -131,7 +131,7 @@ asked for once; a console that refuses it is one without `Colors`.
 
 | | |
 |---|---|
-| `IsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
+| `OutputIsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
 | `InputIsTerminal` (ro) | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
 | `ErrorIsTerminal` (ro) | whether stderr is a terminal, which is where `Status` draws |
 | `Width` (ro) | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |

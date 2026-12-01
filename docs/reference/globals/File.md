@@ -22,10 +22,12 @@ with `[object Object]`, and is now a refusal that says so.
 |---|---|---|
 | `Load(path, [cancellable])` | the whole file as a string | [text](#text) |
 | `LoadBytes(path, [cancellable])` | the whole file as [`Bytes`](../../llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text | [bytes](#bytes) |
+| `LoadCsv(path, options)` | the rows of a CSV file, as [`Csv.Parse`](Csv.md) reads them, with the same `options` | [csv](#csv) |
 | `LoadJson(path)` | the file, parsed | [json](#json) |
 | `LoadXml(path)` | the file as a [`Xml`](Xml.md) document | [xml](#xml) |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file | [text](#text) |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there | [text](#text) |
+| `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` | [csv](#csv) |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` | [bytes](#bytes) |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline | [json](#json) |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses | [xml](#xml) |
@@ -40,7 +42,6 @@ with `[object Object]`, and is now a refusal that says so.
 | `Hash(path, [algorithm], [cancellable])` | the checksum as hex, `"Sha256"` unless told — see [`Hash`](Hash.md) | [asking about one](#asking-about-one) |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null` | [asking about one](#asking-about-one) |
 | `IsDir(path)` | whether it is a directory — the question to ask before [`Directory`](Directory.md)'s three verbs, which throw on anything else | [asking about one](#asking-about-one) |
-| `Open(path)` | hands the file to whatever the desktop opens that kind with | [the desktop](#the-desktop) |
 | `Rename(from, to)` | also moves; refuses to clobber | [moving and removing](#moving-and-removing) |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder | [moving and removing](#moving-and-removing) |
 | `Watch(path, cb)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` | [watching](#watching) |
@@ -88,6 +89,16 @@ and destroys a PNG.
 
 XML is a **document** and JSON is a value; the two pairs are not the same
 thing, and [`Xml`](Xml.md) is where that is argued.
+
+## CSV
+
+| | |
+|---|---|
+| `LoadCsv(path, options)` | the rows of a CSV file, as [`Csv.Parse`](Csv.md) reads them, with the same `options`. **The error names the file** |
+| `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
+
+The rows are [`Csv`](Csv.md)'s: every value is text, and the separator is found
+when it is not given. They were `Csv.Load` and `Csv.Save` in earlier releases.
 
 ## Bytes
 
@@ -143,12 +154,9 @@ notice up after every save of its own.
 
 ## The desktop
 
-| | |
-|---|---|
-| `Open(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about |
-
-A **web address** is not this: that is [`LinkButton`](../widgets/LinkButton.md),
-and giving a file verb two meanings would be the wrong place to put it.
+Handing a file to the program the desktop opens it with is
+[`Desktop.OpenFile`](Desktop.md#opening-a-file): it reads nothing, so it is not
+a verb of this object. It was `File.Open` in earlier releases.
 
 ## Paths
 

@@ -23,7 +23,7 @@ gone before it becomes something to dismiss.
 | `Toast.New(text, …args)` | the toast this builder describes | [showing one](#showing-one) |
 | `Action(label, handler)` | the one button the toast carries | [the action](#the-action) |
 | `Duration(seconds)` | how long it stays, in seconds | [how long](#how-long) |
-| `Error()` | an error: an error icon before the words, and six seconds instead of three; answers the toast | [errors](#errors) |
+| `AsError()` | the toast as an error: an error icon before the words, and six seconds instead of three; answers the toast | [errors](#errors) |
 | `Position(where)` | where it sits | [where it sits](#where-it-sits) |
 | `Show([form])` | show it in `form`, or in the form whose event is running, or in the active window's | [showing one](#showing-one) |
 | `Toast.Current([form])` | the panel showing in `form` (or in the current/active form), or `null` when there is none | [replacing and closing](#replacing-and-closing) |
@@ -74,9 +74,9 @@ A toast without one has only its ✕, which closes it without running anything.
 
 | | |
 |---|---|
-| `Duration(3)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `Error()`. Answers the toast |
-| `Duration(6)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `Error()`. Answers the toast |
-| `Duration(0)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `Error()`. Answers the toast |
+| `Duration(3)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `AsError()`. Answers the toast |
+| `Duration(6)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `AsError()`. Answers the toast |
+| `Duration(0)` | how long it stays, in seconds; `0` keeps it until its ✕, its action or `Toast.Dismiss()`. The default is 3, or 6 after `AsError()`. Answers the toast |
 
 A second toast in the same form **replaces the first and resets the timer**: a
 message is not a queue, and a *Saved* followed by a *Copied* is two answers to
@@ -84,7 +84,7 @@ two actions, not a backlog.
 
 ## Errors
 
-`.Error()` puts the theme's error icon before the words and gives six seconds
+`.AsError()` puts the theme's error icon before the words and gives six seconds
 instead of three; the rest is the same shape. The words keep the toast's own
 colour: the panel is the theme's `osd` ground -- Adwaita's dark, see-through
 grey -- and the error red is made for a light page, so red words on it could

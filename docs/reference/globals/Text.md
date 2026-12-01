@@ -13,14 +13,14 @@ the answer available when the layout is being worked out.
 | | | |
 |---|---|---|
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters | [where a character is](#where-a-character-is) |
-| `Escape(text)` | the text as markup that says exactly it | [markup](#markup) |
+| `EscapeMarkup(text)` | the text as markup that says exactly it | [markup](#markup) |
 | `Font` (ro) | the desktop's UI font, which is what a control draws with unless CSS says otherwise | [the font](#the-font) |
 | `Height(text, [font], [options])` | how tall — one line's height, or the whole block's when it wraps | [measuring](#measuring) |
 | `IndexAt(text, x, y, [font], [options])` | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed | [where a character is](#where-a-character-is) |
 | `LineOf(text, index)` | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units | [where a character is](#where-a-character-is) |
 | `Lines(text, [font], [options])` | the lines it breaks into, as an array — for a caller that will draw them one by one | [measuring](#measuring) |
 | `OffsetAt(text, line, [column])` | the **character** offset of that line and column, clamped the way an editor's `Select` clamps | [where a character is](#where-a-character-is) |
-| `Size(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three | [measuring](#measuring) |
+| `Measure(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three | [measuring](#measuring) |
 | `Width(text, [font], [options])` | how wide it lays out, in pixels | [measuring](#measuring) |
 
 `font` is a Pango description (`"Cantarell Bold 10"`), or a partial one said over
@@ -34,12 +34,12 @@ nothing means `Font`. `options` is `{ Width, Markup, Align }` — the same three
 |---|---|
 | `Width(text, [font], [options])` | how wide it lays out, in pixels |
 | `Height(text, [font], [options])` | how tall — one line's height, or the whole block's when it wraps |
-| `Size(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
+| `Measure(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
 | `Lines(text, [font], [options])` | the lines it breaks into, as an array — for a caller that will draw them one by one. **Refused with `Markup`** — see below |
 
 ```js
 Text.Width("Statement of account", "Bold 18")     // 178
-Text.Size(description, "", { Width: 300 })        // { Width, Height, Lines }
+Text.Measure(description, "", { Width: 300 })        // { Width, Height, Lines }
 ```
 
 **The numbers are the ones a `Painter` gives**: the same fonts and the same
@@ -61,7 +61,7 @@ measurement never promises a width the text will not keep.
 
 | | |
 |---|---|
-| `Escape(text)` | the text as markup that says exactly it: `&`, `<` and `>` escaped |
+| `EscapeMarkup(text)` | the text as markup that says exactly it: `&`, `<` and `>` escaped |
 
 `Markup: true` in the options says the string is **Pango markup** — `<b>`,
 `<i>`, `<tt>`, `<span foreground=…>` — which is how a paragraph whose font

@@ -4,25 +4,24 @@ Rows of text, the way spreadsheets and other programs exchange them.
 
 A CSV file is a table with no types: every value is text, and what a column
 means — a number, a date, a code with leading zeros — is the application's to
-decide. `Csv` reads and writes the rows; it never guesses.
+decide. `Csv` turns text into rows and rows into text, and never guesses; a
+file is [`File`](File.md)'s, with `File.LoadCsv` and `File.SaveCsv`.
 
 ## Every member
 
 | | |
 |---|---|
-| `Format(rows, options)` | rows (arrays of values) as CSV text. A value is quoted when it holds the separator, the quote, a line break or space at either end; `null` and `undefined` are empty, and a number is written as the language writes it, never in the desktop's format. `options`: `Separator` (default `,`), `Quote`, `LineEnd` (default LF) |
-| `Load(path, options)` | the rows of a CSV file, as `Parse` reads them. **The error names the file** |
-| `Parse(text, options)` | the rows of a CSV text, each an array of strings |`), `Quote` (default `"`). A last line break makes no empty row |
-| `Save(path, rows, options)` | writes rows as a CSV file, as `Format` writes them |
+| `Parse(text, options)` | the rows of a CSV text, each an array of strings. `options`: `Separator` (one character; `""` or absent finds it among comma, semicolon, tab and vertical bar), `Quote` (default `"`). A last line break makes no empty row |
+| `Stringify(rows, options)` | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are. A value is quoted when it holds the separator, the quote, a line break or space at either end; `null` and `undefined` are empty, and a number is written as the language writes it, never in the desktop's format. `options`: `Separator` (default `,`), `Quote`, `LineEnd` (default LF) |
 
 ## When to reach for it
 
 ```js
-const rows = Csv.Load(path);             // [["host", "cpu"], ["web1", "12.5"], …]
+const rows = File.LoadCsv(path);             // [["host", "cpu"], ["web1", "12.5"], …]
 const [headings, ...data] = rows;
 const cpu = data.map((r) => Number(r[1]));
 
-Csv.Save(out, [["host", "cpu"], ...hosts.map((h) => [h.Name, h.Cpu])]);
+File.SaveCsv(out, [["host", "cpu"], ...hosts.map((h) => [h.Name, h.Cpu])]);
 ```
 
 **The separator is found when it is not given**: the one of `,` `;` tab `|`

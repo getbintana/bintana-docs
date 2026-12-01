@@ -94,7 +94,7 @@ whatever it was.
 | | |
 |---|---|
 | `Runtime`, `RuntimeVersion`, `Sdk` | the GNOME runtime the base was built against. Default `org.gnome.Platform`, `"50"`, `org.gnome.Sdk` |
-| `Base`, `BaseVersion` | the shared BaseApp and its branch. Default `io.github.getbintana.BaseApp`, and the runtime's own release -- `BTA_VERSION`'s first two numbers -- because the base's branch *is* that release |
+| `Base`, `BaseVersion` | the shared BaseApp and its branch. Default `io.github.getbintana.BaseApp`, and the runtime's own release -- `Application.RuntimeVersion`'s first two numbers -- because the base's branch *is* that release |
 | `Branch` | the application's own branch. Default `"stable"` |
 | `FinishArgs` | the sandbox permissions. Default the four a windowed application needs: `--share=ipc`, both display sockets and `--device=dri` |
 

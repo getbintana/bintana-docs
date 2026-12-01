@@ -135,10 +135,10 @@ is what lets `ContentHeight` and `Headings` be read before anything has drawn.
 **A paragraph is one string of Pango markup.** That is the whole of why this
 library exists in the shape it does: a line with a bold word and a code span in
 it cannot be broken by measuring strings, so the runs go into markup and the
-breaking belongs to Pango — `Text.Size(markup, font, { Width, Markup: true })` to
+breaking belongs to Pango — `Text.Measure(markup, font, { Width, Markup: true })` to
 measure, `Painter.Text(markup, x, y, { Width, Markup: true })` to draw, one
 layout for both. See [`Text`](library.md#text) and
-[`Painter`](controls.md#painter); `Text.Escape` is what keeps a `<` somebody
+[`Painter`](controls.md#painter); `Text.EscapeMarkup` is what keeps a `<` somebody
 wrote from becoming half a tag.
 
 ## What the page looks like
@@ -189,7 +189,7 @@ application.
 ```js
 Doc_Link(href, text) {
     if (href.endsWith(".md")) { this.show(File.Join(File.Directory(Doc.Path), href)); return true; }
-    if (File.Exists(href))    { File.Open(href); return true; }
+    if (File.Exists(href))    { Desktop.OpenFile(href); return true; }
     return false;                       /* #anchors scroll; the rest is nobody's */
 }
 ```

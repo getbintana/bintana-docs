@@ -65,7 +65,7 @@ things:
   [`ChartDocument`](../libraries/ChartDocument.md) does) comes out readable
   on paper. `Dark` is `false`.
 - **The font is the one `Text` measures with**, at the resolution `Text` measures
-  at. A page laid out with `Text.Size` is drawn by this at the size it was
+  at. A page laid out with `Text.Measure` is drawn by this at the size it was
   measured — which is what lets [`ReportDocument`](../libraries/ReportDocument.md)
   measure and draw a report with no display.
 - **It is valid while `draw` runs** and refuses every call after, like any

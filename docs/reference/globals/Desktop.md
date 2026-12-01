@@ -25,6 +25,7 @@ Desktop.Entries.Installed()            // ["hello", "world"]
 | `Entries` | the module below | [desktop entries](#desktop-entries) |
 | `Shortcut` | the Windows `.lnk` object below | [Start Menu shortcuts](#start-menu-shortcuts) |
 | `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:` | [opening an address](#opening-an-address) |
+| `OpenFile(path)` | hands the file to whatever the desktop opens that kind with | [opening a file](#opening-a-file) |
 | `Exec(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way | [the command line](#the-command-line) |
 | `Install(id, entry)` | writes `Directory/<id>.desktop` and answers the path | [installing](#installing) |
 | `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there | [installing](#installing) |
@@ -185,16 +186,30 @@ taskbar group one application instead of showing the runtime's own icon. The
 record of what was installed is a sidecar under `%APPDATA%\Bintana\apps`, not a
 second file in a folder the user opens.
 
+## Opening a file
+
+| | |
+|---|---|
+| `OpenFile(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about; so is any file under a `main`, which has no desktop in either host |
+
+```js
+Desktop.OpenFile(File.Join(Application.DataDirectory, "report.pdf"));
+```
+
+It reads nothing and answers nothing about the file: what opens it, and whether
+it opened, is the desktop's. It was `File.Open` in earlier releases, beside the
+verbs that read a file, which is the one thing it does not do.
+
 ## Opening an address
 
 A web page, a mail to write, any address whose scheme the desktop has a program
-for. `File.Open` is the same request for a file, and `LinkButton` makes it for
+for. `OpenFile` is the same request for a file, and `LinkButton` makes it for
 its own `Uri` when it is clicked; this is the verb for a program that holds an
 address in a string -- a link in a markdown view, a *Help* menu item.
 
 | | |
 |---|---|
-| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `File.Open`'s; so is any address under a `main`, which has no desktop in either host |
+| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `OpenFile`'s; so is any address under a `main`, which has no desktop in either host |
 
 ```js
 Desktop.OpenUri("https://github.com/getbintana/bintana-docs");

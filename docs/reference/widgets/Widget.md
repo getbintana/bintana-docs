@@ -483,7 +483,7 @@ them being privileged:
 | `EventNames()` | the events it raises, **most derived first**: `[0]` is the one a double click in the designer writes a handler for |
 | `Serialize()` | this widget as a `.form` node |
 | `Apply(properties)` | the widget: the inverse of `Serialize`. A missing dictionary applies nothing, so `Apply(maybe)` is safe |
-| `Dump()` | prints the whole subtree with the geometry GTK really allocated. **Reach for this instead of a screenshot**, in a test and while working |
+| `Dump()` | the whole subtree with the geometry GTK really allocated, as text -- one control per line, indented by depth: `Console.WriteLine(w.Dump())` shows it. **Reach for this instead of a screenshot**, in a test and while working |
 | `StyleRule()` | the CSS rule this widget's own class currently carries |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `SetDesign(name, value)`, `DesignValue(name)` | what the **designer** shows instead of what the code will fill in. Unreachable from a running application |

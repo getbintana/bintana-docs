@@ -139,7 +139,7 @@ MnuAbout_Click() {
 **What `project.btp` already says is not asked again**, and what it cannot say
 is hidden until it is given — so no about box shows an empty line. **The
 version line says both versions**, the program's (`Application.Version`) and the
-runtime's (`BTA_VERSION`): a bug report needs the pair, and showing one where
+runtime's (`Application.RuntimeVersion`): a bug report needs the pair, and showing one where
 the other belongs is the mistake every about box makes once.
 
 `Close` is the only button: `Cancel` in the `.form`, so Escape closes it, and it

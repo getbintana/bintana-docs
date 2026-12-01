@@ -195,7 +195,7 @@ boundary is the process: the IDE already runs a project as a child.
 |---|---|
 | `Name` | from `project.btp` |
 | `Id` | the application's identity in reverse DNS, from `project.btp`. **Every project that runs declares one** (a library needs none; `bintana test` runs a library under `io.github.getbintana.Test`): a project with `startup` or `main` and no `id` does not start. It names `ConfigDirectory`, `DataDirectory` and `CacheDirectory`, it becomes the window's class — `GtkApplication`'s application id on Wayland, the program name (X11's `WM_CLASS`) too — and it is what a metainfo and a package carry. A value that is not an application id is refused when the project loads |
-| `Version` | what the project calls its own release, from `project.btp`; `""` when it declares none. **Not the runtime's**, which is `BTA_VERSION` |
+| `Version` | what the project calls its own release, from `project.btp`; `""` when it declares none. **Not the runtime's**, which is `Application.RuntimeVersion` |
 | `Directory` | the project directory, absolute |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: configuration, what a person chose. `Settings` writes there |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download |
@@ -219,12 +219,13 @@ boundary is the process: the IDE already runs a project as a child.
 | `Quit(code)` | quits the main loop with that exit status |
 
 **Two versions, and they are two questions.** `Application.Version` is the
-application's, out of its own `project.btp`; `BTA_VERSION` is the runtime's, out
+application's, out of its own `project.btp`; `Application.RuntimeVersion` is
+the runtime's, out
 of the one place it is declared — `project()` in `CMakeLists.txt`. Every program
 that shows a version had nowhere to read its own from and had to write it down a
 second time in its own source, which is the copy that goes stale; the IDE's own
 About box printed the runtime's number in both roles until there was a field to
-read. `BTA_VERSION` was itself a literal in `rad.js` while `project()` carried no
+read. The runtime's was itself a literal in `rad.js` while `project()` carried no
 version at all, so the two could differ and nothing would ever say so.
 
 A project that declares none answers `""`. Absent is an ordinary state, not a
@@ -512,6 +513,7 @@ user's own applications directory. It is in `bta_desktop.c`.
 | `CacheDirectory` | `$XDG_CACHE_HOME`, or `~/.cache` |
 | `Entries` | the module below |
 | `OpenUri(uri)` | hands an address (`https:`, `mailto:` ...) to the program the desktop opens it with, through `GtkUriLauncher` and so the portal where there is one; answers once the request is made, and refuses an address with no scheme and any address under a `main` |
+| `OpenFile(path)` | hands a file to the program the desktop opens that kind with, through `GtkFileLauncher`; answers once the request is made, and refuses a path that is not there and any file under a `main`. It was `File.Open` |
 
 ```js
 Desktop.Entries.Directory              // <DataDirectory>/applications, created
@@ -876,7 +878,6 @@ callbacks. See [`Tray`](reference/globals/Tray.md).
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null` when there is no such file |
 | `Watch(path, cb)` | `cb(event, path)` when it changes underneath; answers something with `Stop()` |
-| `Open(path)` | hands it to whatever the desktop opens that kind of file with |
 | `Join(a, b, ...)` | builds a path with the platform separator |
 | `Absolute(path)` | resolves against the current directory |
 | `IsAbsolute(path)` | whether the path stands on its own, by the platform's rule (`/x`, `C:\x`, `C:/x`, a UNC share) rather than a leading slash; `C:` and `C:x` are drive-relative |
@@ -2438,7 +2439,7 @@ What a string measures, where there is no `Painter` to ask.
 ```js
 Text.Width("Statement of account", "Bold 18")   // 178
 Text.Height(description, "", { Width: 300 })    // the height of the wrapped run
-Text.Size(description, "", { Width: 300 })      // { Width, Height, Lines }
+Text.Measure(description, "", { Width: 300 })      // { Width, Height, Lines }
 Text.Lines(description, "", { Width: 300 })     // the lines it breaks into
 Text.Font                                       // the desktop's UI font
 ```
@@ -2447,7 +2448,7 @@ Text.Font                                       // the desktop's UI font
 |---|---|
 | `Width(text, [font], [options])` | how wide it lays out, in pixels |
 | `Height(text, [font], [options])` | how tall: one line, or the whole block when it wraps |
-| `Size(text, [font], [options])` | `{ Width, Height, Lines }` from one layout |
+| `Measure(text, [font], [options])` | `{ Width, Height, Lines }` from one layout |
 | `Lines(text, [font], [options])` | the lines it breaks into |
 | `Font` (ro) | the desktop's UI font; with no desktop to ask, GTK's own default, `"Sans 10"` |
 
@@ -2679,7 +2680,7 @@ would be a second syntax to get wrong.
 `Console` in `bta_console.c`, installed by both hosts: `Write` and `Error`
 (stdout with no newline, stderr with no prefix), `ReadLine`, `ReadAll` and
 `ReadSecret` on stdin, `Status` (one line on stderr, rewritten in place),
-`Style`, and the facts `IsTerminal`, `InputIsTerminal`, `ErrorIsTerminal`,
+`Style`, and the facts `OutputIsTerminal`, `InputIsTerminal`, `ErrorIsTerminal`,
 `Width` and `Colors`.
 
 **Two things and not one.** `Console` is the program talking to the terminal:
@@ -3146,7 +3147,7 @@ it:
 | `Execute(sql, [params])` | `{ Changes, LastId }` |
 | `Transaction(fn)` | all of it or none; nested through savepoints |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` |
-| `Tables` | tables and views, ordered |
+| `Tables()` | tables and views, ordered |
 | `Dialect` | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` |
 
 `Database.Sqlite` adds `Script(sql)` (several statements, no parameters — a
@@ -3797,7 +3798,6 @@ and 573 ms cold, and no program should pay that for a feature it never calls.
 
 - A line to stdout is [`Console.WriteLine(...)`](#console) -- the bare `print` is
   gone -- and the diagnosis is [`Logger`](#logger).
-- `BTA_VERSION` — the runtime version string.
 - The language underneath: `JSON`, `Math`, `Map`, `Set`, `Date`, template
   literals, classes, destructuring, generators, and every ordinary object and
   array — but **not** all of what QuickJS can provide. What is installed and what

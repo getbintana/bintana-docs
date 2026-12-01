@@ -306,7 +306,7 @@ whole data. The measure runs when the data, the sections or the paper change —
 **not when a page is turned**, and never on a frame — and a report is hundreds of
 rows, so there is no decimation, no caching by array identity, none of what
 `Chart` had to do. The measure never touches a `Painter` — a declared height is a
-number and an `Auto` one is `Text.Size`, which answers with no frame open — and
+number and an `Auto` one is `Text.Measure`, which answers with no frame open — and
 that is what lets it run before anything has drawn.
 
 ## What the page looks like

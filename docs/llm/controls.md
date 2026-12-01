@@ -279,7 +279,7 @@ Written in `rad.js` rather than in C, and on every widget just the same:
 | `PropertyNames()` | every settable property, found along the prototype chain — including the ones a component of your own declares |
 | `Serialize()` | this widget as a `.form` node |
 | `Apply(properties)` | the widget: the inverse of `Serialize`. A missing dictionary applies nothing, so `Apply(maybe)` is safe |
-| `Dump()` | prints the whole subtree with the geometry GTK really allocated. **Reach for this instead of a screenshot**, in a test and while working |
+| `Dump()` | the whole subtree with the geometry GTK really allocated, as text -- one control per line, indented by depth: `Console.WriteLine(w.Dump())` shows it. **Reach for this instead of a screenshot**, in a test and while working |
 | `Declared(name)` | what the `.form` said, whatever has been assigned since — which is what makes `Fill` possible on a control that has already been filled once |
 | `Fill(...args)` | fills the **declared** text as a template: a `Label` declared `"{0} files"` and filled with `12` reads *12 files*, and the number stays out of the catalogue |
 | `SetDesign(name, value)` | what the *designer* shows instead; `""` removes it. Unreachable from a running application |
@@ -1170,7 +1170,7 @@ and they are the same three [`Text`](library.md#text) measures with:
 | | |
 |---|---|
 | `Width` | wrap to that many pixels. A word wider than the box is **broken**, never left to overflow |
-| `Markup` | the string is **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground=… underline=…>`. Invalid markup **throws where it was written**; `Text.Escape` is how a document's own `<` and `&` get in safely |
+| `Markup` | the string is **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground=… underline=…>`. Invalid markup **throws where it was written**; `Text.EscapeMarkup` is how a document's own `<` and `&` get in safely |
 | `Align` | `Left` `Center` `Right` — what the wrapped lines are aligned to *inside* `Width` |
 
 **Markup is what a paragraph whose font changes halfway needs.** A line with a

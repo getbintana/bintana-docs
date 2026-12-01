@@ -28,7 +28,7 @@ Everything on `Widget` and on `Form` is on it too.
 | `Modal` | blocks its parent. Made transient for the active window on `Show()` |
 
 **The name, the version and the icon are the project's** — `Application.Name`,
-`Application.Version` beside the runtime's `BTA_VERSION`, and the icon named
+`Application.Version` beside the runtime's `Application.RuntimeVersion`, and the icon named
 like `Application.Id` when `icons/` has one. `Summary`, `Copyright` and
 `Website` are hidden until given, and so is the runtime binary's path until
 `Executable: true`. `Name`, `Version`, `Icon` and `Title` replace what the class

@@ -8,7 +8,8 @@ Every name here is a global: ambient, always present, no import.
 |---|---|
 | `Name` | from `project.btp` |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App`. **Every project that runs declares one**, and a project without one, or with one that is not an application id, does not start. It is **one name in five places**: the window's own class (the runtime hands it to `GtkApplication` for Wayland and to the program name for X11's `WM_CLASS`), the `<id>` of the project's metainfo, the Flatpak app id, on Windows the process's AppUserModelID -- what the taskbar groups by and what a toast belongs to -- and the name of `ConfigDirectory`, `DataDirectory` and `CacheDirectory`. **Changing it leaves those folders behind** under the old name: nothing moves them |
-| `Version` | what the **project** calls its release; `""` when it declares none. **`BTA_VERSION` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
+| `Version` | what the **project** calls its release; `""` when it declares none. **`RuntimeVersion` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
+| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares. A bug report wants it beside `Version`, which is the project's own |
 | `Directory` | the project directory, absolute. What a relative path in a project resolves against — an image a report draws, a document a viewer opens, a data file that ships with the application |
 | `CurrentForm()` | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later). It is the form `this` would be in a handler, without needing `this`; a component's handler answers with the form that hosts it. A closed form is `null`. Under a project with a `main` it is always `null` |
 | `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind). It is what a timer callback has when it wants the window a person was last looking at: **the application's last focused window, which stays so while another application is in front** -- whether the person is looking at it now is that form's `Focused`. A project with a `main` has no window, so it is always `null` |
@@ -28,7 +29,7 @@ Every name here is a global: ambient, always present, no import.
 | `Symbols(text)` | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run. **`Kind` is `"Class"`, `"Function"`, `"Method"`, `"Static"`, `"Getter"`, `"Setter"`, `"StaticGetter"`, `"StaticSetter"` or `"Field"`** (a public instance field of a class, `total = 0;`, with `Parent` the class), or **`"Assigned"`** (a function assigned at the top level, named by its target as written — `File.LoadJson`, `Widget.prototype.Dump` — and each function an object literal holds when the literal is assigned there, as `Target.Name`), or **`"Variable"`** (each `let`/`const`/`var`, destructured name, `for...of` variable and `catch` binding, at its line) and **`"Scope"`** (every function, anonymous ones included, with its `Params` and the lines it spans, `Line` to **`End`**; one that fails to parse spans up to where it broke) — together, what a name can mean where the cursor is — or, in a module, **`"Export"`** (one per name it publishes, at its `export`: `Name` the exported name, `default` or `*`, `Parent` the local name it stands for) and **`"Import"`** (one per binding, at its `import`: `Name` the local name, `Parent` the name imported, `default` or `*`), each with **`From`**, the specifier, `""` for an export of the file's own — the member kinds are what separates `Value: T` from `Value(): T`, and a property of the class from one of the instance. **`Params` is the parameter list in the spelling a declaration uses** — `(message, [options], ...rest)`, `()` for a member that takes none, `""` for a class — for members and top-level functions, and **it is the function's own**: an arrow in its body or in a default value does not replace it. It is the one answer a host cannot get elsewhere, because ECMAScript discards a parameter's name at parse time and `Function.length` is a lower bound the moment one has a default. **`Super` is the name in a class's `extends`** and `""` for everything else, including an `extends` that is not a bare identifier. **`Doc` is the JSDoc comment touching the declaration** — the text before its first `@tag` — and **`Returns` the type in its `@returns {T}`**, both `""` when there is none; a comment that does not end on the line above or the same line documents nothing. What an editor lists a file with, and the answer a pattern is not allowed to guess at |
 | `FreeNames(text)` | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run. **What is left is what the rest of the program has to answer**: another file's export, a library's class, a script's top-level declaration — or nothing, which is a `ReferenceError` on the day that line runs. The runtime's answer is the one it had before the program's first file, so an editor asking about another project is not answered out of its own scope, and a name the language took away (`setTimeout`) is listed. **`typeof X` is not a use**, since it asks whether a name exists. In a script the file's own top-level names are listed too, because a script's top level is the global scope; in a module they are bound. `[]` for a text that does not compile — `CheckSource` says why |
 | `LibraryPath(name, [project])` | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`**. Published so that a tool which opens *other* projects asks about theirs rather than keeping a second copy of the path |
-| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm`. **A top-level `class` is a lexical binding and not a property of the global object**, so a library's and a project's classes are *not* in it -- nor what a module exports, which is on the global object and left out on purpose: it is the program's and not the runtime's -- read those out of the sources, which is what the IDE does. It exists because the alternative is a hand-written list of global names, and there are a hundred and sixty-four of them |
+| `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger`. **A top-level `class` is a lexical binding and not a property of the global object**, so a library's and a project's classes are *not* in it -- nor what a module exports, which is on the global object and left out on purpose: it is the program's and not the runtime's -- read those out of the sources, which is what the IDE does. It exists because the alternative is a hand-written list of global names, and there are a hundred and sixty-four of them |
 | `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer: `Video`, `AudioPlayer`, `Media`), and in a `main` also `drawing` -- **whether each is here**: `File` where it was found (or `null`), `Ready` whether it opened, `Error` why not, as a sentence: not installed (naming every place looked at), from another build, or a runtime built without the library. Asking opens each part and installs none. A packaged application may leave a part out; this is how it tells which, and `bintana --parts` is the same from a shell |
 | `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program. Existing members can still be replaced; answers `true`, also when it was already closed |
 | `Libraries([project])` | the names of every library those same six places offer, sorted, each one once. The other direction of the lookup: `LibraryPath` resolves a name you already know, this is what a dialog that offers a choice needs |
@@ -38,7 +39,7 @@ Every name here is a global: ambient, always present, no import.
 | `Inhibit(reason, [what])` | keep the session from doing something while work runs — a backup, an export, a long download. `what` is any of `"Suspend"`, `"Idle"` (the screen blanking), `"Logout"`, `"Switch"` (switching user), and `["Suspend"]` when left out; `reason` is what the desktop shows the user. Answers `{ Active, By, Release() }`: **`Active` says whether this machine agreed**, and `false` is an answer, never a throw — a console project, or a platform that cannot hold all of `what` (macOS holds only `"Logout"`, Windows has no `"Switch"`), asks nothing and answers `false`. `By` is `"Portal"` on Linux, `"PowerRequest"` on Windows, `"AppKit"` on macOS, `""` when not active. **On Linux the portal's refusal is not visible**: `Active` is *asked*, and a desktop whose portal has no Inhibit (XFCE's, by default) refuses it silently. `Release()` lets go, and twice is harmless; quitting releases everything |
 | `Quit(code)` | quit with that exit status. `0` is *it worked*, and a console tool that answers a question answers with this. A `code` that is not a number is **refused** — `Quit("fail")` used to exit `0`, which a runner reads as success; `Quit()` is `0`. **An uncaught error makes a `main` project exit `1` unless `Quit` said otherwise** — a traceback that leaves the status at `0` is a failure a runner reads as success too |
 
-`BTA_VERSION` is the **runtime's** version, and is not
+`RuntimeVersion` is the **runtime's** version, and is not
 `Application.Version`. Showing the wrong one is what an About box does until it
 knows the difference.
 
@@ -70,7 +71,7 @@ freedesktop conventions every Linux desktop follows. `DataDirectory`,
 `ConfigDirectory`, `CacheDirectory` and `Entries`; on Windows the Start Menu is
 `Shortcut`, where the entry is a `.lnk` instead. `OpenUri` hands an address
 (`https:`, `mailto:`) to the program the desktop opens it with -- the verb for a
-link held in a string; a file is `File.Open`'s.
+link held in a string; a file is `Desktop.OpenFile`'s.
 
 | | |
 |---|---|
@@ -79,7 +80,8 @@ link held in a string; a file is `File.Open`'s.
 | `CacheDirectory` | `$XDG_CACHE_HOME`, or `~/.cache`. Anything that can be thrown away and rebuilt. On Windows GLib answers the browser's cache (`...\Microsoft\Windows\INetCache`); an application's own cache is `Application.CacheDirectory` |
 | `Entries` | the module below |
 | `Shortcut` | the Windows `.lnk` object below; `Available` says whether it is there |
-| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `File.Open`'s; so is any address under a `main`, which has no desktop in either host |
+| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `OpenFile`'s; so is any address under a `main`, which has no desktop in either host |
+| `OpenFile(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about; so is any file under a `main`, which has no desktop in either host |
 
 `ConfigDirectory` and `DataDirectory` are the roots and **not**
 `Application.ConfigDirectory` and `Application.DataDirectory`, which are this
@@ -515,6 +517,8 @@ made a folder called `undefined`. The one exception is the question:
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file. On Windows a read-only target is refused; elsewhere the folder's permission decides, as a rename does, and a read-only file in a writable folder is replaced |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there. A log or a CSV written line by line wants this: `Save(path, Load(path) + line)` is the whole file through memory for every line, and a window in which another writer's line is overwritten |
 | `LoadJson(path)` | the file, parsed. **The error names the file**, which is the whole reason to use it over `JSON.parse(File.Load(p))` — a syntax error in *something* is not an answer. A UTF-8 BOM, or a UTF-16LE/BE file a Windows editor wrote, arrives as the text it looks like: `File.Load` normalizes it before this parses it |
+| `LoadCsv(path, options)` | the rows of a CSV file, as [`Csv.Parse`](../reference/globals/Csv.md) reads them, with the same `options`. **The error names the file** |
+| `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline. Every `.form` and every `project.btp` in this tree is written by it, which is why a file saved by the IDE and one written by hand look the same. **What JSON cannot hold is refused**, naming where it is: `NaN`, `Infinity` and `-Infinity`, and `undefined` inside a list -- all of which `JSON.stringify` writes as `null` without a word. To write those nulls on purpose, `File.Save(path, JSON.stringify(value, null, 2))` |
 | `LoadXml(path)` | the file as a [`Xml`](../reference/globals/Xml.md) document. **The error names the file**, and the document's own declaration says what encoding it is in: this reads bytes, unlike `Load` |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
@@ -528,7 +532,6 @@ made a folder called `undefined`. The one exception is the question:
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber. A `Cancellable` last stops a large copy part way |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null`. `.Type` is a content type you can test (`"image/png"`), `.Icon` is the name the desktop draws for that kind of file, and `.Modified` is a real `Date`, to the millisecond. Where the platform has no shared MIME database, the common media types are answered from the extension instead of a bare `.pdf`. A `Cancellable` last ends a query that is stuck, and throws rather than answering `null` |
 | `Watch(path, cb)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
-| `Open(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about |
 | `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised**: `.` and `..` are worked out by the letters, so `Join(root, "../../etc/x")` answers `/etc/x` -- a name that is data cannot hide where it leads. Whether it is still inside is `Within(path, root)`. It **concatenates**: a piece that is itself absolute does not replace the ones before it, so ask `IsAbsolute(path)` when a path may already stand on its own. A relative path keeps the `..` it cannot climb out of; nothing is asked of the disk, so `..` after a link goes back up the name |
 | `Absolute(path)` | the path resolved against the working directory |
 | `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
@@ -1260,7 +1263,7 @@ through it.
 wide — a control's ink is its theme's, and a document has none, so a chart drawn
 here is readable on white paper whatever the desktop is — and the font
 [`Text`](#text) measures with, at the resolution it measures at, so a page laid
-out with `Text.Size` is drawn at the size it was measured. A new painter per
+out with `Text.Measure` is drawn at the size it was measured. A new painter per
 call, valid only while `draw` runs: one kept past it refuses every call.
 
 **A throw from `draw` is this call's throw**, unlike a control's handler (an
@@ -1854,10 +1857,10 @@ What a string measures, asked where there is no [`Painter`](controls.md#painter)
 
 ```js
 Text.Width("Statement of account", "Bold 18")        // 178
-Text.Size(description, "", { Width: 300 })           // { Width, Height, Lines }
+Text.Measure(description, "", { Width: 300 })           // { Width, Height, Lines }
 Text.Lines(description, "", { Width: 300 })          // the lines it breaks into
-Text.Size(markup, "", { Width: 300, Markup: true })   // a paragraph with bold in it
-Text.Escape("a < b & c")                             // "a &lt; b &amp; c"
+Text.Measure(markup, "", { Width: 300, Markup: true })   // a paragraph with bold in it
+Text.EscapeMarkup("a < b & c")                             // "a &lt; b &amp; c"
 Text.IndexAt(paragraph, 40, 12, "", { Width: 300 })   // 37 -- the character there
 Text.Bounds(paragraph, 10, 37, "", { Width: 300 })    // [{ X, Y, Width, Height }, …]
 Text.Font                                            // "Cantarell 11"
@@ -1867,9 +1870,9 @@ Text.Font                                            // "Cantarell 11"
 |---|---|
 | `Width(text, [font], [options])` | how wide it lays out, in pixels |
 | `Height(text, [font], [options])` | how tall — one line's height, or the whole block's when it wraps |
-| `Size(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
+| `Measure(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
 | `Lines(text, [font], [options])` | the lines it breaks into, as an array — for a caller that will draw them one by one. **Refused with `Markup`** — see below |
-| `Escape(text)` | the text as markup that says exactly it: `&`, `<` and `>` escaped |
+| `EscapeMarkup(text)` | the text as markup that says exactly it: `&`, `<` and `>` escaped |
 | `IndexAt(text, x, y, [font], [options])` | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed. Above the text is `0` and below it is the end |
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters: `{ X, Y, Width, Height }`, one per line the range crosses and more than one on a line that changes direction |
 | `LineOf(text, index)` | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units |
@@ -1924,7 +1927,7 @@ hinting is off there; and a drawing whose font an `app.css` changed is measured
 here in the desktop's, not in that one — pass the font you set.
 
 **Measure with the same call you will draw with.** A band that grows to fit its
-text and the lines that land in it come from `Text.Size` and `Text.Lines` in
+text and the lines that land in it come from `Text.Measure` and `Text.Lines` in
 `lib/report`, and that is not tidiness: two different ways of breaking the same
 string agree until the day they do not, and then the text is a line taller than
 the box that was measured for it.
@@ -2123,7 +2126,7 @@ if (Console.Colors) Console.WriteLine(Console.Style("ok", "bold green"));
 | `ReadSecret([prompt])` | a line typed **without being shown**: `prompt` goes to stderr, the terminal's echo is off until Enter, and the answer is the line, or `null` when the input is over. From a pipe it is an ordinary line, so a script can still answer it |
 | `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width; `Status()` takes it away. Drawn only while stderr is a terminal, so a pipe or a file gets nothing, and kept under whatever `WriteLine`, `Write` or `Logger` writes meanwhile |
 | `Style(text, style)` | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not. A word it does not know is refused either way |
-| `IsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
+| `OutputIsTerminal` (ro) | whether stdout is a terminal: a person reading, rather than a pipe or a file. What decides whether output can be decorated |
 | `InputIsTerminal` (ro) | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
 | `ErrorIsTerminal` (ro) | whether stderr is a terminal, which is where `Status` draws |
 | `Width` (ro) | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |
@@ -2432,7 +2435,7 @@ clients.Save(c);                                      // UPDATE, by the key
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
 | `Transaction(fn)` | everything in `fn` or nothing. **Nests**, through savepoints, so a function that wraps its own work in one is safe to call from inside another |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Tables` (ro) | the tables and views, ordered |
+| `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
 | `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Path`, `Open` (ro), `Close()` | this driver's own |
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, as `Query` would have made it, never an array of all of them -- a report over a year, an export. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
@@ -2546,7 +2549,7 @@ const invoices = db.Table("invoices", Invoice);   // the same Table
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, never an array of all of them. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
 | `Transaction(fn)` | everything in `fn` or nothing, and what `fn` returns. **Nests**, through savepoints in the engine's spelling. A throw rolls back and is rethrown |
 | `Columns(table)` | what is really in the table, from the driver's catalogue: `Type` is the engine's own name for it, `Key` the position in the primary key (0 for none); `[]` when there is no such table |
-| `Tables` (ro) | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
+| `Tables()` | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out. A method, since it asks the driver's catalogue every time |
 | `Dialect` (ro) | what differs per engine, from `Dbms`: `Placeholder`, `Quote`, `NewKey` (`"Returning"`, `"Output"`, `"Select"` with `KeyQuery`, or `"None"`), `Page`, `Decimal`, `Types` and `AutoKey` -- what `Table`, `Cursor` and `Model` read instead of assuming sqlite |
 | `Dbms` (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
 | `DbmsVersion` (ro) | the engine's version, as the driver writes it |
@@ -2798,7 +2801,7 @@ application that plays nothing can ship without it.
 
 ## Others
 
-`BTA_VERSION` — the runtime's version string. A line to stdout is
+A line to stdout is
 [`Console.WriteLine(...)`](#console); the bare `print` this runtime started with
 is gone, and calling it says so.
 

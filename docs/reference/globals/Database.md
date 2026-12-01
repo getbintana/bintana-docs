@@ -44,7 +44,7 @@ clients.Save(c);                                      // UPDATE, by the key
 | `Cursor(sql, [params], [options])` | a [`Cursor`](Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
 | `Table(name, RecordClass)` | a [`Table`](Database.md): the rows of `name` as records of `Shape` |
-| `Tables` (ro) | the tables and views, ordered |
+| `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
 | `Transaction(fn)` | everything in `fn` or nothing. **Nests**, through savepoints, so a function that wraps its own work in one is safe to call from inside another |
 
 **On a table**
@@ -116,7 +116,7 @@ first statement -- `Naming` or `as` is the answer, never a guess.
 | `Execute(sql, [params])` | **one** statement, answering `{ Changes, LastId }` |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Tables` (ro) | the tables and views, ordered |
+| `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
 | `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Path` | the file this connection is |
 | `Open` (ro) | whether it still is |

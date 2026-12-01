@@ -100,14 +100,14 @@ wider than its words and it is `HAlign` you wanted.
 
 ```js
 this.Lbl.Markup = true;
-this.Lbl.Text   = `<b>${Text.Escape(name)}</b> — ${count} files`;
+this.Lbl.Text   = `<b>${Text.EscapeMarkup(name)}</b> — ${count} files`;
 ```
 
 **Escape everything that came from outside.** A name with an `&` or a `<` in it
 is not markup, and this is the one place in the set where getting it wrong is
 quiet: a label given markup it cannot parse **leaves the old text alone and
 writes a warning on the console** — no exception, no blank label, nothing a test
-would see. `Text.Escape` is the answer, and it is the same call
+would see. `Text.EscapeMarkup` is the answer, and it is the same call
 [`lib/markdown`](../../llm/markdown.md) builds every paragraph with.
 
 Markup is also why `Text` stays prose for the catalogue: the tags travel with the

@@ -37,7 +37,7 @@ class Customer extends Record {
 | `new C({ … })` | built through the setters, so every value is checked |
 | `Apply(values)` | assigns each property of a plain object to the field of the same name, through the fields' own checks |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
-| `Dump()` | prints what it holds |
+| `Dump()` | what it holds, one field per line, as text: `Console.WriteLine(r.Dump())` shows it |
 | `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken |
 | `PropertyInfo(name)` | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `PropertyNames()`, `PropertyOptions(name)` | as a widget answers them |

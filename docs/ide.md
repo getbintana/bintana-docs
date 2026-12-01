@@ -438,7 +438,7 @@ labels and a button — is already there. A column with `Margin` on it, because 
 It says two things a window title cannot, and only those two are filled in from
 code:
 
-- **the version**, `BTA_VERSION`, which is what a bug report needs and which used
+- **the version**, `Application.RuntimeVersion`, which is what a bug report needs and which used
   to be printed to the console at startup, where it was gone the moment a project
   was opened;
 - **the binary**, `Application.Executable`, which is not obvious on a machine carrying
@@ -2092,7 +2092,7 @@ create it** -- folder and file -- since that is an order to write and not a
 look, and it is how a new project makes its first table; a query on a file
 that is not there is refused.
 
-**The tree is the runtime's answer.** `Tables` of `Database.Sqlite(path)` or
+**The tree is the runtime's answer.** `Tables()` of `Database.Sqlite(path)` or
 `Database.Odbc(connection)` is the list, `Columns(table)` gives `{ Name, Type, Required, Key }` for each, and the
 connection is closed again when the tree is built. A model whose table has not
 been created is listed by name -- that is the state a first run is in -- and a
@@ -2115,7 +2115,7 @@ selecting one puts it back in the box without running it, so a statement can be
 changed before it is tried again. *Copy*, on the schema bar, puts the selected
 table's or column's `SELECT` on the clipboard -- the same query the preview
 builds, quotes and `LIMIT` included. *Export* writes the rows the query answered as CSV
-(`Csv.Save`, header first), all of them and not only the page the table shows,
+(`File.SaveCsv`, header first), all of them and not only the page the table shows,
 and is on only while there are rows; it asks for a file with `rows.csv`
 suggested. A write that fails -- a folder that is not there, a path without
 permission -- is a line in the console saying what the filesystem answered,
