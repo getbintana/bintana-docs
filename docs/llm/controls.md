@@ -1589,6 +1589,7 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 | `Actions` (ro) | the commands as the `.form` declared them — the spec, not the live actions; `[]` when there are none |
 | `Components` (ro) | the non-visual objects the form owns, in the order the `.form` declared them; `[]` when there are none |
 | `Controls` (ro) | every child bound to the form by name, in creation order. `Children` is the containment tree instead, one level deep |
+| `Control(name)` | the control bound to the form by that name, or `null`. **The way to a control without a coordinate**: `this.Control("Rows").Capture()` in a probe, or `this.Control("BtnSave").Text` from code |
 | `Menus` (ro) | the menu spec as declared. It cannot be read back from GTK, which is why the spec is kept; `[]` when there are none |
 | `BuildParts(root)` | builds the `components` list of a `.form` node |
 | `AddPart(part)` | adds a part to the form and binds it by name |
