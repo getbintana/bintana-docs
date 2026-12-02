@@ -467,6 +467,7 @@ const GLOBAL_PAGE_OWNERS = {
     Environment: ["Environment"],
     File:        ["File"],
     Path:        ["Path"],
+    Uri:         ["Uri"],
     Gzip:        ["Gzip"],
     Zlib:        ["Zlib"],
     Hash:        ["Hash"],

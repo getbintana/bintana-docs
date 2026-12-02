@@ -161,6 +161,7 @@ members, twice — once in its summary and once where it is explained.
 | [Environment](globals/Environment.md) | the context the program was started in |
 | [Exec](globals/Exec.md) | running another program, and reading what it prints |
 | [File](globals/File.md) | reading and writing files, and asking about them |
+| [Uri](globals/Uri.md) | percent-encoding one part of an address |
 | [Path](globals/Path.md) | joining a path, its name, its folder, its extension — no disk asked |
 | [Gzip](globals/Gzip.md) | compressing and decompressing, in memory or file to file |
 | [Zlib](globals/Zlib.md) | zlib framing and raw DEFLATE, which are not gzip |

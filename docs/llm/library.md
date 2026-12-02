@@ -2075,6 +2075,23 @@ for what a place reads when you show it; store what a person typed as a `Day`
 and a `Time` together with the zone's id, and `Zone.Instant` makes the instant
 when one is needed.
 
+## Uri
+
+Percent-encoding, for one part of an address. `Http` encodes its own
+`{ Query }`; this is for the address nothing builds for you.
+
+```js
+Desktop.OpenUri("mailto:ana@example.com?subject=" + Uri.Encode(subject));
+```
+
+| | |
+|---|---|
+| `Encode(text)` | the text percent-encoded as one part of an address: every character but letters, digits and `-_.!~*'()` becomes `%XX` of its UTF-8, so `&`, `=`, `/`, `?` and a space travel as data. A number is taken as its digits |
+| `Decode(text)` | the text a percent-encoded part stands for: every `%XX` back to its character, UTF-8 read as such. A `%` that is not followed by two hex digits, or bytes that are not UTF-8, are refused rather than passed through. `+` stays `+`: a form's space-as-plus is not this encoding |
+
+`encodeURIComponent` and `decodeURIComponent` are these, and are gone;
+`encodeURI` too, since an address is built from parts, each encoded.
+
 ## Regex
 
 A pattern, with nothing remembered between questions.

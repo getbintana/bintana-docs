@@ -99,7 +99,11 @@ its way out. **And the global number readers**: `isNaN("x")` and
 `isFinite(" ")` answered `true`, having converted the text first, while
 `Number.isNaN` and `Number.isFinite` answer about the value they are given.
 `parseInt` and `parseFloat` went with them for one spelling —
-`Number.parseInt` is the very function the global was. Each of these names has
+`Number.parseInt` is the very function the global was. **And percent-encoding**:
+`encodeURIComponent` and `decodeURIComponent` are `Uri.Encode` and `Uri.Decode`,
+which refuse anything but text and say which escape was broken; `encodeURI` and
+`decodeURI` went with them, since an address is built from parts, each encoded.
+Each of these names has
 a row in `Application.Replacements`, so the `ReferenceError` and
 `bintana check` say what to write.
 
