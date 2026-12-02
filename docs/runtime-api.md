@@ -89,7 +89,7 @@ prevent. `escape` / `unescape` go too: an Annex B URL encoding no standard
 recommends, with no caller here. And with
 them the roads that need no name: `Function.prototype.constructor` and the
 generator function constructor both compiled strings, so both are unhooked. What
-is left in their place is `Application.CheckSource`, which answers the one honest
+is left in their place is `Source.Check`, which answers the one honest
 question — *would this text compile?* — without running it. **`Array.fromAsync`
 goes as well**, for `async`'s reason arriving by a door the parser cannot
 guard: it is an async function the engine builds the first time the property is
@@ -104,7 +104,7 @@ its way out. **And the global number readers**: `isNaN("x")` and
 which refuse anything but text and say which escape was broken; `encodeURI` and
 `decodeURI` went with them, since an address is built from parts, each encoded.
 Each of these names has
-a row in `Application.Replacements`, so the `ReferenceError` and
+a row in `Runtime.Replacements`, so the `ReferenceError` and
 `bintana check` say what to write.
 
 **`Object` is empty.** Every static it carries in JavaScript is gone —
@@ -231,7 +231,7 @@ boundary is the process: the IDE already runs a project as a child.
 |---|---|
 | `Name` | from `project.btp` |
 | `Id` | the application's identity in reverse DNS, from `project.btp`. **Every project that runs declares one** (a library needs none; `bintana test` runs a library under `io.github.getbintana.Test`): a project with `startup` or `main` and no `id` does not start. It names `ConfigDirectory`, `DataDirectory` and `CacheDirectory`, it becomes the window's class — `GtkApplication`'s application id on Wayland, the program name (X11's `WM_CLASS`) too — and it is what a metainfo and a package carry. A value that is not an application id is refused when the project loads |
-| `Version` | what the project calls its own release, from `project.btp`; `""` when it declares none. **Not the runtime's**, which is `Application.RuntimeVersion` |
+| `Version` | what the project calls its own release, from `project.btp`; `""` when it declares none. **Not the runtime's**, which is `Runtime.Version` |
 | `Directory` | the project directory, absolute |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: configuration, what a person chose. `Settings` writes there |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download |
@@ -243,19 +243,12 @@ boundary is the process: the IDE already runs a project as a child.
 | `Icons([contains])` | every icon name the search path offers, sorted; narrowed by substring |
 | `DecorationLayout` | how this desktop arranges a window's title bar — `"icon,menu:minimize,maximize,close"` |
 | `Theme` | `"dark"`, `"light"`, or `""` to follow the desktop; assignable at any time, and it outranks `--theme`. Anything else is refused |
-| `CheckSource(text)` | `null` if the text is valid JavaScript, otherwise `{ Message, Line, Column }` |
-| `Symbols(text)` | `[{ Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }]` — the classes, methods, top-level functions, functions assigned at the top level, variables and scopes the text declares, each with its line and its JSDoc comment, out of the parser that would run it |
-| `FreeNames(text)` | `[{ Name, Line }]` — every name the text uses that nothing in it declares and the runtime does not answer, one row per use, out of the compiler with nothing run. What is left is what the rest of the program has to declare — or a `ReferenceError` on the day that line runs. `typeof X` is not a use; `[]` for text that does not compile |
-| `LibraryPath(name, [project])` | where a library by that name is, or `""`. The same six-place search `uses` does — published so a tool that opens *other* projects asks about theirs instead of keeping a second copy of the path, since two implementations of one lookup drift and the one that drifts is the one nobody runs from a shell |
-| `Libraries([project])` | the names of every library those six places offer, sorted and deduplicated — a name found twice is the one nearest the project, which is the one `uses` would load. The other direction of the same lookup: one resolves a name, the other says which names there are, which is what an IDE offering them to tick had no way to ask |
-| `Uses([project])` | the libraries a run of that project loads, as directories, dependencies first — a library's own `uses` included, out of the walk the run makes, so a checker or an editor sees what the run loads. With no project, the running one; a library that is not installed, or a cycle, throws the sentence the run would stop with |
-| `Replacements()` | every name this language takes away, and what to write instead, keyed by the name that went — `{ setTimeout: "Timer.After(delay, tick) — the delay comes first", "Object.assign": "{ ...a, ...b }", … }`. **`""` where there is no word for that thing here**, which is an answer rather than a gap in the table. An editor asks it of an identifier nobody can find, so a beginner meets `Timer` at the token rather than a `ReferenceError` at the next run |
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`**: see below |
 | `Inhibit(reason, [what])` | keeps the session from suspending, blanking, logging out or switching user; answers `{ Active, By, Release() }` |
 | `Quit(code)` | quits the main loop with that exit status |
 
 **Two versions, and they are two questions.** `Application.Version` is the
-application's, out of its own `project.btp`; `Application.RuntimeVersion` is
+application's, out of its own `project.btp`; `Runtime.Version` is
 the runtime's, out
 of the one place it is declared — `project()` in `CMakeLists.txt`. Every program
 that shows a version had nowhere to read its own from and had to write it down a
@@ -301,7 +294,7 @@ one road for every icon, which is the only kind that cannot be got wrong. What a
 paintable does not do for free is follow the desktop, so the name is kept on the
 widget and asked for again when the scale factor moves or the icon theme changes.
 
-**`CheckSource`** answers with a record and not a string, and the caller that
+**`Source.Check`** answers with a record and not a string, and the caller that
 settles it is an editor: an editor wants to put the complaint *on the line it is
 about*. The position is the compiler's own, picked out of the frame this call
 named (`<check>`) in the exception's stack -- not parsed back out of English
@@ -323,7 +316,7 @@ its `@returns`, which is how a member written in JavaScript says what it is for
 the way a native one does beside its C entry.
 
 ```js
-Application.Symbols("class Cart {\n    Total() {}\n}\nfunction Main() {}")
+Source.Symbols("class Cart {\n    Total() {}\n}\nfunction Main() {}")
 // [{ Name: "Cart",  Kind: "Class",    Line: 1, Parent: "" },
 //  { Name: "Total", Kind: "Method",   Line: 2, Parent: "Cart" },
 //  { Name: "Main",  Kind: "Function", Line: 4, Parent: "" }]
@@ -332,7 +325,7 @@ Application.Symbols("class Cart {\n    Total() {}\n}\nfunction Main() {}")
 **Source that does not compile answers what the parser reached.** An editor reads
 this while somebody types, so text that is halfway through a word is the ordinary
 state of a file and not a failure: the declarations before the error are the
-answer, and the complaint is `CheckSource`'s to give. A method being typed is not
+answer, and the complaint is `Source.Check`'s to give. A method being typed is not
 listed until it is whole, which is also what an outline does.
 
 Nothing runs. The parse is the compiler's own and it is cheaper than the
@@ -426,7 +419,7 @@ because it names the idiom somebody arrives with:
 | `Object.keys(o \|\| {}).length` | `Dictionary.Count(o)` |
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
 | `console.log` / `console.error` | `Logger.Info` / `Logger.Error` |
-| `new Function(src)` | `Application.CheckSource(src)` |
+| `new Function(src)` | `Source.Check(src)` |
 
 `File.SaveJson` writes one canonical shape — indented by two, one trailing
 newline — so the choice never comes up and every file the runtime writes reads
@@ -461,7 +454,7 @@ JavaScript interpreter handed to the caller.** Which rules out the easy answer
   runtime's own tables -- evaluates nothing: it cannot call, cannot assign, cannot
   loop, and reaches nothing the caller did not already have.
 - **Where it stops is where the language stops.** A path of identifiers and
-  property names resolves; a call does not. `Application.CheckSource` is the
+  property names resolves; a call does not. `Source.Check` is the
   precedent for the shape -- it answers one honest question about text (*would
   this compile?*) without running it, and it exists precisely so that
   `new Function` did not have to.
@@ -493,6 +486,31 @@ of the project: see [Test](#test).
 The last four options are what the IDE's **Form › Preview** runs: one form, in another
 language (`LANGUAGE=es`), a larger text, the other variant or the other
 direction, without walking the program to it.
+
+## Runtime
+
+What the runtime answers about itself, out of `Application` since the second
+audit of the language (2026-12-01); `Application.RuntimeVersion` is
+`Runtime.Version`. A `Task` worker has `Runtime.Version` and nothing else of it.
+
+| | |
+|---|---|
+| `Replacements()` | every name this language takes away, and what to write instead, keyed by the name that went — `{ setTimeout: "Timer.After(delay, tick) — the delay comes first", "Object.assign": "{ ...a, ...b }", … }`. **`""` where there is no word for that thing here**, which is an answer rather than a gap in the table. An editor asks it of an identifier nobody can find, so a beginner meets `Timer` at the token rather than a `ReferenceError` at the next run |
+| `Libraries([project])` | the names of every library those six places offer, sorted and deduplicated — a name found twice is the one nearest the project, which is the one `uses` would load. The other direction of the same lookup: one resolves a name, the other says which names there are, which is what an IDE offering them to tick had no way to ask |
+| `LibraryPath(name, [project])` | where a library by that name is, or `""`. The same six-place search `uses` does — published so a tool that opens *other* projects asks about theirs instead of keeping a second copy of the path, since two implementations of one lookup drift and the one that drifts is the one nobody runs from a shell |
+| `Uses([project])` | the libraries a run of that project loads, as directories, dependencies first — a library's own `uses` included, out of the walk the run makes, so a checker or an editor sees what the run loads. With no project, the running one; a library that is not installed, or a cycle, throws the sentence the run would stop with |
+
+## Source
+
+The compiler's answers about a text, out of `Application` since the same audit;
+`Application.CheckSource` is `Source.Check`. All four compile with nothing run,
+in `bta_source.c`, for all three hosts.
+
+| | |
+|---|---|
+| `Check(text)` | `null` if the text is valid JavaScript, otherwise `{ Message, Line, Column }` |
+| `Symbols(text)` | `[{ Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }]` — the classes, methods, top-level functions, functions assigned at the top level, variables and scopes the text declares, each with its line and its JSDoc comment, out of the parser that would run it |
+| `FreeNames(text)` | `[{ Name, Line }]` — every name the text uses that nothing in it declares and the runtime does not answer, one row per use, out of the compiler with nothing run. What is left is what the rest of the program has to declare — or a `ReferenceError` on the day that line runs. `typeof X` is not a use; `[]` for text that does not compile |
 
 ## Environment
 
@@ -2744,7 +2762,7 @@ diagnosis, with a level and a target that may be a journal or a file.
 
 **There is no `print`.** It was this runtime's first line writer, a bare global
 from before there was a `Console` to put it in; `WriteLine` is the same line.
-It is in `Application.Replacements`, so a program that still calls it stops
+It is in `Runtime.Replacements`, so a program that still calls it stops
 with `ReferenceError: print is not defined: use Console.WriteLine(...values)`,
 and `bintana check` says the same as a warning.
 

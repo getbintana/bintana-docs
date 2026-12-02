@@ -416,7 +416,7 @@ uses -- `hello`, then `hello-2` -- and opens the copy at its startup form, or,
 for a project with a `main` and no form, at the source that declares it. The
 examples are installed under a prefix nobody writes to, and in the source tree
 they are the repository's own, so the original is never the project edited.
-The folder is found beside the shipped libraries (`Application.LibraryPath`),
+The folder is found beside the shipped libraries (`Runtime.LibraryPath`),
 where every layout puts it; an installation without one does not offer the
 command. A project open *inside* the examples does not make them the base a
 new project or the next copy goes into.
@@ -438,7 +438,7 @@ labels and a button — is already there. A column with `Margin` on it, because 
 It says two things a window title cannot, and only those two are filled in from
 code:
 
-- **the version**, `Application.RuntimeVersion`, which is what a bug report needs and which used
+- **the version**, `Runtime.Version`, which is what a bug report needs and which used
   to be printed to the console at startup, where it was gone the moment a project
   was opened;
 - **the binary**, `Application.Executable`, which is not obvious on a machine carrying
@@ -925,7 +925,7 @@ which is not a gap: they have no definition in this project to go to, and F1
 already opens their page. Two keys, two questions.
 
 **A declaration is not a mention.** The methods come from
-`Application.Symbols` — the compiler's own parse with nothing run — so
+`Source.Symbols` — the compiler's own parse with nothing run — so
 `this.greet()` in a call is not one, and neither is a `greet()` inside a comment:
 two things four patterns anchored at four spaces could not tell between them.
 
@@ -1154,7 +1154,7 @@ No road writes one: saving, saving everything, the IDE's own rewrites of a sourc
 
 ## What a save says about the file
 
-Saving a `.js` compiles it -- `Application.CheckSource`, which does not run it --
+Saving a `.js` compiles it -- `Source.Check`, which does not run it --
 and where it stopped making sense becomes a mark in the editor's gutter, on the
 line, and a `Diagnostic` under the word the parser was at, both carrying the
 compiler's own message as the tooltip. The console gets the same thing as
@@ -1821,8 +1821,8 @@ writing it wrong on purpose and watching what the runtime did:
 | a key nothing reads | ignored — `"format"` was in one of this repository's own examples |
 | source that does not compile | refused at the first line, **in every `.js` and not only in the ones with a `.form` beside them** — a module is most of a project, and the save-time check reads the tab in front of you, so a module was read by nobody at any point and its mistake arrived as a `ReferenceError` in whichever *other* file called it |
 | a handler whose control is gone | `Btn1_Click()` after `Btn1` was renamed or deleted in the designer is called by nobody. Reported when the half after the underscore is **an event some control raises** — so `save_draft` is a helper and stays quiet — and not for a name the file builds itself (`this.Btn1 =` or `"Btn1"` in it), which binds by `Name` like a declared one |
-| a call to a name this language took | `setTimeout(fn, 100)` says `setTimeout is not part of this language: use Timer.After(delay, tick) — the delay comes first`. The table is the runtime's own (`Application.Replacements()`), built out of the rows it deletes the names with, and the check is asked of **call targets and nothing else** — a member on somebody else's object, a declaration, a key and a mention inside a string are all quiet, because a check that reports those is a check somebody switches off |
-| a name nothing declares | `helpr()` or `totl = 3` compiles, loads, and is a `ReferenceError` the day that line runs. The compiler says which names a file leaves to somebody else (`Application.FreeNames`), and the check reads them against what the project and its libraries publish: `helpr is not declared anywhere: did you mean helper?`, or, for a name another module declares and does not export, `MOD_IVA is declared in Prices.js and not exported`. A use behind `typeof **The collision is asked of a bare `Form`** -- the class, through
+| a call to a name this language took | `setTimeout(fn, 100)` says `setTimeout is not part of this language: use Timer.After(delay, tick) — the delay comes first`. The table is the runtime's own (`Runtime.Replacements()`), built out of the rows it deletes the names with, and the check is asked of **call targets and nothing else** — a member on somebody else's object, a declaration, a key and a mention inside a string are all quiet, because a check that reports those is a check somebody switches off |
+| a name nothing declares | `helpr()` or `totl = 3` compiles, loads, and is a `ReferenceError` the day that line runs. The compiler says which names a file leaves to somebody else (`Source.FreeNames`), and the check reads them against what the project and its libraries publish: `helpr is not declared anywhere: did you mean helper?`, or, for a name another module declares and does not export, `MOD_IVA is declared in Prices.js and not exported`. A use behind `typeof **The collision is asked of a bare `Form`** -- the class, through
 | a control misspelt in code | `this.Labl1.Text = "hi"` beside a `Label1` compiles, loads, and is *cannot set property 'Text' of undefined* the first time the line runs. Inside a class that extends `Form`, a `this.Name.` is read against what that form can answer to -- its controls, parts, menu items and commands, what `Form` has, what the class declares, a member the project assigns anywhere (`dlg.record = …` in a dialog's `ask`), and a name the file spells in quotes -- and anything else is `Form1 has no control or member Labl1: this line fails when it runs -- did you mean Label1?`, once per name. A form that extends another form of the project is not asked, since its controls are partly that one's |
 | a member that hides a control's | a component or a form declaring `Expand(key)` hides the `Expand` every control has: it works until a `.form` says `Expand: true`, which puts a value on that control and the method is gone. Said when a method meets a property, or a method takes another number of parameters -- `Grid.Expand(key) hides Component's Expand, a property every control has`. The same shape is an override and is left alone, and so is an arity the base leaves open (`[x]`, `...rest`). It is the rule `tests/api.sh` holds the runtime's own classes to |
 `Widget.Member`, and not the project's `MainForm`, which would answer yes for
@@ -2576,7 +2576,7 @@ Reclaiming the old code deliberately is a **rename** — the gesture that says
 *this control is that one* — and renaming already carries handlers along.
 
 `FormFiles.handlersIn(source, name)` is the reader both halves use, and it asks
-`Application.Symbols`: a method of the class counts and a `this.Button1_Click()`
+`Source.Symbols`: a method of the class counts and a `this.Button1_Click()`
 in a call does not — a mention is not an answer.
 
 Renaming a control from the property grid carries its handlers along in the `.js`,
@@ -2857,9 +2857,9 @@ Two things it knows that a text field could not:
   `uses` was the last thing in a manifest that could only be written in a text
   editor: the runtime resolved it and the palette offered whatever it found, but
   nothing in the IDE could add one. What was missing was the *other direction* of
-  the same lookup — `Application.LibraryPath` answers about a name you already
+  the same lookup — `Runtime.LibraryPath` answers about a name you already
   have, and a dialog that offers a choice needs the list — so
-  `Application.Libraries` was added to the runtime, walking the same six places,
+  `Runtime.Libraries` was added to the runtime, walking the same six places,
   and the IDE still owns no copy of that search path. See below for the two
   things the list has to get right.
 - **The load order can only be arranged by a project that has one.** A project

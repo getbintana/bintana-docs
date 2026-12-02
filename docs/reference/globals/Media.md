@@ -24,7 +24,7 @@ pipe.Eos();
 It works **in a window and in a `main` alike**. It is the runtime's media part:
 where that part is not installed, or the runtime was built without GStreamer,
 `Media.Available` is `false` and every verb says so --
-[`Application.Parts()`](Application.md#its-parts) says which.
+[`Runtime.Parts()`](Application.md#its-parts) says which.
 
 ## Every member
 
@@ -218,4 +218,4 @@ A signal with no arguments but its emitter, like `no-more-pads`, calls
 
 [`Video`](../widgets/Video.md) · [`AudioPlayer`](AudioPlayer.md) ·
 [`Probe`](Probe.md) · [`media` library](../../llm/media.md) ·
-[`Application.Parts()`](Application.md#its-parts)
+[`Runtime.Parts()`](Application.md#its-parts)

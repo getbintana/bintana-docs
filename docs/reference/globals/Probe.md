@@ -136,7 +136,7 @@ It is GStreamer, which lives in the runtime's **media part**: in a `main` the
 part loads on this first call, and where it is not installed -- or the runtime
 was built without GStreamer -- `Probe.Media` **throws** saying so, rather than
 answering `null`, which would mean "not a media file".
-[`Application.Parts()`](Application.md#its-parts) says which.
+[`Runtime.Parts()`](Application.md#its-parts) says which.
 
 ## See also
 

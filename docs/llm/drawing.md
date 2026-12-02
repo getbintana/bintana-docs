@@ -23,7 +23,7 @@ function Main() {
 
 **A library that draws names it for you.** `report` and `charts` declare
 `drawing` in their own `uses`, so a project that says `"uses": ["report"]` gets
-it -- `Application.Uses()` lists every library a run loads, dependencies
+it -- `Runtime.Uses()` lists every library a run loads, dependencies
 first.
 
 **A program that starts a `Task` loads it then**, on the main thread, so a

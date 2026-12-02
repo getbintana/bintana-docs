@@ -140,6 +140,8 @@ members, twice — once in its summary and once where it is explained.
 | | |
 |---|---|
 | [Application](globals/Application.md) | the running program: what it is called, where its files are, and how it ends |
+| [Runtime](globals/Runtime.md) | the runtime the program runs on: its version, its globals, its parts, its libraries |
+| [Source](globals/Source.md) | what the compiler answers about a JavaScript text, with nothing run |
 | [AudioPlayer](globals/AudioPlayer.md) | sound with no window |
 | [Media](globals/Media.md) | GStreamer element by element: a recorder, a converter, a camera, a thumbnail |
 | [Bitmap](globals/Bitmap.md) | a picture as a value: load it, scale it, crop it, turn it |

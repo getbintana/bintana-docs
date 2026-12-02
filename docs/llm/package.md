@@ -34,7 +34,7 @@ user's files adds `--filesystem=home` (or a narrower one).
 | `Package.commandName(id)` | `bintana-notes` for `io.github.you.Notes` |
 
 `options` is laid over `Package.defaults` one key at a time: `Runtime`,
-`RuntimeVersion`, `Sdk`, `Base`, `BaseVersion`, `Branch` and `FinishArgs`. A
+`Runtime.Version`, `Sdk`, `Base`, `BaseVersion`, `Branch` and `FinishArgs`. A
 program that needs the network or the user's files passes its own `FinishArgs`,
 because only its author knows.
 

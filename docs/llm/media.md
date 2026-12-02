@@ -33,7 +33,7 @@ command-line tool, in a page of argument parsing.
 **What is wrong before converting is thrown by `Start`**, before any file is
 touched: an extension it does not write, a bitrate for a lossless format, an
 input that is not there, an output that is (without `Overwrite`), an encoder
-this machine lacks, a runtime without its media part (`Application.Parts()`
+this machine lacks, a runtime without its media part (`Runtime.Parts()`
 says why) -- and, since `Start` reads the input with
 [`Probe.Media`](../reference/globals/Probe.md#media) first, an input that is not
 media, has no sound for a sound file or no picture for a picture, or is

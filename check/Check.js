@@ -454,6 +454,8 @@ function pageSplit(text, name) {
 const GLOBAL_PAGE_OWNERS = {
     AudioPlayer: ["AudioPlayer"],
     Application: ["Application"],
+    Runtime:     ["Runtime"],
+    Source:      ["Source"],
     Bitmap:      ["Bitmap"],
     Bytes:       ["Bytes"],
     Database:    ["Connection"],
