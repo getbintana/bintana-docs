@@ -106,7 +106,7 @@ function docPages(root, index) {
      * takes a forward-slash page back on either platform. */
     for (const p of Directory.Files(Path.Join(root, "docs/reference"),
                                     { Pattern: "*.md", Recursive: true }).sort())
-        pages.push(new Regex(/\\/g).Replace(p.slice(root.length + 1), "/"));
+        pages.push(p.slice(root.length + 1).replaceAll("\\", "/"));
     return pages;
 }
 
@@ -131,7 +131,7 @@ function docOwners(page, section) {
         return sec === "Menus" ? ["MenuItem"] : sec === "Actions" ? ["Action"] : [];
     /* A library's page is headed by its classes. */
     if (page.startsWith("docs/llm/"))
-        return sec ? [new Regex(/`/g).Replace(sec.split(" ")[0], "")] : [];
+        return sec ? [sec.split(" ")[0].replaceAll("`", "")] : [];
     const many = { Http: ["Http", "HttpClient", "Multipart"],
                    HttpServer: ["HttpServer", "HttpRequest"],
                    Xml: ["Xml", "XmlDocument", "XmlNode"],
@@ -173,7 +173,7 @@ function docSummary(doc) {
 }
 
 function docCell(text) {
-    return new Regex(/\|/g).Replace(new Regex(/\n+/g).Replace(text, " "), "\\|");
+    return new Regex(/\n+/g).Replace(text, " ").replaceAll("|", "\\|");
 }
 
 /* A row: `| [**event** ]`Name…`… | text |` or an index row with a link after
