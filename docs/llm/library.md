@@ -1441,7 +1441,10 @@ defined the first time the name is seen and updated after. See
 What a bag of data holds. `for...in` recites, `Dictionary` counts.
 
 `Keys(bag)`, `Values(bag)`, `Entries(bag)` (`[{ Key, Value }, …]`), `Count(bag)`,
-`Has(bag, key)`. When the keys are numbers, use a `Map`.
+`Has(bag, key)`, and `Get(bag, key)` -- the value the bag itself holds, or
+`undefined`, never what every object inherits (`bag["constructor"]` is a
+function): read a key that came from outside with it. When the keys are
+numbers, use a `Map`.
 
 ## Hash
 

@@ -45,6 +45,9 @@ column of the word, because each answered wrong without a word:
   with `Symbol` gone, a program cannot make anything that is, so
   `using r = port` failed at run time. A resource is closed with its `Close()`.
   `DisposableStack`, `AsyncDisposableStack` and `SuppressedError` went with it.
+- **`var`**: `let`, or `const` for a name that does not change. Function scope,
+  hoisting and a second declaration of one name are what it added; a property
+  called `var` is still a name.
 
 **A file with `export` is a module.** What it exports is put on the global
 object, so it reaches every file of the program -- and a `.form`'s `type`, a
@@ -1927,6 +1930,7 @@ Dictionary.Has(bag, "Text")   // true
 | `Entries(bag)` | the pairs, as `{ Key, Value }` records |
 | `Count(bag)` | how many |
 | `Has(bag, key)` | whether that key is one of its own |
+| `Get(bag, key)` | the value under that key when it is one of its own, else `undefined` |
 
 **`for...in` recites and `Dictionary` counts.** Reciting a bag needs no
 intermediary and allocates nothing — it is how a `.form`'s `properties` is

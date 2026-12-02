@@ -4,7 +4,14 @@ What a bag of data holds.
 
 `for…in` recites the keys of an object; this counts them, lists them and asks
 about them — the five questions `Object.keys` and friends used to answer, which
-are not part of this language.
+are not part of this language -- and reads one by a key that came from outside.
+
+**`bag[key]` with a key from outside answers for the prototype.** A column
+name, a word typed or a key read from a file can be `constructor` or
+`toString`, and `bag["constructor"]` is a function every object inherits:
+`Dictionary.Get(bag, key)` is the value the bag itself holds, or `undefined`.
+`Has` is the question, `Get` the reading, and both work on any bag -- one
+`JSON.parse` made, one a `.form` handed over, one the program built.
 
 ## Every member
 
@@ -12,6 +19,7 @@ are not part of this language.
 |---|---|
 | `Count(bag)` | how many keys |
 | `Entries(bag)` | `[{ Key, Value }, …]` |
+| `Get(bag, key)` | the value the bag itself holds under `key`, or `undefined` -- never one every object inherits (`bag["constructor"]`) |
 | `Has(bag, key)` | whether that key is there |
 | `Keys(bag)` | the keys |
 | `Values(bag)` | the values |
