@@ -27,6 +27,7 @@ rows](#the-rows).
 |---|---|---|
 | `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Count` (ro) | how many rows there are, **hidden ones included** | [the rows](#the-rows) |
+| `Homogeneous` | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
 | `Index` | the selected row, `-1` for none | [the selection](#the-selection) |
 | `MultiSelect` | more than one row at a time | [the selection](#the-selection) |
 | `Selection` (ro) | every selected row, as an array of indices in order | [the selection](#the-selection) |
@@ -38,6 +39,7 @@ rows](#the-rows).
 | `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument | [the selection](#the-selection) |
 | `Deselect(index)` | unselects it | [the selection](#the-selection) |
 | `DeselectAll()` | selects nothing | [the selection](#the-selection) |
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
 | `Refilter()` | says the answer to `Filter` may have changed | [filtering](#filtering) |
 | `RemoveRow(index)` | takes that row out — **and the control in it goes with it**: the row is the widget's wrapper, so this is the same as deleting the child | [the rows](#the-rows) |
 | `Reveal(index)` | brings that row into view with the least scrolling it takes, and answers whether there was one | [the rows](#the-rows) |
@@ -141,6 +143,24 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 **The indices count every row, shown or hidden.** That is the one thing to hold
 on to when a list filters: `Count` is what was added, `Index` is a position in
 that, and the array beside the list lines up with both.
+
+## Headers and equal rows
+
+`Header(index, text, [style])` puts a band above that row, or answers the text
+it has; `""` takes it away and `style` is one or more classes, like `Style`.
+GTK allocates the header across the list and above its row, **outside the rows
+`Count` numbers and the selection can reach** -- a click on it touches no row.
+A header belongs to its row and goes when the row does.
+
+| | |
+|---|---|
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
+| `Homogeneous` | every row the same height, the tallest one's | `Refilter()` keeps it:
+the runtime rebuilds the header after GTK invalidates the filter.
+
+`Homogeneous = true` makes every row as tall as the tallest one, through a
+`GtkSizeGroup` the runtime keeps and never exposes. The rows keep their widgets
+and their own requests; only their heights are equal.
 
 ## Filtering
 

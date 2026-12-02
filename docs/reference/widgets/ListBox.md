@@ -21,6 +21,7 @@ matters is in the section.
 |---|---|---|
 | `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Count` (ro) | how many rows there are | [the rows](#the-rows) |
+| `Homogeneous` | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
 | `Index` | the selected row, `-1` for none | [the selection](#the-selection) |
 | `Items` | the whole list, as an array of strings | [the rows](#the-rows) |
 | `MultiSelect` | more than one row at a time | [the selection](#the-selection) |
@@ -33,6 +34,7 @@ matters is in the section.
 |---|---|---|
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one | [the selection](#the-selection) |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants | [the rows](#the-rows) |
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
 | `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` | [the rows](#the-rows) |
 | `KeyAt(index)` | that row's key, without selecting it | [the rows](#the-rows) |
 | `Clear()` | empties it | [the rows](#the-rows) |
@@ -113,6 +115,23 @@ answers come back.
 file, a client, a record — lives in an array beside it, and `Index` is the
 subscript into that array. Sorting is done to the array, before it is handed
 over: the control shows the order it was given and never invents one.
+
+## Headers and equal rows
+
+`Header(index, text, [style])` puts a band above that row, or answers the text
+it has; `""` takes it away and `style` is one or more classes, like `Style`.
+GTK allocates the header across the list and above its row, **outside the rows
+`Count` numbers and the selection can reach** -- a click on it touches no row.
+A header belongs to its row and goes when the row does.
+
+| | |
+|---|---|
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
+| `Homogeneous` | every row the same height, the tallest one's. Rows keep their content and their own requests; this is the size group GTK has no list property for. Default `false` |
+
+`Homogeneous = true` makes every row as tall as the tallest one, through a
+`GtkSizeGroup` the runtime keeps and never exposes. The rows keep their text
+and their own requests; only their heights are equal.
 
 ## The selection
 
