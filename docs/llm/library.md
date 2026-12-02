@@ -2307,7 +2307,7 @@ zeros change nothing and are not reported.
 | `toJSON()` | so `JSON.stringify` and `File.SaveJson` are the record |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Validate()` | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
-| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit. It stays on the record and nothing clears it; what the record holds *now* is `Validate()` |
 | `PropertyNames()`, `PropertyOptions(name)`, `Dump()` | as a widget answers them |
 | `PropertyInfo(name)` | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `Record.File(type)` | the `.record` file that declares this type's fields, or `""` when the shape is built in code. **The file**, because it is a document like a `.form`: what the tree shows and a dialog edits. Two files claiming the class refuse by name |

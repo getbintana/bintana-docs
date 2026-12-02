@@ -38,7 +38,7 @@ class Customer extends Record {
 | `Apply(values)` | assigns each property of a plain object to the field of the same name, through the fields' own checks |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Dump()` | what it holds, one field per line, as text: `Console.WriteLine(r.Dump())` shows it |
-| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit. It stays on the record and nothing clears it; what the record holds *now* is `Validate()` |
 | `PropertyInfo(name)` | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `PropertyNames()`, `PropertyOptions(name)` | as a widget answers them |
 | `Serialize([all])` | a plain object — **what differs from the start**, or everything with `true` |
@@ -102,7 +102,7 @@ through all of it — see [`Decimal`](Decimal.md).
 | | |
 |---|---|
 | `C.Load(json)` | a file, read **leniently**: what fits is taken and what does not is reported |
-| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit. It stays on the record and nothing clears it; what the record holds *now* is `Validate()` |
 | `Validate()` | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
 
 ```js
