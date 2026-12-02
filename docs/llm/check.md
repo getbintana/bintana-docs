@@ -46,6 +46,9 @@ the library beside itself under `share/bintana/`; the source tree finds
   nearest one it does; and a global's **method read as a property**
   (`Printer.Names.length`, `Screen.Monitors[0]`, `for (… of
   Runtime.Globals)`), which holds the function and not its answer;
+- a key in an options object the verb does not take (`Exec.Wait(argv, { Timout:
+  1 })`), with the nearest one it does -- the same list the IDE offers in the
+  braces, and the same refusal the runtime makes when the call runs;
 - a name the language does not have, or a member this runtime renamed, with
   what to write instead -- the rows of `Runtime.Replacements`
   (`fetch`, `console.log`, `Text.Escape`, `BTA_VERSION`): a call anywhere, and
