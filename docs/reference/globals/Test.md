@@ -32,7 +32,7 @@ bintana test --json myproject       # one JSON line per test, which the IDE read
 | `Setup()` | runs before each test method, on the instance it runs on; override it | [the run](#the-run) |
 | `Teardown()` | runs after each test method, passed or not; override it | [the run](#the-run) |
 | `Throws(fn, [what])` | fails the test unless `fn` throws, and answers what it threw -- so the message can be checked too | [asserting](#asserting) |
-| `Until(cond, then, [options])` | waits: asks `cond` every 10 ms and runs `then` once it holds | [waiting](#waiting) |
+| `Until(cond, callback, [options])` | waits: asks `cond` every 10 ms and runs `callback` once it holds | [waiting](#waiting) |
 
 ## The run
 
@@ -72,7 +72,7 @@ at the line of the test file it was raised on.
 
 ## Waiting
 
-`Until(cond, then, { Ms, What })` is the only way a test waits, and it is
+`Until(cond, callback, { Ms, What })` is the only way a test waits, and it is
 counted: a test with a wait still pending is not over. One that never holds is
 a failure naming `What`, at the line `Until` was called on — never a test that
 silently did not finish.

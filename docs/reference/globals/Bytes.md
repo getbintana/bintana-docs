@@ -23,7 +23,7 @@ File.SaveBytes("copy.png", b);
 | `Concat(other, …)` | a new one, end to end | [looking inside](#looking-inside) |
 | `Equals(other)` | byte for byte | [looking inside](#looking-inside) |
 | `Length` (ro) | how many bytes | [looking inside](#looking-inside) |
-| `Slice(from, [count])` | a new `Bytes` | [looking inside](#looking-inside) |
+| `Slice(from, [count])` | a new `Bytes` of `count` bytes from `from` -- **a count, not an end** (`Slice(12, 4)` is bytes 12 to 15, as .NET's `Span.Slice` reads it, and not a string's `slice(12, 4)`) | [looking inside](#looking-inside) |
 | `ToBase64()` | as text; hex is lower-case, the way a digest is written | [leaving the type](#leaving-the-type) |
 | `ToHex()` | as hex, lower-case, the way a digest is written | [leaving the type](#leaving-the-type) |
 | `ToText()` | the text it is, or a **throw** when it is not valid UTF-8 — never the replacement character, which is a corruption that travels | [leaving the type](#leaving-the-type) |
@@ -47,7 +47,7 @@ picture.
 |---|---|
 | `Length` (ro) | how many bytes |
 | `At(index)` | one byte as a number, `0`–`255`. **Throws** past the end rather than answering `undefined` |
-| `Slice(from, [count])` | a new `Bytes`; **clamped** like a string's, and a negative `from` counts from the end |
+| `Slice(from, [count])` | a new `Bytes` of `count` bytes from `from` -- **a count, not an end** (`Slice(12, 4)` is bytes 12 to 15, as .NET's `Span.Slice` reads it, and not a string's `slice(12, 4)`). Clamped: past the end answers what there is. A negative `from` counts from the end; no `count` is the rest |
 | `Concat(other, …)` | a new one, end to end |
 | `Equals(other)` | byte for byte. `===` compares two objects by identity, so **this is the only comparison there is** |
 

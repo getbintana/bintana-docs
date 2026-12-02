@@ -25,22 +25,22 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 
 | | | |
 |---|---|---|
-| `Client([opts])` | a client with its own session | [the client](#the-client) |
-| `Get(url, [opts], onDone, [onError])` | the ordinary read | [the verbs](#the-verbs) |
-| `Head(url, [opts], onDone, [onError])` | the headers and no body, for *is it there* and *has it changed* | [the verbs](#the-verbs) |
-| `Delete(url, [opts], onDone, [onError])` | no body, like `Get` | [the verbs](#the-verbs) |
-| `Post(url, body, [opts], onDone, [onError])` | `body` is text, [`Bytes`](Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](#uploads) | [the verbs](#the-verbs) |
-| `Put(url, body, [opts], onDone, [onError])` | the same, for a replacement | [the verbs](#the-verbs) |
-| `Patch(url, body, [opts], onDone, [onError])` | the same, for part of one | [the verbs](#the-verbs) |
-| `Request(method, url, [body], [opts], onDone, [onError])` | any verb | [the verbs](#the-verbs) |
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` | the answer **as it arrives** | [following a stream](#following-a-stream) |
-| `GetWait(url, [opts], [cancellable])` | the blocking `Get` | [waiting](#waiting) |
-| `HeadWait(url, [opts], [cancellable])` | the blocking `Head` | [waiting](#waiting) |
-| `DeleteWait(url, [opts], [cancellable])` | the blocking `Delete` | [waiting](#waiting) |
-| `PostWait(url, body, [opts], [cancellable])` | the blocking `Post` | [waiting](#waiting) |
-| `PutWait(url, body, [opts], [cancellable])` | the blocking `Put` | [waiting](#waiting) |
-| `PatchWait(url, body, [opts], [cancellable])` | the blocking `Patch` | [waiting](#waiting) |
-| `RequestWait(method, url, [body], [opts], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed | [waiting](#waiting) |
+| `Client([options])` | a client with its own session | [the client](#the-client) |
+| `Get(url, [options], onDone, [onError])` | the ordinary read | [the verbs](#the-verbs) |
+| `Head(url, [options], onDone, [onError])` | the headers and no body, for *is it there* and *has it changed* | [the verbs](#the-verbs) |
+| `Delete(url, [options], onDone, [onError])` | no body, like `Get` | [the verbs](#the-verbs) |
+| `Post(url, body, [options], onDone, [onError])` | `body` is text, [`Bytes`](Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](#uploads) | [the verbs](#the-verbs) |
+| `Put(url, body, [options], onDone, [onError])` | the same, for a replacement | [the verbs](#the-verbs) |
+| `Patch(url, body, [options], onDone, [onError])` | the same, for part of one | [the verbs](#the-verbs) |
+| `Request(method, url, [body], [options], onDone, [onError])` | any verb | [the verbs](#the-verbs) |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` | the answer **as it arrives** | [following a stream](#following-a-stream) |
+| `GetWait(url, [options], [cancellable])` | the blocking `Get` | [waiting](#waiting) |
+| `HeadWait(url, [options], [cancellable])` | the blocking `Head` | [waiting](#waiting) |
+| `DeleteWait(url, [options], [cancellable])` | the blocking `Delete` | [waiting](#waiting) |
+| `PostWait(url, body, [options], [cancellable])` | the blocking `Post` | [waiting](#waiting) |
+| `PutWait(url, body, [options], [cancellable])` | the blocking `Put` | [waiting](#waiting) |
+| `PatchWait(url, body, [options], [cancellable])` | the blocking `Patch` | [waiting](#waiting) |
+| `RequestWait(method, url, [body], [options], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed | [waiting](#waiting) |
 
 **On a client**
 
@@ -73,19 +73,19 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 | `File(name, filename, body, [contentType])` | one file part | [uploads](#uploads) |
 | `Length` (ro) | how many parts | [uploads](#uploads) |
 | `Part(index)` | one part read back | [uploads](#uploads) |
-| `Server([opts])` | a listener of its own, for a static file server, a local API, a callback endpoint | [the server](#the-server) |
+| `Server([options])` | a listener of its own, for a static file server, a local API, a callback endpoint | [the server](#the-server) |
 
 ## The verbs
 
 | | |
 |---|---|
-| `Get(url, [opts], onDone, [onError])` | the ordinary read. **`{ SaveTo: path }` writes the answer to that file as it arrives**, one block in memory whatever its size: the record then has `Saved` (the path) and `Length` (the bytes written) and an empty `Body`, and nothing is left under any name if it does not finish. A 2xx goes to the file; anything else is answered into `Body` with no file made. `Progress(received, total, handle)` beside it is told how far it got, at most ten times a second and once at the end (`total` `-1` with no declared length), and **`Timeout` is then the silence allowed, not the length** -- a download that keeps arriving is never cut. `Request` takes the same, with any verb but `HEAD`. **`MaxSize`** (256 MiB unless asked, `0` no ceiling) is what `Body` may hold: past it the answer is `Kind: "TooLarge"` |
-| `Head(url, [opts], onDone, [onError])` | the headers and no body, for *is it there* and *has it changed* |
-| `Delete(url, [opts], onDone, [onError])` | no body, like `Get` |
-| `Post(url, body, [opts], onDone, [onError])` | `body` is text, [`Bytes`](Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](#uploads) |
-| `Put(url, body, [opts], onDone, [onError])` | the same, for a replacement |
-| `Patch(url, body, [opts], onDone, [onError])` | the same, for part of one |
-| `Request(method, url, [body], [opts], onDone, [onError])` | any verb: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused, in the blocking spelling too |
+| `Get(url, [options], onDone, [onError])` | the ordinary read. **`{ SaveTo: path }` writes the answer to that file as it arrives**, one block in memory whatever its size: the record then has `Saved` (the path) and `Length` (the bytes written) and an empty `Body`, and nothing is left under any name if it does not finish. A 2xx goes to the file; anything else is answered into `Body` with no file made. `Progress(received, total, handle)` beside it is told how far it got, at most ten times a second and once at the end (`total` `-1` with no declared length), and **`Timeout` is then the silence allowed, not the length** -- a download that keeps arriving is never cut. `Request` takes the same, with any verb but `HEAD`. **`MaxSize`** (256 MiB unless asked, `0` no ceiling) is what `Body` may hold: past it the answer is `Kind: "TooLarge"` |
+| `Head(url, [options], onDone, [onError])` | the headers and no body, for *is it there* and *has it changed* |
+| `Delete(url, [options], onDone, [onError])` | no body, like `Get` |
+| `Post(url, body, [options], onDone, [onError])` | `body` is text, [`Bytes`](Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](#uploads) |
+| `Put(url, body, [options], onDone, [onError])` | the same, for a replacement |
+| `Patch(url, body, [options], onDone, [onError])` | the same, for part of one |
+| `Request(method, url, [body], [options], onDone, [onError])` | any verb: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused, in the blocking spelling too |
 
 `onDone({ Status, Reason, Headers, Body, Url })` — **`4xx` and `5xx` come here**:
 they are answers, not failures. `Headers` keys are lower-cased, and `Body` is
@@ -118,7 +118,7 @@ with `application/json`.
 
 | | |
 |---|---|
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` | the answer **as it arrives**: `onLine(line, handle)` once per text line, the newline stripped, blank lines included. Method-first like `Request`, so a `POST` whose answer comes in pieces needs no second name. **A line may be 1 MiB**: one that grows past it with no end ends the stream with `Kind: "TooLarge"`, and an answer that is not a 2xx is read into `Body` up to `MaxSize` |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` | the answer **as it arrives**: `onLine(line, handle)` once per text line, the newline stripped, blank lines included. Method-first like `Request`, so a `POST` whose answer comes in pieces needs no second name. **A line may be 1 MiB**: one that grows past it with no end ends the stream with `Kind: "TooLarge"`, and an answer that is not a 2xx is read into `Body` up to `MaxSize` |
 
 The other verbs answer **once, when the response is complete**. A server-sent
 event stream is never complete — so read with `Get` it delivers nothing at all
@@ -243,13 +243,13 @@ class Fetcher extends Task {
 
 | | |
 |---|---|
-| `GetWait(url, [opts], [cancellable])` | the blocking `Get`. `SaveTo` and `Progress` as on `Get`; in a task, `Progress` runs on the worker and `this.Report` hands it on |
-| `HeadWait(url, [opts], [cancellable])` | the blocking `Head` |
-| `DeleteWait(url, [opts], [cancellable])` | the blocking `Delete` |
-| `PostWait(url, body, [opts], [cancellable])` | the blocking `Post` |
-| `PutWait(url, body, [opts], [cancellable])` | the blocking `Put` |
-| `PatchWait(url, body, [opts], [cancellable])` | the blocking `Patch` |
-| `RequestWait(method, url, [body], [opts], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed. A `Cancellable` last ends the flight when raised -- in a task, `this.Cancellable` is how `Stop` reaches it |
+| `GetWait(url, [options], [cancellable])` | the blocking `Get`. `SaveTo` and `Progress` as on `Get`; in a task, `Progress` runs on the worker and `this.Report` hands it on |
+| `HeadWait(url, [options], [cancellable])` | the blocking `Head` |
+| `DeleteWait(url, [options], [cancellable])` | the blocking `Delete` |
+| `PostWait(url, body, [options], [cancellable])` | the blocking `Post` |
+| `PutWait(url, body, [options], [cancellable])` | the blocking `Put` |
+| `PatchWait(url, body, [options], [cancellable])` | the blocking `Patch` |
+| `RequestWait(method, url, [body], [options], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed. A `Cancellable` last ends the flight when raised -- in a task, `this.Cancellable` is how `Stop` reaches it |
 
 The `…Wait` spelling answers with the record and **throws** on transport failure,
 and what it throws carries the same `Kind` and `Status` the callback would have
@@ -270,7 +270,7 @@ reach a request that has not answered. A call handed none is not cancelled by
 
 | | |
 |---|---|
-| `Client([opts])` | a client with its own session: `BaseUrl`, `Headers`, `Timeout` (ms, `0` waits forever for the callback verbs), `FollowRedirects` (default `true`), `Http1` (default `false`), `Language`, `UserAgent`, `Proxy`, `Auth`, `Cookies`, `IdleTimeout`, `MaxConns`, `MaxPerHost`, `MaxSize` (bytes an answer may hold in memory, 256 MiB unless asked). The options are an object — a bare URL is refused |
+| `Client([options])` | a client with its own session: `BaseUrl`, `Headers`, `Timeout` (ms, `0` waits forever for the callback verbs), `FollowRedirects` (default `true`), `Http1` (default `false`), `Language`, `UserAgent`, `Proxy`, `Auth`, `Cookies`, `IdleTimeout`, `MaxConns`, `MaxPerHost`, `MaxSize` (bytes an answer may hold in memory, 256 MiB unless asked). The options are an object — a bare URL is refused |
 | `BaseUrl` | what a relative path in a call is relative to, so the program's requests are one-liners |
 | `Headers` | sent with every request this client makes — an API key, an `Accept` |
 | `Timeout` | ms before a request is given up on; `0` waits forever for the callback verbs. The blocking ones use it when it is not zero and otherwise give up after 30 s — `{ Timeout: 0 }` on the call is the explicit *wait forever* |
@@ -357,7 +357,7 @@ Sent as the body of a `Post`/`Put`/`Patch`, which sets **its own**
 
 | | |
 |---|---|
-| `Server([opts])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](HttpServer.md) |
+| `Server([options])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](HttpServer.md) |
 
 ## Cancelling over HTTP/2
 

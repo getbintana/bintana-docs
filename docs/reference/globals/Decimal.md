@@ -19,7 +19,7 @@ holds the digits somebody wrote and does arithmetic on them.
 | `Abs()` | its magnitude | [asking about one](#asking-about-one) |
 | `Equals(other)` | whether the two are the same number | [asking about one](#asking-about-one) |
 | `IsExact` | whether the value is exactly what its digits say, which a division may make false | [asking about one](#asking-about-one) |
-| `Number()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money | [leaving the type](#leaving-the-type) |
+| `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money | [leaving the type](#leaving-the-type) |
 | `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` | [rounding](#rounding) |
 | `Scale` | how many decimal places it carries — `2` for money that came from `"19.99"` | [asking about one](#asking-about-one) |
 | `Sign` | `-1`, `0` or `1` | [asking about one](#asking-about-one) |
@@ -76,7 +76,7 @@ the next time it is added up.
 |---|---|
 | `toString()` | its own text — which is why `${d}` in a template is exact and never a double's spelling |
 | `toJSON()` | the same, so `JSON.stringify` writes the digits and **a decimal in a file reads back as itself**. A JSON *number* would be a double again |
-| `Number()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money |
+| `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money. Was `Number()`; a conversion is `To…`, as `Bytes.ToText()` and `ToHex()` are |
 
 The naming is the safety: nothing turns a decimal into a double by accident, and
 the one place that does it says so.

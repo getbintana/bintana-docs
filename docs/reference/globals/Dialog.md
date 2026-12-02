@@ -7,21 +7,21 @@ own choosers.
 
 | | | |
 |---|---|---|
-| `Color(title, current, cb)` | the desktop's colour chooser, opening on `current` | [a colour](#a-colour) |
-| `Font(title, [current], cb)` | the desktop's font chooser, opening on `current` (a Pango description) | [a font](#a-font) |
-| `OpenFile(title, [options], cb)` | the file chooser, for something that exists | [a file or a folder](#a-file-or-a-folder) |
-| `OpenFiles(title, [options], cb)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels | [a file or a folder](#a-file-or-a-folder) |
-| `SaveFile(title, [options], cb)` | the same, for somewhere to write | [a file or a folder](#a-file-or-a-folder) |
-| `SelectFolder(title, [options], cb)` | for a directory | [a file or a folder](#a-file-or-a-folder) |
+| `Color(title, [options], callback)` | the desktop's colour chooser, opening on `{ Current }` (a CSS colour) when given -- the shape every dialog here has | [a colour](#a-colour) |
+| `Font(title, [options], callback)` | the desktop's font chooser, opening on `{ Current }` (a Pango description) when given | [a font](#a-font) |
+| `OpenFile(title, [options], callback)` | the file chooser, for something that exists | [a file or a folder](#a-file-or-a-folder) |
+| `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels | [a file or a folder](#a-file-or-a-folder) |
+| `SaveFile(title, [options], callback)` | the same, for somewhere to write | [a file or a folder](#a-file-or-a-folder) |
+| `SelectFolder(title, [options], callback)` | for a directory | [a file or a folder](#a-file-or-a-folder) |
 
 ## A file or a folder
 
 | | |
 |---|---|
-| `OpenFile(title, [options], cb)` | the file chooser, for something that exists |
-| `OpenFiles(title, [options], cb)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels. The same options as `OpenFile` |
-| `SaveFile(title, [options], cb)` | the same, for somewhere to write |
-| `SelectFolder(title, [options], cb)` | for a directory |
+| `OpenFile(title, [options], callback)` | the file chooser, for something that exists |
+| `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels. The same options as `OpenFile` |
+| `SaveFile(title, [options], callback)` | the same, for somewhere to write |
+| `SelectFolder(title, [options], callback)` | for a directory |
 
 | Option | |
 |---|---|
@@ -51,7 +51,7 @@ forget. A filter's label is prose you own: wrap it in
 
 | | |
 |---|---|
-| `Color(title, current, cb)` | the desktop's colour chooser, opening on `current`. Answers an `rgb(…)`/`rgba(…)` string — **exactly what [`Background`](../widgets/Widget.md#how-it-looks) and `Painter.Color` take** |
+| `Color(title, [options], callback)` | the desktop's colour chooser, opening on `{ Current }` (a CSS colour) when given -- the shape every dialog here has. Answers an `rgb(…)`/`rgba(…)` string — **exactly what [`Background`](../widgets/Widget.md#how-it-looks) and `Painter.Color` take** |
 
 For a colour the user picks *often*, the control is
 [`ColorButton`](../widgets/ColorButton.md), which is this chooser with a swatch
@@ -61,7 +61,7 @@ in front of it.
 
 | | |
 |---|---|
-| `Font(title, [current], cb)` | the desktop's font chooser, opening on `current` (a Pango description). Answers a Pango description — **exactly what [`Font`](../widgets/Widget.md#how-it-looks) takes** — or nothing when the person cancels |
+| `Font(title, [options], callback)` | the desktop's font chooser, opening on `{ Current }` (a Pango description) when given. Answers a Pango description — **exactly what [`Font`](../widgets/Widget.md#how-it-looks) takes** — or nothing when the person cancels |
 
 For a font the user picks *often*, the control is
 [`FontButton`](../widgets/FontButton.md), which is this chooser with the font in

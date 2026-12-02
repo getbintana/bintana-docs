@@ -29,9 +29,9 @@ same bargain [`Http`](Http.md) and [`Clipboard`](Clipboard.md) make.
 | | | |
 |---|---|---|
 | `Provider` (ro) | which store this build uses | [provider](#provider) |
-| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it | [store](#store) |
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked | [lookup](#lookup) |
-| `Delete(service, key, cb)` | forgets it, and calls `cb(ok)` | [delete](#delete) |
+| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `callback(ok)` when it answers -- `false` when it could not store it | [store](#store) |
+| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `callback(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked | [lookup](#lookup) |
+| `Delete(service, key, callback)` | forgets it, and calls `callback(ok)` | [delete](#delete) |
 
 ## Provider
 
@@ -61,10 +61,10 @@ on every platform.
 
 | | |
 |---|---|
-| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
+| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `callback(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
 
-`Keyring.Store(service, key, value, cb)` writes the secret and calls
-`cb(ok)` when the provider answers. `ok` is `true` when it was stored, and
+`Keyring.Store(service, key, value, callback)` writes the secret and calls
+`callback(ok)` when the provider answers. `ok` is `true` when it was stored, and
 `false` when it was not — no service on the bus, a locked collection the user
 refused to unlock, a provider that could not write. All are one answer, because
 a caller that keeps a fallback does the same thing with any of them.
@@ -89,9 +89,9 @@ empty.
 
 | | |
 |---|---|
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `callback(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
 
-`Keyring.Lookup(service, key, cb)` reads the secret and calls `cb(value)`:
+`Keyring.Lookup(service, key, callback)` reads the secret and calls `callback(value)`:
 the text, or `null`. **Nothing stored and no provider to ask are one answer** —
 see [Provider](#provider) — so a caller that has a fallback does not have to
 tell them apart.
@@ -100,9 +100,9 @@ tell them apart.
 
 | | |
 |---|---|
-| `Delete(service, key, cb)` | forgets it, and calls `cb(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
+| `Delete(service, key, callback)` | forgets it, and calls `callback(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
 
-`Keyring.Delete(service, key, cb)` forgets the secret and calls `cb(ok)`.
+`Keyring.Delete(service, key, callback)` forgets the secret and calls `callback(ok)`.
 Deleting what is not there is **not an error**: `false` says it is not there now,
 which is what the caller asked for. It is what a "remember me" checkbox does
 when it is unticked.

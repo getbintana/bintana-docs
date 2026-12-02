@@ -911,7 +911,7 @@ callbacks. See [`Tray`](reference/globals/Tray.md).
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null` when there is no such file |
-| `Watch(path, cb)` | `cb(event, path)` when it changes underneath; answers something with `Stop()` |
+| `Watch(path, callback)` | `callback(event, path)` when it changes underneath; answers something with `Stop()` |
 | `Join(a, b, ...)` | builds a path with the platform separator |
 | `Absolute(path)` | resolves against the current directory |
 | `IsAbsolute(path)` | whether the path stands on its own, by the platform's rule (`/x`, `C:\x`, `C:/x`, a UNC share) rather than a leading slash; `C:` and `C:x` are drive-relative |
@@ -1605,12 +1605,12 @@ as everywhere.
 
 ## Dialog
 
-- `Dialog.SelectFolder(title, [options], cb)`
-- `Dialog.OpenFile(title, [options], cb)`
-- `Dialog.OpenFiles(title, [options], cb)` — several at once; the callback is handed an array of paths
-- `Dialog.SaveFile(title, [options], cb)`
-- `Dialog.Color(title, current, cb)`
-- `Dialog.Font(title, [current], cb)`
+- `Dialog.SelectFolder(title, [options], callback)`
+- `Dialog.OpenFile(title, [options], callback)`
+- `Dialog.OpenFiles(title, [options], callback)` — several at once; the callback is handed an array of paths
+- `Dialog.SaveFile(title, [options], callback)`
+- `Dialog.Color(title, [options], callback)`
+- `Dialog.Font(title, [options], callback)`
 
 GTK4 dialogs are asynchronous, so a callback is required — passing none throws
 rather than silently doing nothing. The callback is not called if the user
@@ -1824,7 +1824,7 @@ class InvoiceTest extends Test {
 | `Check(cond, [what])` | `cond` is `true` |
 | `Throws(fn, [what])` | `fn` throws; answers what it threw |
 | `Fail(message)` | fails now |
-| `Until(cond, then, [{ Ms, What }])` | the one way to wait: counted, and a failure naming `What` after `Ms` (5000) |
+| `Until(cond, callback, [{ Ms, What }])` | the one way to wait: counted, and a failure naming `What` after `Ms` (5000) |
 | `Setup()`, `Teardown()` | before and after each test |
 
 **A test fails alone**, an uncaught error in a callback while it runs included.
@@ -2104,7 +2104,7 @@ whether it worked, `Lookup` the secret or `null` — so an error is folded into
 that value and not a second argument to document.
 
 `service` names the program and `key` the thing within it, so one application
-holds one secret per server: a token is `Store(Application.Id, url, token, cb)`.
+holds one secret per server: a token is `Store(Application.Id, url, token, callback)`.
 The label a keyring browser shows is made of the two, and it is data and not
 prose — nothing here goes through a catalogue.
 
@@ -2223,7 +2223,7 @@ const total  = precio * cantidad + iva;      // exact, to the cent
 | `Scale` | how many decimal places it will be written at |
 | `Sign` | `-1`, `0` or `1` |
 | `IsExact` | whether it has an exact decimal form at all — `false` for a third |
-| `Number()` | the double it is nearest, asked for **by name** |
+| `ToNumber()` | the double it is nearest, asked for **by name** |
 | `Decimal.Split(total, parts)` | pieces that add back up to the total, exactly |
 
 `+ - * /`, `< > <= >=` and unary `-` all work, and mix with the ordinary numbers
@@ -2365,7 +2365,7 @@ the difference between dividing and sharing out, and it is why both exist.
 `Locale.Number` and `Locale.Currency` take a decimal and write it from its own
 digits, never through a double — see [Locale](#locale). `JSON.stringify` writes
 its text (a string, because a JSON number would be a double again), and
-`Number()` is how a program asks for the double on purpose, for the places that
+`ToNumber()` is how a program asks for the double on purpose, for the places that
 genuinely want one: a chart, a width, a percentage of a window.
 
 ## Day
@@ -2804,11 +2804,11 @@ message at this level.
 ## Clipboard
 
 - `Clipboard.Copy(text)` — immediate.
-- `Clipboard.Paste(cb)` — `cb(text)`, and `""` when there is nothing to paste.
+- `Clipboard.Paste(callback)` — `callback(text)`, and `""` when there is nothing to paste.
 - `Clipboard.CopyImage(bytes)` — a picture, immediate. `bytes` is an image GDK
   decodes from the bytes themselves — a PNG from `QrView.ToPng()` or
   `DrawingArea.ToPng()` — and no filename is involved.
-- `Clipboard.PasteImage(cb)` — `cb(bytes)` with a PNG, or `null` when the
+- `Clipboard.PasteImage(callback)` — `callback(bytes)` with a PNG, or `null` when the
   clipboard holds no image.
 
 Copying is a call and pasting is an answer that arrives: the clipboard's contents
@@ -3441,15 +3441,15 @@ refused rather than breaking the framing silently:
 
 | | |
 |---|---|
-| `Client([opts])` | the options are an object -- a bare URL is refused, since reading it as "none given" configures nothing while looking like it worked. `BaseUrl` (ours; absolute URL wins; `/a/`+`/b`=`/a/b`), `Headers` (defaults, request merges and wins), `Timeout` ms (our guard+cancel; soup `timeout` stays 60s), `FollowRedirects: true` (→ inverted `NO_REDIRECT`), `Language` (→ `Accept-Language`), `Proxy: "default"` (system resolver) \| `null` (direct, no proxy) \| `"http(s)://..."` (one of your own), `Auth: { User, Password }` (Basic, preemptive; reads back `null` when none is set, like `Proxy`), `Cookies: false` (`true` keeps a jar of the session's own), `UserAgent` (sent as-is; `""` sends none), `Log: "none"` (`"minimal"`/`"headers"`/`"body"` send the traffic through `Logger` at `Debug`), `IdleTimeout` (ms idle before soup closes a pooled connection, `0` is soup's own 60 s), `MaxConns`/`MaxPerHost` (`10`/`2`; constructor-only, assigning later throws), `Tls: { Ca, Cert }` (a CA file the server's chain must reach, with the host name checked, and/or the server's own certificate pinned; either accepts — see below) |
-| `Request(method, url, [body], [opts], onDone, [onError])` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused naming what it accepts |
-| `Get(url, [opts], onDone, [onError])` | no body |
-| `Post(url, body, [opts], onDone, [onError])` | with body |
+| `Client([options])` | the options are an object -- a bare URL is refused, since reading it as "none given" configures nothing while looking like it worked. `BaseUrl` (ours; absolute URL wins; `/a/`+`/b`=`/a/b`), `Headers` (defaults, request merges and wins), `Timeout` ms (our guard+cancel; soup `timeout` stays 60s), `FollowRedirects: true` (→ inverted `NO_REDIRECT`), `Language` (→ `Accept-Language`), `Proxy: "default"` (system resolver) \| `null` (direct, no proxy) \| `"http(s)://..."` (one of your own), `Auth: { User, Password }` (Basic, preemptive; reads back `null` when none is set, like `Proxy`), `Cookies: false` (`true` keeps a jar of the session's own), `UserAgent` (sent as-is; `""` sends none), `Log: "none"` (`"minimal"`/`"headers"`/`"body"` send the traffic through `Logger` at `Debug`), `IdleTimeout` (ms idle before soup closes a pooled connection, `0` is soup's own 60 s), `MaxConns`/`MaxPerHost` (`10`/`2`; constructor-only, assigning later throws), `Tls: { Ca, Cert }` (a CA file the server's chain must reach, with the host name checked, and/or the server's own certificate pinned; either accepts — see below) |
+| `Request(method, url, [body], [options], onDone, [onError])` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused naming what it accepts |
+| `Get(url, [options], onDone, [onError])` | no body |
+| `Post(url, body, [options], onDone, [onError])` | with body |
 | `Put(url, body, …)`, `Patch(url, body, …)` | with body, like `Post` |
 | `Delete(url, …)`, `Head(url, …)` | no body, like `Get` |
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` | the answer **as it arrives**: `soup_session_send_async` instead of `send_and_read_async`, the `GInputStream` read through a `GDataInputStream` one line at a time, the next read armed only once the callback returns (which is the back-pressure). `onLine(line, handle)` per text line, newline stripped, blank lines included |
-| `RequestWait(method, url, [body], [opts], [cancellable])` | blocking: answers with the record, **throws** on transport failure; a `Cancellable` last ends the flight |
-| `GetWait(url, [opts], [cancellable])`, `PostWait(url, body, [opts], [cancellable])` | blocking per verb |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` | the answer **as it arrives**: `soup_session_send_async` instead of `send_and_read_async`, the `GInputStream` read through a `GDataInputStream` one line at a time, the next read armed only once the callback returns (which is the back-pressure). `onLine(line, handle)` per text line, newline stripped, blank lines included |
+| `RequestWait(method, url, [body], [options], [cancellable])` | blocking: answers with the record, **throws** on transport failure; a `Cancellable` last ends the flight |
+| `GetWait(url, [options], [cancellable])`, `PostWait(url, body, [options], [cancellable])` | blocking per verb |
 | `PutWait`, `PatchWait` (with body), `DeleteWait`, `HeadWait` (without) | blocking per verb |
 | Per-request `opts` | `Headers` (merge), `Query: {k:v}` (appended escaped), `Body`, `ContentType`, `Timeout` (guard only), `FollowRedirects` (request wins), `Auth` (request wins over the client's), `Http1` (ask for HTTP/1.1, where a cancel is seen at once; libsoup 3.4 or newer), `MaxSize` (what `Body` may hold, 256 MiB unless asked, `0` none; past it `Kind: "TooLarge"`), `SaveTo` (write the answer to a file as it arrives; `Timeout` is then silence, not length), `Progress` (with `SaveTo`: `(received, total, handle)`). Naming any of them makes the object options rather than a JSON body, in both spellings |
 | `new Multipart()` | `Field(name, value)`, `File(name, filename, body, [contentType])` — a body for `Post`/`Put`/`Patch` (a `GET` carrying one is refused, since it would land in the options unheard); `Length` counts the parts, `Part(index)` reads one back as `{ Name, Filename, Type, Data }` |
@@ -3561,7 +3561,7 @@ srv.Start();   // throws naming the GError: a busy port says which one
 
 | | |
 |---|---|
-| `Server([opts])` | the options are an object, like the client's -- a bare port is refused. `Port` (`8080` unless told, `0` ephemeral and read back after `Start`), `Host: "local"` (loopback only) \| `"any"` (all interfaces -- an explicit word, since binding the world by default is the footgun), `ServerName` (the `Server:` header; `""` for soup's own), `Tls: { Cert, Key }` (files; `https` when set, missing ones fail at `Start` naming them), `Allow` (exact IPs, or nothing which is open -- refused remotes get `403` before the handler runs), `Auth: { Realm, Users }` (Basic over the whole server; nothing set is open, and `Auth`/`Tls` read back `null` when they are). `Allow` matches an address exactly, so a `Host: "any"` server on a dual-stack machine sees `::1` and `127.0.0.1` as two different remotes |
+| `Server([options])` | the options are an object, like the client's -- a bare port is refused. `Port` (`8080` unless told, `0` ephemeral and read back after `Start`), `Host: "local"` (loopback only) \| `"any"` (all interfaces -- an explicit word, since binding the world by default is the footgun), `ServerName` (the `Server:` header; `""` for soup's own), `Tls: { Cert, Key }` (files; `https` when set, missing ones fail at `Start` naming them), `Allow` (exact IPs, or nothing which is open -- refused remotes get `403` before the handler runs), `Auth: { Realm, Users }` (Basic over the whole server; nothing set is open, and `Auth`/`Tls` read back `null` when they are). `Allow` matches an address exactly, so a `Host: "any"` server on a dual-stack machine sees `::1` and `127.0.0.1` as two different remotes |
 | `Request` | assign `(req) => …`; required before `Start` unless `WebSocket` is set (`Request or WebSocket is required`), replaceable while running; anything but a function is refused |
 | `Start()` | listens now; a second `Start` while running is refused rather than rebound. `Port`/`Host`/`ServerName` apply here, so re-`Start`ing moves the server |
 | `Stop()` | `true` while something was listening, `false` after -- the `Exec` mold |
@@ -3569,7 +3569,7 @@ srv.Start();   // throws naming the GError: a busy port says which one
 | `req.Method`, `req.Path`, `req.Query`, `req.Headers`, `req.Body`, `req.Remote` | `Headers` lower-cased and `Body` always `Bytes`, like the client's answers; `Query` repeats keep one; `Remote` is the IP, for the log line |
 | `req.Multipart()` | the upload parsed into a `Multipart` (`Part(index)` reads `{ Name, Filename, Type, Data }`); refused on a plain body |
 | when it applies | `Port`/`Host`/`Tls`/`ServerName` apply at `Start`, so re-`Start`ing moves all of them; `Allow`, `Auth` and `Request` take effect at once, which is what makes banning mid-run possible |
-| `Answer(status, [body], [opts])` | `body` follows the client's rules (an object serialises canonical); `opts` carries `Headers` and `ContentType`. Positional, so a JSON body never reads as options: the second argument is always the body, the third always the options |
+| `Answer(status, [body], [options])` | `body` follows the client's rules (an object serialises canonical); `opts` carries `Headers` and `ContentType`. Positional, so a JSON body never reads as options: the second argument is always the body, the third always the options |
 | `req.Hold([timeout])` | **answer this request later**: asked inside the handler, the handler returns with no `500` and the request is answered from a callback. `503` after 30 s by default, `0` waits for ever; dropped unanswered it is a `500` |
 | second `Answer`, late `Answer` | a second is refused (`already answered`); a late one on a request that was not held is refused (`already ended`), and on a held one that already ended answers `false`. A handler that returns without answering, and did not hold, gets a `500` |
 
@@ -3625,8 +3625,8 @@ Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
 
 | Member | |
 |---|---|
-| `Send(area, [setup], cb)` | the print dialog, then paper. **Async**; `cb({ Copies, From, To })`, and not called on a cancel |
-| `Preview(area, [setup], [cb])` | the pages in a window of the runtime's, each drawn by the control's own `DrawPage`; *Print…* opens `Send` with the same setup and `cb`. → the window |
+| `Send(area, [setup], callback)` | the print dialog, then paper. **Async**; `callback({ Copies, From, To })`, and not called on a cancel |
+| `Preview(area, [setup], [callback])` | the pages in a window of the runtime's, each drawn by the control's own `DrawPage`; *Print…* opens `Send` with the same setup and `callback`. → the window |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, no dialog. → how many pages |
 | `Names()` | the printers this session can reach. `[]` for none, `null` if this build cannot ask |
 | `Default()` | the one it would use. `""` for none, `null` if it cannot ask |

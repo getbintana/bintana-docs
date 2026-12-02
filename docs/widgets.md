@@ -2113,7 +2113,7 @@ was given -- `lib/report` scales a page to fit and does not answer,
 has to, and measuring inside `begin-print` re-entered the drawing the operation
 was in the middle of. The suite hung.
 
-**Two verbs, because they are two things.** `Printer.Send(area, setup, cb)`
+**Two verbs, because they are two things.** `Printer.Send(area, setup, callback)`
 opens GTK's print operation -- asynchronously, with a callback, the way
 `Dialog`'s three verbs do, and not called at all on a cancel -- and
 `Printer.ToFile(area, path, setup)` exports a PDF with no dialog, synchronously,

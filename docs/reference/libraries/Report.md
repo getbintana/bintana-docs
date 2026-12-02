@@ -46,7 +46,7 @@ It is a [`Component`](../widgets/Component.md), so everything on
 | `Refresh()` | re-measures, redraws and emits `Prepared` | [the data](#the-data) |
 | `Save(path, [page], [scale])` | one page to a PNG | [off the screen](#off-the-screen) |
 | `SavePdf(path)` | **every page, one file** | [off the screen](#off-the-screen) |
-| `Send([setup], cb)` | **every page, to paper**, through [`Printer`](../../llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job | [off the screen](#off-the-screen) |
+| `Send([setup], callback)` | **every page, to paper**, through [`Printer`](../../llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job | [off the screen](#off-the-screen) |
 | **event** `Page(page)` | the data moved the current page | [turning the pages](#turning-the-pages) |
 | **event** `Prepared(count)` | the pages were computed | [the data](#the-data) |
 
@@ -170,7 +170,7 @@ which of them to paint.
 | | |
 |---|---|
 | `SavePdf(path)` | **every page, one file**. Vector, at the paper's exact size, so the text in it is text; the pages are the ones the last measure worked out. A report with `Input`/`Signature` elements is a form, and the fields are added by `PdfDocument.AddFields` after the page is drawn. This is what a report is for — `Save` is for when one page is going into something else. With no display, `Document.SavePdf` is the same file |
-| `Send([setup], cb)` | **every page, to paper**, through [`Printer`](../../llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job. **A paper chosen in the dialog scales the page rather than re-flowing it**, and the page count does not move — a report's bands are declared in its own points, so it declares no `Paginate` (a `Markdown` does). **Async**, like every dialog here: `cb({ Copies, From, To })` is what was actually sent, and is **not called** when the dialog was cancelled. **To a file it is `SavePdf`**: a PDF is not a printer with a `Copies` of 3 |
+| `Send([setup], callback)` | **every page, to paper**, through [`Printer`](../../llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job. **A paper chosen in the dialog scales the page rather than re-flowing it**, and the page count does not move — a report's bands are declared in its own points, so it declares no `Paginate` (a `Markdown` does). **Async**, like every dialog here: `callback({ Copies, From, To })` is what was actually sent, and is **not called** when the dialog was cancelled. **To a file it is `SavePdf`**: a PDF is not a printer with a `Copies` of 3 |
 | `Save(path, [page], [scale])` | one page to a PNG. `page` defaults to the current one, `scale` to `2` (144 dpi — an A4 page is a 1190px-wide PNG). The export runs the same `Draw` at the exact paper size, clamps the page the way `Page` does, and **does not move the report** |
 
 The canvas always shows the **whole page, scaled to fit, centred**, on white

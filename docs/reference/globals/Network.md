@@ -27,8 +27,8 @@ Network.Probe((r) => {
 | `Metered` (ro) | the connection costs by the byte or is capped -- a phone's hotspot -- so a large upload can wait | [the levels](#the-levels) |
 | `OnChange` | assign `() => …`: called when `Connectivity` or `Metered` changed, once per change however many notices it took | [the levels](#the-levels) |
 | `Online` (ro) | `Connectivity` is `"Full"`, and nothing weaker -- never *an interface is up* | [the levels](#the-levels) |
-| `Probe(callback, [options])` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })` | [a captive portal](#a-captive-portal) |
-| `Reach(host, port, callback, [options])` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"` | [one host](#one-host) |
+| `Probe([options], callback)` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })` | [a captive portal](#a-captive-portal) |
+| `Reach(host, port, [options], callback)` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"` | [one host](#one-host) |
 
 ## The levels
 
@@ -60,7 +60,7 @@ known yet*. `OnChange` is called when it is known.
 
 | | |
 |---|---|
-| `Reach(host, port, callback, [options])` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"`. A real connection, closed at once -- inside a sandbox the desktop portal asks instead. `{ Timeout }` in ms, default `5000` |
+| `Reach(host, port, [options], callback)` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"`. A real connection, closed at once -- inside a sandbox the desktop portal asks instead. `{ Timeout }` in ms, default `5000`. The options come before the callback, as everywhere |
 
 It calls `callback(ok, why)`:
 
@@ -83,7 +83,7 @@ blocked ping proves nothing.
 
 | | |
 |---|---|
-| `Probe(callback, [options])` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })`: `"Full"` (it answered 204), `"Portal"` with `Url` the sign-in page (a redirect, or another page in its place), `"Limited"` (an error status where the internet would have said 204) or `"None"` with `Why` the `Http` error kind (`Dns`, `Timeout`, `Refused`…). A plain-HTTP request to `Url` (default Google's `generate_204`), which must answer `204`; `Timeout` in ms, default `5000`. Needs `Http` |
+| `Probe([options], callback)` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })`: `"Full"` (it answered 204), `"Portal"` with `Url` the sign-in page (a redirect, or another page in its place), `"Limited"` (an error status where the internet would have said 204) or `"None"` with `Why` the `Http` error kind (`Dns`, `Timeout`, `Refused`…). A plain-HTTP request to `Url` (default Google's `generate_204`), which must answer `204`; `Timeout` in ms, default `5000`. Needs `Http`. The options come before the callback, as everywhere |
 
 It does what NetworkManager, Android, Apple
 and Windows do: a **plain-HTTP** request to a URL that answers `204 No Content`

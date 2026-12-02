@@ -44,7 +44,7 @@ with `[object Object]`, and is now a refusal that says so.
 | `IsDir(path)` | whether it is a directory — the question to ask before [`Directory`](Directory.md)'s three verbs, which throw on anything else | [asking about one](#asking-about-one) |
 | `Rename(from, to)` | also moves; refuses to clobber | [moving and removing](#moving-and-removing) |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder | [moving and removing](#moving-and-removing) |
-| `Watch(path, cb)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` | [watching](#watching) |
+| `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` | [watching](#watching) |
 
 **Paths, as text**
 
@@ -142,7 +142,7 @@ one case worth confirming.
 
 | | |
 |---|---|
-| `Watch(path, cb)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
+| `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
 
 **Only settled events arrive.** A save is a burst, and many editors write a
 temporary and rename it over; both roads arrive as one `"Changed"`. A watch may

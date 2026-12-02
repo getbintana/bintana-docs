@@ -160,9 +160,9 @@ A question that needs an answer is a form: [forms.md](forms.md#a-dialog-that-ask
 
 `Connectivity` (`"Unknown"`, `"None"`, `"Local"`, `"Routed"`, `"Limited"`,
 `"Portal"`, `"Full"`), `Online` (`"Full"` only), `Metered`, `OnChange = () => …`
-(read again inside). `Reach(host, port, cb(ok, why), [{ Timeout }])` — a real
+(read again inside). `Reach(host, port, callback(ok, why), [{ Timeout }])` — a real
 connection; `why` is `""`, `NotFound`, `Refused`, `Unreachable`, `Timeout`,
-`NotAllowed` or `Error`. `Probe(cb({ Connectivity, Url, Why }), [{ Url, Timeout }])`
+`NotAllowed` or `Error`. `Probe(callback({ Connectivity, Url, Why }), [{ Url, Timeout }])`
 finds a captive portal with a plain-HTTP request to a `204` URL (needs `Http`).
 **A machine that cannot check says `"Routed"`, so `Online` is `false` there**;
 decide with `Reach` or `Probe`. Advice, never a guarantee.
@@ -540,7 +540,7 @@ made a folder called `undefined`. The one exception is the question:
 | `Hash(path, [algorithm], [cancellable])` | the checksum as hex, `"Sha256"` unless told — see [`Hash`](../reference/globals/Hash.md). **Read in blocks**, so a video costs 64 KB of memory and not the video. A `Cancellable` last stops it between two blocks |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber. A `Cancellable` last stops a large copy part way |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null`. `.Type` is a content type you can test (`"image/png"`), `.Icon` is the name the desktop draws for that kind of file, and `.Modified` is a real `Date`, to the millisecond. Where the platform has no shared MIME database, the common media types are answered from the extension instead of a bare `.pdf`. A `Cancellable` last ends a query that is stuck, and throws rather than answering `null` |
-| `Watch(path, cb)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
+| `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
 | `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised**: `.` and `..` are worked out by the letters, so `Join(root, "../../etc/x")` answers `/etc/x` -- a name that is data cannot hide where it leads. Whether it is still inside is `Within(path, root)`. It **concatenates**: a piece that is itself absolute does not replace the ones before it, so ask `IsAbsolute(path)` when a path may already stand on its own. A relative path keeps the `..` it cannot climb out of; nothing is asked of the disk, so `..` after a link goes back up the name |
 | `Absolute(path)` | the path resolved against the working directory |
 | `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
@@ -1133,12 +1133,12 @@ as everywhere.
 
 ## Dialog
 
-- `Dialog.OpenFile(title, [options], cb)`
-- `Dialog.OpenFiles(title, [options], cb)` — several at once; the callback is handed an array of paths
-- `Dialog.SaveFile(title, [options], cb)`
-- `Dialog.SelectFolder(title, [options], cb)`
-- `Dialog.Color(title, current, cb)`
-- `Dialog.Font(title, [current], cb)`
+- `Dialog.OpenFile(title, [options], callback)`
+- `Dialog.OpenFiles(title, [options], callback)` — several at once; the callback is handed an array of paths
+- `Dialog.SaveFile(title, [options], callback)`
+- `Dialog.SelectFolder(title, [options], callback)`
+- `Dialog.Color(title, [options], callback)`
+- `Dialog.Font(title, [options], callback)`
 
 **The callback is required** — passing none throws — and it is **not called when
 the user cancels**, so no caller has to tell *cancelled* from *chose nothing*.
@@ -1162,9 +1162,9 @@ takes.
 
 ## Printer
 
-- `Printer.Send(area, [setup], cb)` — the print dialog, then a printer. **Async**
+- `Printer.Send(area, [setup], callback)` — the print dialog, then a printer. **Async**
 - `Printer.ToFile(area, path, [setup])` — a PDF, with **no dialog**
-- `Printer.Preview(area, [setup], [cb])` — the pages in a window of the
+- `Printer.Preview(area, [setup], [callback])` — the pages in a window of the
   runtime's, drawn by the control's own `DrawPage`, with *Print…*; → the
   window. **Offer this for a preview**: when GTK draws the print dialog through
   the desktop portal, as it does on GNOME, that dialog has no *Preview* at all
@@ -1201,7 +1201,7 @@ accepted and quietly ignored — which is what the one-verb version did, answeri
 
 `Send` **takes a callback and returns at once**, like every other dialog here
 (`Dialog.OpenFile`, `SaveFile`, `Color`): the person answers in their own time.
-`cb({ Copies, From, To })` is called when something was printed and **is not
+`callback({ Copies, From, To })` is called when something was printed and **is not
 called when it was cancelled** — so no caller has to tell *cancelled* from
 *printed nothing*. One control prints once at a time; a second `Send` on the same
 control while one is in flight is refused by name.
@@ -1378,7 +1378,7 @@ one line per test). `tests/<Name>Test.js`, one class per file named like it,
 `extends Test`; each `test…` method is a test, on a new instance, with
 `Setup()`/`Teardown()` around it. Assertions: `Eq(got, want, [what])`,
 `Check(cond, [what])`, `Throws(fn, [what])` (answers the error), `Fail(msg)`.
-`Until(cond, then, [{ Ms, What }])` is the only way to wait. Ends `0` when all
+`Until(cond, callback, [{ Ms, What }])` is the only way to wait. Ends `0` when all
 passed, `1` otherwise. A normal run never loads `tests/`. A library has no
 `startup` or `main`; `bintana test` runs its tests under the test host's id,
 `io.github.getbintana.Test` -- in the console host when it has no display
@@ -1639,9 +1639,9 @@ Keyring.Delete(Application.Id, "https://zbx.lan/zabbix", (ok) => { … })
 | | |
 |---|---|
 | `Provider` | which store this build uses: `"SecretService"` on a Linux build with libsecret, `"File"` on a Linux build without it, `"CredentialManager"` on Windows and `"Keychain"` on macOS. A secret is seen only by the provider that stored it, so a caller never mixes two stores in one program |
-| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
-| `Delete(service, key, cb)` | forgets it, and calls `cb(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
+| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `callback(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
+| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `callback(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Delete(service, key, callback)` | forgets it, and calls `callback(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
 
 **The calls are asynchronous, and they have to be.** A vault may be locked: a
 synchronous lookup would freeze every window and every timer until the user
@@ -1651,7 +1651,7 @@ or the secret — so an error is folded into that value.
 
 **`service` names the program and `key` the thing within it**, so one
 application holds one secret per server: a Zabbix token is
-`Keyring.Store(Application.Id, url, token, cb)`. The label is data and not
+`Keyring.Store(Application.Id, url, token, callback)`. The label is data and not
 prose: nothing here goes through a catalogue.
 
 **One provider per build, and no runtime fallback**: a secret is seen only by
@@ -1748,7 +1748,7 @@ Hash.Sha256(b)                            // the file's digest
 | `Bytes.FromBase64(text)`, `Bytes.FromHex(text)` | refused, not guessed, when the text is not that |
 | `Length` (ro) | how many bytes |
 | `At(index)` | one byte as a number, `0`–`255`. **Throws** past the end rather than answering `undefined` |
-| `Slice(from, [count])` | a new `Bytes`; **clamped** like a string's, and a negative `from` counts from the end |
+| `Slice(from, [count])` | a new `Bytes` of `count` bytes from `from` -- **a count, not an end** (`Slice(12, 4)` is bytes 12 to 15, as .NET's `Span.Slice` reads it, and not a string's `slice(12, 4)`). Clamped: past the end answers what there is. A negative `from` counts from the end; no `count` is the rest |
 | `Concat(other, …)` | a new one, end to end |
 | `Equals(other)` | byte for byte. `===` compares two objects by identity, so **this is the only comparison there is** |
 | `ToText()` | the text it is, or a **throw** when it is not valid UTF-8 — never the replacement character, which is a corruption that travels |
@@ -1829,7 +1829,7 @@ const total = price * qty + tax;             // exact, to the cent
 | `Trim()` | drops trailing zeros: `2.50` → `2.5` |
 | `Abs()`, `Scale`, `Sign`, `IsExact` | |
 | `Equals(other)` | whether the two are the same number. **`===` compares two objects by identity** — `new Decimal("1") === new Decimal("1.0")` is `false`, while `<=` and `>=` answer true because those are operators this type implements (`==` is `===` here) — so **this is the comparison**. It reads a number or machine text as the operators do, at any scale; a third is never equal to the nine-place text it rounds to. What is not a number (`null`, `""`, `"abc"`) is **refused**, as the operators refuse it, and not answered `false` |
-| `Number()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money |
+| `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money. Was `Number()`; a conversion is `To…`, as `Bytes.ToText()` and `ToHex()` are |
 | `Decimal.Split(total, parts)` | pieces that add back up to the total, **exactly** |
 | `toString()`, `toJSON()` | its own text. Which is why `${d}` and `JSON.stringify(d)` are both exact, and why a decimal in a file reads back as itself |
 
@@ -2090,6 +2090,18 @@ it `\p{L}` compiles and matches the literal text `p{L}`. A fixed pattern is stil
 well written as a literal (`/x/g` is syntax and needs no global); see
 [language.md](https://github.com/getbintana/bintana-llm/blob/main/docs/llm/language.md#what-is-not-installed).
 
+**The literal and `Regex` are two contracts, and they do not mix.** A literal
+is JavaScript's `RegExp`: `.test`, `.exec` with its `lastIndex` (a `/g`
+literal remembers where it stopped), and `text.replace(/x/g, fn)`, which hands
+`fn` the match, each group and the offset as separate arguments, with `$1` in a
+replacement string. A `Regex` is this runtime's: `IsMatch`, `Match` and
+`Matches` answering `Match` objects with named `Group`s, nothing remembered,
+`Replace` replacing every match, and a replacement function handed **one**
+`Match`. Neither has the other's methods: `/x/.IsMatch` and
+`new Regex("x").test` are both `undefined`. Use the literal for a fixed test
+(`/^\d+$/.test(s)`), `Regex` for a pattern built from text, for groups by
+name, and for anything that replaces.
+
 **And what a person types into a find bar is a different engine.** An editor's
 `Search(text, { Regex: true })` is GtkSourceView's own, which is PCRE2 (GRegex):
 **always multiline**, `\d`/`\w`/`\b` **Unicode-aware**, `$` also matching before
@@ -2156,11 +2168,11 @@ the word: a terminal inside a window.
 
 ## Clipboard
 
-`Clipboard.Copy(text)` is immediate. `Clipboard.Paste(cb)` takes a callback —
+`Clipboard.Copy(text)` is immediate. `Clipboard.Paste(callback)` takes a callback —
 the clipboard belongs to whoever owns the selection, so its contents arrive when
 that application answers. `""` when there is nothing to paste, not an error.
 
-`Clipboard.CopyImage(bytes)` and `Clipboard.PasteImage(cb)` are the same pair
+`Clipboard.CopyImage(bytes)` and `Clipboard.PasteImage(callback)` are the same pair
 for a picture. `bytes` is an image GDK decodes from the bytes themselves — what
 `QrView.ToPng()` and `DrawingArea.ToPng()` answer with — and the callback gets
 a PNG as `Bytes`, or `null` when the clipboard holds no image. It is `Bytes` and
@@ -2209,6 +2221,14 @@ class Customer extends Record {
 `Field.Bool(true)`, `Field.Bool(false, { as: "on" })` -- and
 `Field.Bool({ def: true, as: "on" })` reads the same. A default given both ways,
 or that is not `true` or `false`, is refused where the field is declared.
+
+**The option keys are lower case, and that is on purpose.** Every other
+options bag in the runtime is PascalCase (`{ Timeout }`, `{ Separator }`); a
+field's are the `.record` file's own keys (`required`, `max`, `def`, `as`),
+because a shape declared in code and one read from a file are the same shape
+(`Field.Spec` reads the file's entry exactly as the constructor takes it). One
+vocabulary for both, so a field can be moved between them without translating
+it.
 
 **A field can also be built from a document.** `Field.Kinds()` answers every kind a
 field can be, by name, and `Field.Spec(spec)` builds one from the object a `.record`
@@ -2601,20 +2621,20 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 
 | | |
 |---|---|
-| `Client([opts])` | a client with its own session: `BaseUrl`, `Headers`, `Timeout` (ms, `0` waits forever for the callback verbs), `FollowRedirects` (default `true`), `Http1` (default `false`), `Language`, `UserAgent`, `Proxy`, `Auth`, `Cookies`, `IdleTimeout`, `MaxConns`, `MaxPerHost`, `MaxSize` (bytes an answer may hold in memory, 256 MiB unless asked). The options are an object — a bare URL is refused |
+| `Client([options])` | a client with its own session: `BaseUrl`, `Headers`, `Timeout` (ms, `0` waits forever for the callback verbs), `FollowRedirects` (default `true`), `Http1` (default `false`), `Language`, `UserAgent`, `Proxy`, `Auth`, `Cookies`, `IdleTimeout`, `MaxConns`, `MaxPerHost`, `MaxSize` (bytes an answer may hold in memory, 256 MiB unless asked). The options are an object — a bare URL is refused |
 | `IdleTimeout` | ms a pooled connection idles before soup closes it (`0` is soup's own 60 s); soup counts seconds, so anything under one becomes one |
 | `MaxConns`, `MaxPerHost` | constructor-only (`10`/`2` unless told): soup takes them once, so assigning later throws |
-| `Request(method, url, [body], [opts], onDone, [onError])` | any verb: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused, in the blocking spelling too |
+| `Request(method, url, [body], [options], onDone, [onError])` | any verb: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`; anything else is refused, in the blocking spelling too |
 | `Auth` | `{ User, Password }`, Basic and preemptive; reads back `null` when none is set. An explicit `Authorization` header wins over it, and an explicit `Content-Type` header wins over the one the body's shape implies |
-| `Get(url, [opts], onDone, [onError])` | the ordinary read. **`{ SaveTo: path }` writes the answer to that file as it arrives**, one block in memory whatever its size: the record then has `Saved` (the path) and `Length` (the bytes written) and an empty `Body`, and nothing is left under any name if it does not finish. A 2xx goes to the file; anything else is answered into `Body` with no file made. `Progress(received, total, handle)` beside it is told how far it got, at most ten times a second and once at the end (`total` `-1` with no declared length), and **`Timeout` is then the silence allowed, not the length** -- a download that keeps arriving is never cut. `Request` takes the same, with any verb but `HEAD`. **`MaxSize`** (256 MiB unless asked, `0` no ceiling) is what `Body` may hold: past it the answer is `Kind: "TooLarge"` |
-| `Post(url, body, [opts], onDone, [onError])` | `body` is text, [`Bytes`](../reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](../reference/globals/Http.md#uploads) |
-| `Put(url, body, [opts], onDone, [onError])`, `Patch(…)` | with body, like `Post` |
-| `Delete(url, [opts], onDone, [onError])`, `Head(…)` | no body, like `Get` |
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` | the answer **as it arrives**: `onLine(line, handle)` once per text line, the newline stripped, blank lines included. Method-first like `Request`, so a `POST` whose answer comes in pieces needs no second name. **A line may be 1 MiB**: one that grows past it with no end ends the stream with `Kind: "TooLarge"`, and an answer that is not a 2xx is read into `Body` up to `MaxSize` |
-| `RequestWait(method, url, [body], [opts], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed. A `Cancellable` last ends the flight when raised -- in a task, `this.Cancellable` is how `Stop` reaches it |
-| `GetWait(url, [opts], [cancellable])`, `PostWait(url, body, [opts], [cancellable])` | same, per verb |
-| `PutWait(url, body, [opts], [cancellable])`, `PatchWait(…)` | same, with body |
-| `DeleteWait(url, [opts], [cancellable])`, `HeadWait(…)` | same, no body |
+| `Get(url, [options], onDone, [onError])` | the ordinary read. **`{ SaveTo: path }` writes the answer to that file as it arrives**, one block in memory whatever its size: the record then has `Saved` (the path) and `Length` (the bytes written) and an empty `Body`, and nothing is left under any name if it does not finish. A 2xx goes to the file; anything else is answered into `Body` with no file made. `Progress(received, total, handle)` beside it is told how far it got, at most ten times a second and once at the end (`total` `-1` with no declared length), and **`Timeout` is then the silence allowed, not the length** -- a download that keeps arriving is never cut. `Request` takes the same, with any verb but `HEAD`. **`MaxSize`** (256 MiB unless asked, `0` no ceiling) is what `Body` may hold: past it the answer is `Kind: "TooLarge"` |
+| `Post(url, body, [options], onDone, [onError])` | `body` is text, [`Bytes`](../reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](../reference/globals/Http.md#uploads) |
+| `Put(url, body, [options], onDone, [onError])`, `Patch(…)` | with body, like `Post` |
+| `Delete(url, [options], onDone, [onError])`, `Head(…)` | no body, like `Get` |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` | the answer **as it arrives**: `onLine(line, handle)` once per text line, the newline stripped, blank lines included. Method-first like `Request`, so a `POST` whose answer comes in pieces needs no second name. **A line may be 1 MiB**: one that grows past it with no end ends the stream with `Kind: "TooLarge"`, and an answer that is not a 2xx is read into `Body` up to `MaxSize` |
+| `RequestWait(method, url, [body], [options], [cancellable])` | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed. A `Cancellable` last ends the flight when raised -- in a task, `this.Cancellable` is how `Stop` reaches it |
+| `GetWait(url, [options], [cancellable])`, `PostWait(url, body, [options], [cancellable])` | same, per verb |
+| `PutWait(url, body, [options], [cancellable])`, `PatchWait(…)` | same, with body |
+| `DeleteWait(url, [options], [cancellable])`, `HeadWait(…)` | same, no body |
 | `UserAgent` | sent as-is; `""` sends none — and some servers answer the nameless with an error |
 | `Log` | `"none"` unless told: `"minimal"`, `"headers"` or `"body"` sends the traffic through `Logger` at `Debug` — so `Logger.Level = "Debug"` shows it and a `Handler` takes it; a `Wait`'s never reaches a `Handler`, since its context is private and its caller is blocked |
 | `Cookies` | `false` unless told: `true` keeps a jar of the session's own, so a login answers the next request |
@@ -2622,7 +2642,7 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. `ClientCert` is the client's own certificate **and its private key** in one PEM, presented when the server asks for one (a file with no key is refused); it does not change what the server is trusted against. All three files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
 | `new Multipart()` | a file upload as a value: `Field(name, value)` and `File(name, filename, body, [contentType])` (body is text or `Bytes`, `application/octet-stream` unless told), both answering the upload for chaining; `Length` counts the parts. Sent as the body of a `Post`/`Put`/`Patch`, which sets its own `Content-Type` with soup's boundary — an explicit one beside it is refused |
 | `Part(index)` | one part read back: `{ Name, Filename, Type, Data }`, `Data` as `Bytes`. Past the end is refused |
-| `Server([opts])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](../reference/globals/HttpServer.md) |
+| `Server([options])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](../reference/globals/HttpServer.md) |
 
 `onDone({ Status, Reason, Headers, Body, Url })` — `4xx/5xx` come here, it is an
 answer. `Headers` keys are lower-cased. `Body` is always `Bytes` (`ToText()` is
@@ -2716,7 +2736,7 @@ srv.Start();
 
 | | |
 |---|---|
-| `Server([opts])` | `Port` (`8080` unless told, `0` ephemeral), `Host` (`"local"` loopback only, `"any"` is an explicit word), `SocketPath` (a Unix socket instead of `Host`/`Port`), `ServerName` (the `Server:` header, `""` for soup's own), `Tls`, `Allow`, `Auth`. The options are an object — a bare port is refused |
+| `Server([options])` | `Port` (`8080` unless told, `0` ephemeral), `Host` (`"local"` loopback only, `"any"` is an explicit word), `SocketPath` (a Unix socket instead of `Host`/`Port`), `ServerName` (the `Server:` header, `""` for soup's own), `Tls`, `Allow`, `Auth`. The options are an object — a bare port is refused |
 | `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`; `Stop` removes the file. **A socket a crash left behind is cleared at `Start`**; one another server listens on, a file that is not a socket, and a path past the 107 bytes a socket can name are refused. An `Http.Client` with the same `SocketPath` talks to it. Unix only: `Start` refuses it on Windows. Set before `Start` |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
 | `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open). A refused remote gets `403` before the handler runs. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1`; `127.0.0.0/8` matches any IPv4 loopback address |
@@ -2731,7 +2751,7 @@ srv.Start();
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running`, `Port`, `Url` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
-| `Answer(status, [body], [opts])` | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType`. **The second argument is always the body and the third always the options**. Answers `true`; **`false` for a held request that already ended** — the deadline answered first, or the server stopped — since answering after that is an ordinary outcome. **A client that closed its end is noticed only when the answer is written**, so `true` means handed to the connection, not read. A second `Answer` throws |
+| `Answer(status, [body], [options])` | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType`. **The second argument is always the body and the third always the options**. Answers `true`; **`false` for a held request that already ended** — the deadline answered first, or the server stopped — since answering after that is an ordinary outcome. **A client that closed its end is noticed only when the answer is written**, so `true` means handed to the connection, not read. A second `Answer` throws |
 | `req.Method`, `req.Path`, `req.Query`, `req.Headers`, `req.Body`, `req.Remote` | `Headers` lower-cased and `Body` always `Bytes`, like the client's answers; `Query` repeats keep one; `Remote` is the IP |
 | `Hold([timeout])` | **answer this request later**: asked inside the handler, it lets the handler return without the `500` an unanswered request gets, and hands back the request to `Answer` from a callback — a `Task`'s `Done`, an `Exec`'s exit, another `Http` reply. **Gives up after 30 s with `503`**; `timeout` is in milliseconds and `0` waits for ever. A held request the program lets go of unanswered is answered `500`, and one whose server stops ends there. Only inside the handler, once |
 | second `Answer`, late `Answer` | a second is refused; a late one is refused unless the request was held, and on a held one that already ended (deadline, `Stop`) it answers `false`. A handler that returns without answering, and did not hold, gets a `500` |

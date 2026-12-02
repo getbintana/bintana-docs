@@ -22,8 +22,8 @@ Printer.ToFile(this.Sheet, path, { Pages: 12 })  // a PDF, and no dialog
 | `Default()` | the one it would use | [what the machine has](#what-the-machine-has) |
 | `Names()` | the printers this session can reach | [what the machine has](#what-the-machine-has) |
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here | [the paper sizes](#the-paper-sizes) |
-| `Preview(area, [setup], [cb])` | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` | [previewing](#previewing) |
-| `Send(area, [setup], cb)` | the print dialog, then a printer | [sending](#sending) |
+| `Preview(area, [setup], [callback])` | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `callback` | [previewing](#previewing) |
+| `Send(area, [setup], callback)` | the print dialog, then a printer | [sending](#sending) |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote | [to a file](#to-a-file) |
 
 ## What draws
@@ -113,9 +113,9 @@ not start. Neither declares one now.
 
 | | |
 |---|---|
-| `Send(area, [setup], cb)` | the print dialog, then a printer. **Async**: it returns at once and `cb({ Copies, From, To })` arrives when something was printed. The setup is what the dialog **opens on** |
+| `Send(area, [setup], callback)` | the print dialog, then a printer. **Async**: it returns at once and `callback({ Copies, From, To })` arrives when something was printed. The setup is what the dialog **opens on** |
 
-`Printer.Send(area, [setup], cb)` opens the system's print dialog. The printer,
+`Printer.Send(area, [setup], callback)` opens the system's print dialog. The printer,
 the paper, the copies and the range are the person's to answer there, and what
 the setup carries is what the dialog **opens on**. GTK's own preview shows what
 is about to come out.
@@ -123,7 +123,7 @@ is about to come out.
 **It takes a callback and returns at once**, which is what
 [`Dialog`](Dialog.md)'s three verbs do and for the same reason: the person
 answers in their own time, so there is nothing for the call to hand back yet.
-`cb({ Copies, From, To })` is **what was actually sent**, read back off the
+`callback({ Copies, From, To })` is **what was actually sent**, read back off the
 dialog, and it is **not called when the dialog was cancelled** — so no caller
 has to tell *cancelled* from *printed nothing*, which is the test every caller
 forgets once.
@@ -157,7 +157,7 @@ underneath it either way.
 
 | | |
 |---|---|
-| `Preview(area, [setup], [cb])` | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb`. Also what the print dialog's own *Preview* button opens -- GTK4 has none and handed a PDF to Evince or Papers, failing without them |
+| `Preview(area, [setup], [callback])` | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `callback`. Also what the print dialog's own *Preview* button opens -- GTK4 has none and handed a PDF to Evince or Papers, failing without them |
 
 ```js
 BtnPreview_Click() { Printer.Preview(this.Invoice.Canvas, { Paper: "A4" }, () => this.Saved()); }
@@ -169,7 +169,7 @@ on the printable area of the paper the setup names -- A4 is 559 × 784 points
 inside GTK's default margins -- on a white sheet. How many pages is the
 control's `Paginate` at that size, as `Send` asks it, else the setup's `Pages`.
 The window has the pages (Page Up, Page Down, Home, End), a zoom from *Fit page*
-to 200%, and *Print…*; looking prints nothing, and `cb` is called only if the
+to 200%, and *Print…*; looking prints nothing, and `callback` is called only if the
 person prints from it, as `Send` calls it.
 
 **GTK4 has no preview of its own**: the print dialog's *Preview* wrote a PDF

@@ -7,9 +7,9 @@ Copy and paste, which are not symmetrical.
 | | | |
 |---|---|---|
 | `Copy(text)` | **immediate**: the text is on the clipboard when the call returns | [copying](#copying) |
-| `Paste(cb)` | `cb(text)` — **a callback, and it has to be** | [pasting](#pasting) |
+| `Paste(callback)` | `callback(text)` — **a callback, and it has to be** | [pasting](#pasting) |
 | `CopyImage(bytes)` | **immediate**: the image is on the clipboard when the call returns | [pictures](#pictures) |
-| `PasteImage(cb)` | `cb(bytes)` with a PNG as [`Bytes`](Bytes.md), or `null` when the clipboard holds no image | [pictures](#pictures) |
+| `PasteImage(callback)` | `callback(bytes)` with a PNG as [`Bytes`](Bytes.md), or `null` when the clipboard holds no image | [pictures](#pictures) |
 
 ## Copying
 
@@ -26,7 +26,7 @@ into a message, which is a decision worth making on purpose.
 
 | | |
 |---|---|
-| `Paste(cb)` | `cb(text)` — **a callback, and it has to be** |
+| `Paste(callback)` | `callback(text)` — **a callback, and it has to be** |
 
 **The clipboard belongs to whoever owns the selection**, which is another
 application: its contents arrive when that program answers, and it may be busy,
@@ -43,7 +43,7 @@ BtnPaste_Click() { Clipboard.Paste((text) => { if (text) this.Txt.Text = text; }
 | | |
 |---|---|
 | `CopyImage(bytes)` | **immediate**: the image is on the clipboard when the call returns. `bytes` is an image GDK decodes — a PNG, a JPEG — and `QrView.ToPng()` and `DrawingArea.ToPng()` answer with exactly that |
-| `PasteImage(cb)` | `cb(bytes)` with a PNG as [`Bytes`](Bytes.md), or `null` when the clipboard holds no image |
+| `PasteImage(callback)` | `callback(bytes)` with a PNG as [`Bytes`](Bytes.md), or `null` when the clipboard holds no image |
 
 An image is [`Bytes`](Bytes.md) and not a control, the same line
 `Picture.LoadBytes` draws: what goes on the clipboard is a **value**, and the

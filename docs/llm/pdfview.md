@@ -45,6 +45,6 @@ Not done, said so it is not looked for: selecting or searching text (the text is
 | `Open(path, password)` | opens a PDF, with its password when it has one, and shows its first page |
 | `Next()` | the next page, if there is one |
 | `Previous()` | the page before, if there is one |
-| `Print(setup, cb)` | the print dialog, then a printer -- `Printer.Send` over the canvas, every page of the document. `cb` as `Send` calls it |
-| `Preview(setup, cb)` | the runtime's print preview of every page -- `Printer.Preview` over the canvas; answers its window |
+| `Print([setup], [callback])` | the print dialog, then a printer -- `Printer.Send` over the canvas, every page of the document. `callback` as `Send` calls it |
+| `Preview([setup], [callback])` | the runtime's print preview of every page -- `Printer.Preview` over the canvas; answers its window |
 | **event** `PageChange(page)` | the page shown moved -- the buttons, `Next`, `Previous` or `Open`. Assigning `Page` raises nothing, as a setter does not |
