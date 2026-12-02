@@ -77,6 +77,7 @@ in the section.
 |---|---|---|
 | `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass | [where it is and how big](#where-it-is-and-how-big) |
 | `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in | [where it is and how big](#where-it-is-and-how-big) |
+| `Capture()` | the control's content as a PNG, at the pixels GTK gave its content box (inside border and padding, the room `ClientBounds` reports -- not the desktop around it or a window's decorations) | [where it is and how big](#where-it-is-and-how-big) |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK** | [accessibility](#accessibility) |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) | [what it answers about itself](#what-it-answers-about-itself) |
 | `Delete()` | removes it **and destroys it** | [shown, enabled, focused](#shown-enabled-focused) |
@@ -163,6 +164,7 @@ if you want events from it, and why two controls on one form may not share one.
 | `SizeRequest()` | `[width, height]` as requested, with `-1` on an axis nobody declared. What the serialiser asks, so that a measurement never becomes a floor |
 | `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass. `{0, 0}` in size until the control has been laid out |
 | `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in. For a control with no children, its face less border and padding |
+| `Capture()` | the control's content as a PNG, at the pixels GTK gave its content box (inside border and padding, the room `ClientBounds` reports -- not the desktop around it or a window's decorations). **It must be on screen and allocated**: a hidden control or one not yet laid out refuses rather than answering an empty image |
 | `OriginIn(container)` | `[x, y]`: where this widget's corner is in that container's space |
 
 **A declared size is a floor, not a promise.** `Width: 80` on a `Label` with a
