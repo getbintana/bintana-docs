@@ -912,9 +912,9 @@ Area_DrawPage(p, page, w, h) { doc.Draw(p, page, w, h); }   // a viewer, a print
 ## Exec
 
 ```js
-Exec(["git", "status", "--short"],
-     (line) => this.Log.Append(line + "\n"),
-     (code) => this.done(code));
+Exec.Run(["git", "status", "--short"],
+         (line) => this.Log.Append(line + "\n"),
+         (code) => this.done(code));
 ```
 
 `argv` is an array, **never** a shell string: there is no shell to quote for, so
@@ -964,8 +964,8 @@ callback has already run.
 Both signal the child's whole process group, so a wrapper's children go too.
 
 ```js
-const job = Exec(["make", "-j4"], { Directory: build, Timeout: 180000 },
-                 (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
+const job = Exec.Run(["make", "-j4"], { Directory: build, Timeout: 180000 },
+                     (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
 job.Stop();
 ```
 
@@ -2892,5 +2892,5 @@ is gone, and calling it says so.
 
 There is no `Promise`, no `window`, no `document`, no `fetch`, no `require`.
 `Http` above is the one that speaks to a network; anything else still goes through
-a child process (`Exec(["curl", …])`), which is a choice you should say out loud
+a child process (`Exec.Run(["curl", …])`), which is a choice you should say out loud
 to whoever asked.

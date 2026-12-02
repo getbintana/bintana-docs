@@ -3,28 +3,30 @@
 Running another program, and reading what it prints.
 
 ```js
-Exec(["git", "status", "--short"],
-     (line) => this.Log.Append(line + "\n"),
-     (code) => this.done(code));
+Exec.Run(["git", "status", "--short"],
+         (line) => this.Log.Append(line + "\n"),
+         (code) => this.done(code));
 ```
 
 `argv` is an **array, never a shell string**: there is no shell to quote for, so a
 file name with spaces cannot turn into a command. stdout and stderr are merged,
 read asynchronously and split into lines, and both callbacks are optional.
 
-**In a [`Task`](Task.md) only `Exec.Wait` exists.** `Exec(...)` itself is a
-function there too, and it throws: the callback spelling hangs its sources on
-the main loop. `Exec.Wait` runs on the worker thread; handed
-`this.Cancellable` as its last argument, `Stop()` cancels it, killing the
-child.
+**In a [`Task`](Task.md) only `Exec.Wait` runs.** `Exec.Run(...)` is there
+too, and it throws: the callback spelling hangs its sources on the main loop.
+`Exec.Wait` runs on the worker thread; handed `this.Cancellable` as its last
+argument, `Stop()` cancels it, killing the child.
 
 ## Every member
 
-`Exec` is a function, and what it hands back is a handle.
+`Exec` is an object with two verbs, `Run` and `Wait`, as
+[`Privilege`](Privilege.md) has. It was itself the call until the second audit
+of the language: `Exec(argv, …)` is `Exec.Run(argv, …)`, and the old spelling
+says so when it runs and in `bintana check`.
 
 | | | |
 |---|---|---|
-| `Exec(argv, [options], [onLine], [onExit])` | starts a child and answers a handle | [running one](#running-one) |
+| `Exec.Run(argv, [options], [onLine], [onExit])` | starts a child and answers a handle at once | [running one](#running-one) |
 | `Exec.Wait(argv, [options], [cancellable])` | runs it and **waits**, answering what it printed | [waiting for one](#waiting-for-one) |
 
 **The handle**: `ProcessId`, `Running`, `ExitCode` (`null` while it runs, `-1`
@@ -51,8 +53,8 @@ so everything the child printed is already in the buffer when it does — which 
 what makes *read the last line in the exit handler* correct.
 
 ```js
-const job = Exec(["make", "-j4"], { Directory: build, Timeout: 180000 },
-                 (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
+const job = Exec.Run(["make", "-j4"], { Directory: build, Timeout: 180000 },
+                     (line) => Console.WriteLine(line), (code) => Console.WriteLine(`done ${code}`));
 job.Stop();
 ```
 
@@ -121,10 +123,10 @@ a line and answers.
 | `Control` | an option: a callback for the child's **third stream**, called once per line — until the run is over (stdout drained, child exited); a line after that is dropped. Unix gives it descriptor 3; Windows gives it `BINTANA_CONTROL_PIPE` |
 
 ```js
-const job = Exec(["some-tool", "--protocol"],
-                 { Control: (line) => answer(JSON.parse(line)) },
-                 (line) => log(line),
-                 (code) => done(code));
+const job = Exec.Run(["some-tool", "--protocol"],
+                     { Control: (line) => answer(JSON.parse(line)) },
+                     (line) => log(line),
+                     (code) => done(code));
 
 job.Write('{"do":"begin"}');
 ```

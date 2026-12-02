@@ -286,6 +286,6 @@ a tool to reach for when a sequence needs it, not a condition of writing at
 all.
 
 `File.Copy`, `Directory.Copy` and `Directory.DeleteTree` leave a state a
-reader can see half of, which is true of the `Exec(["cp", …])` beside them too
+reader can see half of, which is true of the `Exec.Run(["cp", …])` beside them too
 and is not a reason to refuse either.
 

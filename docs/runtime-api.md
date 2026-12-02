@@ -548,7 +548,7 @@ asking. A runner that finds neither variable is the runner that reaches for Xvfb
 **`Set` is `export`, and `Exec`'s `Environment` is usually what you want instead.** This
 changes the environment of everything started from here on, which is right for a
 setting that belongs to the whole run — `GSK_RENDERER` for a suite, say. For one
-child, `Exec(argv, { Environment: { ... } })` says what it changes and for whom.
+child, `Exec.Run(argv, { Environment: { ... } })` says what it changes and for whom.
 
 **Assigning `CurrentDirectory` refuses rather than ignores.** A directory that was
 never entered leaves every relative path after it pointing somewhere else, and
@@ -1245,9 +1245,9 @@ optional at build time -- `CanRead`, `CanWrite` -- and `Load` needs neither.
 ## Exec
 
 ```js
-Exec(["git", "status", "--short"],
-     (line) => Console.WriteLine(line),        // one call per line of output
-     (code) => Console.WriteLine(`done ${code}`));
+Exec.Run(["git", "status", "--short"],
+         (line) => Console.WriteLine(line),        // one call per line of output
+         (code) => Console.WriteLine(`done ${code}`));
 ```
 
 `argv` is an array, never a shell string: there is no shell to quote for, so a
@@ -1259,9 +1259,9 @@ callback by being one, so both spellings stay right and neither needs a
 placeholder:
 
 ```js
-const job = Exec(["make", "-j4"], { Directory: build, Environment: { CC: "clang", MAKEFLAGS: null } },
-                 (line) => Console.WriteLine(line),
-                 (code) => Console.WriteLine(`done ${code}`));
+const job = Exec.Run(["make", "-j4"], { Directory: build, Environment: { CC: "clang", MAKEFLAGS: null } },
+                     (line) => Console.WriteLine(line),
+                     (code) => Console.WriteLine(`done ${code}`));
 ```
 
 | Option | |
@@ -1286,8 +1286,8 @@ keeps its own order and that is all. The origin arrives as the line callback's
 second argument, `"out"` or `"err"`:
 
 ```js
-Exec(["make"], { Stderr: "separate" },
-     (line, from) => (from === "err" ? complain(line) : Console.WriteLine(line)));
+Exec.Run(["make"], { Stderr: "separate" },
+         (line, from) => (from === "err" ? complain(line) : Console.WriteLine(line)));
 ```
 
 Merged, that second argument is `undefined` rather than `"out"`: with one stream
@@ -1360,7 +1360,7 @@ coreutils spells `timeout --kill-after`, and what the test runner wrote by hand 
 two `Timer`s and a flag in a closure — before this existed.
 
 ```js
-Exec(argv, { Timeout: 180000, KillAfter: 5000 }, onLine, onExit);
+Exec.Run(argv, { Timeout: 180000, KillAfter: 5000 }, onLine, onExit);
 ```
 
 Milliseconds, because `Timer` counts in milliseconds. `KillAfter` defaults to
@@ -3615,9 +3615,9 @@ the data:
 srv.Request = (req) => {
     const later = req.Hold();                     // 503 after 30 s if nobody answers
     const lines = [];
-    Exec(["git", "log", "-1"],
-         (line) => lines.push(line),
-         (code) => later.Answer(code === 0 ? 200 : 500, lines.join("\n")));
+    Exec.Run(["git", "log", "-1"],
+             (line) => lines.push(line),
+             (code) => later.Answer(code === 0 ? 200 : 500, lines.join("\n")));
 };
 ```
 

@@ -1323,10 +1323,10 @@ running with either unsaved would execute something other than what is on screen
 then spawns the runtime on the project with `Exec`:
 
 ```js
-this.job = Exec([Application.Executable, ...this.options(), ide.project],
-                { Directory: ide.project },
-                (line) => ide.log(`${line}\n`),
-                (code) => this.finished(code));
+this.job = Exec.Run([Application.Executable, ...this.options(), ide.project],
+                    { Directory: ide.project },
+                    (line) => ide.log(`${line}\n`),
+                    (code) => this.finished(code));
 ```
 
 ### Run configurations
