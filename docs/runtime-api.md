@@ -195,9 +195,13 @@ That is also the pattern for anything else that needs a captured reference.
 JSON), `Map`/`Set`, `Date`, `Math`, generators, and every ordinary object and
 array.
 
-**`RegExp` is not.** `/x/g` is syntax and still produces one whatever the global
-is called — `.test`, `.exec` and `String.replace` all work, and a fixed pattern
-is well written as a literal — so what was removed is `new RegExp(p, flags)`: the
+**`RegExp` is not, and a literal runs nothing on its own.** `/x/g` is syntax and
+still produces one, but since 2026-12-02 it is only a way to write a pattern for
+[`Regex`](#regex): `new Regex(/x/g)` takes it, while its own `.test` and `.exec`
+and `String.replace`, `split`, `match`, `matchAll` and `search` with one refuse,
+naming the `Regex` call. The hooks are replaced with refusals and not deleted: a
+string method with no `Symbol.replace` on its argument reads the pattern as the
+text `"/x/g"` and answers nothing. What was removed first was `new RegExp(p, flags)`: the
 engine reached from a string. A pattern built at run time has one spelling, and
 it is [`Regex`](#regex), which captured the constructor before the name went.
 `RegExp.prototype.constructor` went with it, or `(/(?:)/).constructor` would hand
@@ -414,7 +418,10 @@ because it names the idiom somebody arrives with:
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
 | `[...s.matchAll(re)]` | `re.Matches(s)` |
-| `s.replace(/x/g, y)` | `re.Replace(s, y)` |
+| `s.replace(/x/g, y)` | `new Regex(/x/).Replace(s, y)` |
+| `s.replace(/x/, y)` | `new Regex(/x/).Replace(s, y, 1)` |
+| `/x/.test(s)` | `new Regex(/x/).IsMatch(s)` |
+| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Groups[1]` |
 | `Object.keys(o)` | `Dictionary.Keys(o)` |
 | `Object.keys(o \|\| {}).length` | `Dictionary.Count(o)` |
 | `Object.entries(o)` | `Dictionary.Entries(o)` |

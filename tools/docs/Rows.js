@@ -106,7 +106,7 @@ function docPages(root, index) {
      * takes a forward-slash page back on either platform. */
     for (const p of Directory.Files(Path.Join(root, "docs/reference"),
                                     { Pattern: "*.md", Recursive: true }).sort())
-        pages.push(p.slice(root.length + 1).replace(/\\/g, "/"));
+        pages.push(new Regex(/\\/g).Replace(p.slice(root.length + 1), "/"));
     return pages;
 }
 
@@ -131,7 +131,7 @@ function docOwners(page, section) {
         return sec === "Menus" ? ["MenuItem"] : sec === "Actions" ? ["Action"] : [];
     /* A library's page is headed by its classes. */
     if (page.startsWith("docs/llm/"))
-        return sec ? [sec.split(" ")[0].replace(/`/g, "")] : [];
+        return sec ? [new Regex(/`/g).Replace(sec.split(" ")[0], "")] : [];
     const many = { Http: ["Http", "HttpClient", "Multipart"],
                    HttpServer: ["HttpServer", "HttpRequest"],
                    Xml: ["Xml", "XmlDocument", "XmlNode"],
@@ -155,7 +155,8 @@ function docRelative(target, fromDir) {
  * relative to itself, and a link to a place in the page it is on is `#…`. */
 function docLinks(text, page) {
     const dir = Path.Parent(page);
-    return text.replace(/\[([^\]]*)\]\((docs\/[^)#\s]+)(#[^)\s]*)?\)/g, (all, label, path, anchor) => {
+    return new Regex(/\[([^\]]*)\]\((docs\/[^)#\s]+)(#[^)\s]*)?\)/).Replace(text, (m) => {
+        const label = m.Groups[1], path = m.Groups[2], anchor = m.Groups[3];
         if (path === page && anchor) return `[${label}](${anchor})`;
         return `[${label}](${docRelative(path, dir)}${anchor || ""})`;
     });
@@ -165,19 +166,19 @@ function docLinks(text, page) {
  * show. */
 function docSummary(doc) {
     const t   = doc.split("\n")[0];
-    const end = /[.:;](?=\s+[A-Z(`"*]|\s*$)/.exec(t);
+    const end = new Regex(/[.:;](?=\s+[A-Z(`"*]|\s*$)/).Match(t);
     /* Without the mark that ended it: an index row is a clause, and a colon
      * left behind would promise something that is not there. */
-    return (end ? t.slice(0, end.index) : t).trim();
+    return (end ? t.slice(0, end.Index) : t).trim();
 }
 
 function docCell(text) {
-    return text.replace(/\n+/g, " ").replace(/\|/g, "\\|");
+    return new Regex(/\|/g).Replace(new Regex(/\n+/g).Replace(text, " "), "\\|");
 }
 
 /* A row: `| [**event** ]`Name…`… | text |` or an index row with a link after
  * the text. The name cell is kept as written. */
-const DOC_ROW = /^(\|\s*(\*\*event\*\*\s*)?`([^`]+)`[^|]*\|)(.*)\|\s*$/;
+const DOC_ROW = new Regex(/^(\|\s*(\*\*event\*\*\s*)?`([^`]+)`[^|]*\|)(.*)\|\s*$/);
 
 /*
  * `{ page: text }` for every page whose rows are not what the manifest says,
@@ -211,37 +212,37 @@ function docRows(root) {
         let section = null, changed = false;
 
         for (let i = 0; i < lines.length; i++) {
-            const h = /^##\s+(.*)/.exec(lines[i]);
-            if (h) { section = h[1].trim(); continue; }
-            const m = DOC_ROW.exec(lines[i]);
+            const h = new Regex(/^##\s+(.*)/).Match(lines[i]);
+            if (h) { section = h.Groups[1].trim(); continue; }
+            const m = DOC_ROW.Match(lines[i]);
             if (!m) continue;
             /* A row naming two members is a sentence about both, and stays
              * the hand's. */
-            if (/`\s*,\s*`/.test(m[1])) continue;
+            if (new Regex(/`\s*,\s*`/).IsMatch(m.Groups[1])) continue;
 
-            let name = m[3], owners;
-            const q = /^((?:[A-Z]\w*\.)+)([A-Z]\w*)/.exec(name);
-            if (q) { owners = [q[1].slice(0, -1)]; name = q[2]; }
+            let name = m.Groups[3], owners;
+            const q = new Regex(/^((?:[A-Z]\w*\.)+)([A-Z]\w*)/).Match(name);
+            if (q) { owners = [q.Groups[1].slice(0, -1)]; name = q.Groups[2]; }
             else {
-                const n = /^([A-Z]\w*)/.exec(name);
+                const n = new Regex(/^([A-Z]\w*)/).Match(name);
                 if (!n) continue;
-                name = n[1];
+                name = n.Groups[1];
                 owners = docOwners(page, section);
             }
 
             let doc = null;
             for (const o of owners) {
-                doc = m[2] ? eventDoc(o, name) : memberDoc(o, name, !!q);
+                doc = m.Groups[2] ? eventDoc(o, name) : memberDoc(o, name, !!q);
                 if (doc) break;
             }
             if (!doc) continue;
 
-            const cells = m[4].split(/(?<!\\)\|/);
+            const cells = new Regex(/(?<!\\)\|/).Split(m.Groups[4]);
             let row;
             if (cells.length === 1)
-                row = `${m[1]} ${docCell(docLinks(doc, page))} |`;
+                row = `${m.Groups[1]} ${docCell(docLinks(doc, page))} |`;
             else if (cells.length === 2)
-                row = `${m[1]} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
+                row = `${m.Groups[1]} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
             else continue;
 
             if (row !== lines[i]) { lines[i] = row; changed = true; }

@@ -2142,17 +2142,17 @@ it `\p{L}` compiles and matches the literal text `p{L}`. A fixed pattern is stil
 well written as a literal (`/x/g` is syntax and needs no global); see
 [language.md](https://github.com/getbintana/bintana-llm/blob/main/docs/llm/language.md#what-is-not-installed).
 
-**The literal and `Regex` are two contracts, and they do not mix.** A literal
-is JavaScript's `RegExp`: `.test`, `.exec` with its `lastIndex` (a `/g`
-literal remembers where it stopped), and `text.replace(/x/g, fn)`, which hands
-`fn` the match, each group and the offset as separate arguments, with `$1` in a
-replacement string. A `Regex` is this runtime's: `IsMatch`, `Match` and
-`Matches` answering `Match` objects with named `Group`s, nothing remembered,
-`Replace` replacing every match, and a replacement function handed **one**
-`Match`. Neither has the other's methods: `/x/.IsMatch` and
-`new Regex("x").test` are both `undefined`. Use the literal for a fixed test
-(`/^\d+$/.test(s)`), `Regex` for a pattern built from text, for groups by
-name, and for anything that replaces.
+**A literal is a way to write the pattern, and only `Regex` runs it.**
+`new Regex(/(?<n>\d+)\.(\d+)/i)` takes it with no backslash doubled -- `i`,
+`m`, `s` and `u` become the options, and `g` means nothing, since every verb
+here sees every match. The literal's own `.test` and `.exec`, and
+`text.replace(/x/g, …)`, `split`, `match`, `matchAll` and `search` with one,
+**refuse** naming the call to write, and `bintana check` says it before the
+run. That ends JavaScript's second contract -- `lastIndex` on a `/g` literal, a
+`replace` that did one match unless `/g`, a function handed loose groups:
+`Replace` replaces every match unless given a count, and its function is handed
+one `Match`. A pattern only known at run time is text:
+`` new Regex(`^${Regex.Escape(prefix)}`) ``.
 
 **And what a person types into a find bar is a different engine.** An editor's
 `Search(text, { Regex: true })` is GtkSourceView's own, which is PCRE2 (GRegex):

@@ -55,9 +55,15 @@ new Regex(".", { Unicode: true }).Matches("🙂").length // 1
 
 `RegExp` is **not in the language**: `close_hatches` takes the name, and
 `RegExp.prototype.constructor` with it so `(/(?:)/).constructor` cannot hand the
-function back. `/x/g` is syntax, so a literal still works and is the right way to
-write a pattern that does not change; a pattern **built from a string** has one
-spelling, and it is this one. `rad.js` captured the constructor before the name
+function back. **A literal is a way to write the pattern, and only a `Regex`
+runs it**: `new Regex(/\d+\.\d+/i)` takes it -- its `i`, `m`, `s` and `u` as
+the options, its `g` meaning nothing since every verb here sees every match --
+with no backslash doubled. Its own `test` and `exec`, and `replace`, `split`,
+`match`, `matchAll` and `search` of a string handed one, refuse naming the
+`Regex` call to write (`text.replace(/x/g, …) is not part of this language:
+use new Regex(/x/g).Replace(text, replacement)`), and `bintana check` says the
+same where the literal is. A pattern **built from a string** is the other
+spelling, for what is only known at run time: `` new Regex(`\\b${Regex.Escape(name)}\\b`) ``. `rad.js` captured the constructor before the name
 went, which is what `Regex` is built on — see
 [language.md](https://github.com/getbintana/bintana-llm/blob/main/docs/llm/language.md#what-is-not-installed).
 
@@ -77,7 +83,8 @@ waiting to happen.
 
 ## What goes wrong
 
-- **Every second call failed.** That is a `/g` `RegExp` kept between calls — a literal one, since the name is gone — and not this.
+- **`/x/.test(s)` threw.** A literal runs nothing on its own: `new Regex(/x/).IsMatch(s)`.
+- **`new Regex(undefined)` threw.** The pattern is text or a literal; it used to search for the text `"undefined"`.
 - **A user's search text threw.** `Regex.Escape`.
 - **`\p{L}` matched nothing.** `Unicode` was not asked for, and the pattern meant the literal `p{L}`.
 - **Only the first match was replaced.** It replaces all — unless a `count` said

@@ -315,7 +315,7 @@ function checkGlobals(root, index, problems) {
             problems.push(`${file} has no "## ${heading}" section`);
             return;
         }
-        const object = heading.split(/[ :]/)[0];
+        const object = new Regex(/[ :]/).Split(heading)[0];
 
         for (const owner of owners)
             for (const m of index.members[owner] || []) {
@@ -628,7 +628,7 @@ function checkLibraryPages(root, index, problems) {
  */
 const LINK = new Regex("(!?)\\[[^\\]]*\\]\\(([^)\\s]+)\\)");
 const CODE = new Regex("```[^]*?```|`[^`\\n]*`");
-const BINTANA_LINK = /^https:\/\/github\.com\/getbintana\/bintana\/(?:blob|tree)\/[^/]+\/(.+)$/;
+const BINTANA_LINK = new Regex(/^https:\/\/github\.com\/getbintana\/bintana\/(?:blob|tree)\/[^/]+\/(.+)$/);
 
 function checkLinks(root, problems) {
     const files = Directory.Files(root, { Pattern: "*.md" });
@@ -647,16 +647,16 @@ function checkLinks(root, problems) {
 
         for (const m of LINK.Matches(text)) {
             const href = m.Group(2).split("#")[0];
-            if (href === "" || /^(?:https?|mailto):/.test(href))
+            if (href === "" || new Regex(/^(?:https?|mailto):/).IsMatch(href))
                 continue;
 
             links++;
-            const at = BINTANA_LINK.exec(m.Group(2));
+            const at = BINTANA_LINK.Match(m.Group(2));
             if (at) {
                 if (!src)
                     continue;               /* nothing to check it against */
                 checked++;
-                if (!File.Exists(Path.Join(src, at[1].split("#")[0])))
+                if (!File.Exists(Path.Join(src, at.Groups[1].split("#")[0])))
                     problems.push(`${Path.Relative(file, root)}: ${
                                   m.Group(2)} is not in the checkout at BINTANA_SRC`);
                 continue;
