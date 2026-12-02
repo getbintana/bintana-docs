@@ -78,7 +78,7 @@ started in.
   afterwards.
 - **A relative path resolved somewhere unexpected.** It resolved against
   `CurrentDirectory`, which is where the user started the program;
-  `File.Join(Application.Directory, …)` is what a project's own file wants.
+  `Path.Join(Application.Directory, …)` is what a project's own file wants.
 - **A window opened over ssh and failed.** `HasDisplay`.
 
 ## See also

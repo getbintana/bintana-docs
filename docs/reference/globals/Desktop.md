@@ -26,7 +26,7 @@ Desktop.Entries.Installed()            // ["hello", "world"]
 | `Shortcut` | the Windows `.lnk` object below | [Start Menu shortcuts](#start-menu-shortcuts) |
 | `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:` | [opening an address](#opening-an-address) |
 | `OpenFile(path)` | hands the file to whatever the desktop opens that kind with | [opening a file](#opening-a-file) |
-| `Exec(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way | [the command line](#the-command-line) |
+| `ExecLine(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way | [the command line](#the-command-line) |
 | `Install(id, entry)` | writes `Directory/<id>.desktop` and answers the path | [installing](#installing) |
 | `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there | [installing](#installing) |
 | `Installed()` | the ids in `Directory`, sorted, `.desktop` removed | [what is installed](#what-is-installed) |
@@ -118,7 +118,7 @@ Desktop.Entries.Install("hello", {
         Type:    "Application",
         Name:    "Hello",
         Comment: "A greeting",
-        Exec:    Desktop.Entries.Exec([Application.Executable, Application.Directory]),
+        Exec:    Desktop.Entries.ExecLine([Application.Executable, Application.Directory]),
         Icon:    "applications-development",
     },
 });
@@ -148,12 +148,12 @@ That is three rules deep and none of them is worth remembering.
 
 | | |
 |---|---|
-| `Exec(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
+| `ExecLine(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way. It runs nothing: it was `Exec`, which beside the `Exec` that runs a program read as a verb |
 
 It is the whole of the answer, and what a program should use.
 
 ```js
-Desktop.Entries.Exec(["/opt/My App/run", "--open", "100%"])
+Desktop.Entries.ExecLine(["/opt/My App/run", "--open", "100%"])
 // "\"/opt/My App/run\" \"--open\" \"100%%\""
 ```
 
@@ -193,7 +193,7 @@ second file in a folder the user opens.
 | `OpenFile(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about; so is any file under a `main`, which has no desktop in either host |
 
 ```js
-Desktop.OpenFile(File.Join(Application.DataDirectory, "report.pdf"));
+Desktop.OpenFile(Path.Join(Application.DataDirectory, "report.pdf"));
 ```
 
 It reads nothing and answers nothing about the file: what opens it, and whether

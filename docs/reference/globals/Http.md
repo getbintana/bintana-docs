@@ -193,7 +193,7 @@ arrives**, one block in memory whatever its size, on `Get`, `Request` and their
 
 ```js
 Http.Get(url, {
-    SaveTo:   File.Join(dir, "debian.iso"),
+    SaveTo:   Path.Join(dir, "debian.iso"),
     Progress: (received, total) => this.Bar.Value = received * 100 / total,
 }, (r) => this.Done.Text = `${r.Length} bytes in ${r.Saved}`,
    (e) => this.Done.Text = e.Message);

@@ -283,7 +283,7 @@ function Main() {
             { Kind: "Field", Field: "@Page", X: 0, Y: 0 } ] },
     };
     d.Data = rows;
-    d.SavePdf(File.Join(Environment.Get("HOME"), "incidents.pdf"));
+    d.SavePdf(Path.Join(Environment.Get("HOME"), "incidents.pdf"));
 }
 ```
 

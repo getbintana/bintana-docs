@@ -94,7 +94,7 @@ ordinary line, so a script can still answer it.
 
 ```js
 for (let i = 0; i < files.length; i++) {
-    Console.Status(`${i + 1} of ${files.length}: ${File.Name(files[i])}`);
+    Console.Status(`${i + 1} of ${files.length}: ${Path.Name(files[i])}`);
     work(files[i]);
 }
 Console.Status();

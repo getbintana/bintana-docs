@@ -553,7 +553,7 @@ Desktop.Entries.Installed()            // ids, sorted
 Desktop.Entries.Read(id)               // the entry as data, or null
 Desktop.Entries.Install(id, entry)     // writes Directory/<id>.desktop, atomically
 Desktop.Entries.Uninstall(id)          // removes it; false when it was not there
-Desktop.Entries.Exec(argv)             // the Exec= value for that command
+Desktop.Entries.ExecLine(argv)         // the Exec= value for that command
 ```
 
 **The directories are GLib's answer and not a guess**: `g_get_user_data_dir` and
@@ -580,7 +580,7 @@ that would leave the user with a menu item that is not there and nothing to read
 The write goes through `g_file_set_contents`, the same temporary-and-rename
 promise `File.Save` makes.
 
-**`Exec(argv)` is a verb because the string is three escaping rules deep.** The
+**`ExecLine(argv)` is a verb because the string is three escaping rules deep.** The
 desktop entry's own quoting (double quotes; `"`, `` ` ``, `$`, `\` escaped inside
 them; `%` doubled as the field-code marker) sits on top of the key file's
 escaping, which doubles the backslashes again in the file. Measured against
@@ -912,16 +912,6 @@ callbacks. See [`Tray`](reference/globals/Tray.md).
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null` when there is no such file |
 | `Watch(path, callback)` | `callback(event, path)` when it changes underneath; answers something with `Stop()` |
-| `Join(a, b, ...)` | builds a path with the platform separator |
-| `Absolute(path)` | resolves against the current directory |
-| `IsAbsolute(path)` | whether the path stands on its own, by the platform's rule (`/x`, `C:\x`, `C:/x`, a UNC share) rather than a leading slash; `C:` and `C:x` are drive-relative |
-| `Within(path, root)` | whether `path` is `root` or under it, by whole components |
-| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform, or the path unchanged when there is no relative spelling |
-| `Name(path)` | the basename: `/a/b/c.js` → `c.js` |
-| `Directory(path)` | the dirname: `/a/b/c.js` → `/a/b` |
-| `Extension(path)` | `js`, without the dot, `""` if none |
-| `IsExtension(path, ext)` | whether the name ends in that extension, case-insensitively |
-| `BaseName(path)` | the basename without the extension: `c` |
 
 **`Info` is one `g_file_query_info` for five answers**, and the two that are not
 obvious are the ones worth having. `Type` is the content type — `"image/png"`,
@@ -1082,6 +1072,27 @@ line and column instead of printing to stderr. Validation is the caller's
 `Xml.Schema`, and it is held to the same negatives: a schema that would fetch
 another document is refused. HTML is not XML and is not this. XPath and
 streaming are deferred with their triggers named in the plan.
+
+## Path
+
+The arithmetic on a path, with nothing asked of the disk — `GLib`'s
+`g_build_filename`, `g_path_get_basename` and `g_path_get_dirname`, and `GFile`'s
+canonical bytes for `Within` and `Relative`. These were `File`'s members until
+the second audit of the language (2026-12-01), and `File.Join` refuses with
+`Path.Join`.
+
+| | |
+|---|---|
+| `Join(a, b, ...)` | builds a path with the platform separator |
+| `Absolute(path)` | resolves against the current directory |
+| `IsAbsolute(path)` | whether the path stands on its own, by the platform's rule (`/x`, `C:\x`, `C:/x`, a UNC share) rather than a leading slash; `C:` and `C:x` are drive-relative |
+| `Within(path, root)` | whether `path` is `root` or under it, by whole components |
+| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform, or the path unchanged when there is no relative spelling |
+| `Name(path)` | the basename: `/a/b/c.js` → `c.js` |
+| `Parent(path)` | the dirname: `/a/b/c.js` → `/a/b` |
+| `Extension(path)` | `js`, without the dot, `""` if none |
+| `IsExtension(path, ext)` | whether the name ends in that extension, case-insensitively |
+| `Stem(path)` | the basename without the extension: `c` |
 
 ## Directory
 
@@ -1380,7 +1391,7 @@ That turns N children in a row into a `for` loop with nothing new in it:
 
 ```js
 for (const cat of catalogues) {
-    const r = Exec.Wait(["msgmerge", "--update", "--quiet", File.Join(dir, cat), pot]);
+    const r = Exec.Wait(["msgmerge", "--update", "--quiet", Path.Join(dir, cat), pot]);
     if (r.ExitCode === 0) done.push(cat);
 }
 ```
@@ -1605,7 +1616,7 @@ as everywhere.
 
 ## Dialog
 
-- `Dialog.SelectFolder(title, [options], callback)`
+- `Dialog.OpenFolder(title, [options], callback)`
 - `Dialog.OpenFile(title, [options], callback)`
 - `Dialog.OpenFiles(title, [options], callback)` — several at once; the callback is handed an array of paths
 - `Dialog.SaveFile(title, [options], callback)`

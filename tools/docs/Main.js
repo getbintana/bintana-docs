@@ -8,13 +8,13 @@
 function Main() {
     const args  = Application.Arguments;
     const check = args.includes("--check");
-    const root  = args.find((a) => !a.startsWith("--")) || File.Parent(File.Parent(Application.Directory));
+    const root  = args.find((a) => !a.startsWith("--")) || Path.Parent(Path.Parent(Application.Directory));
     const pages = docRows(root);
     const names = Dictionary.Keys(pages);
 
     for (const page of names) {
         if (check) Console.WriteLine(`${page}: rows out of date`);
-        else { File.Save(File.Join(root, page), pages[page]); Console.WriteLine(`${page}: written`); }
+        else { File.Save(Path.Join(root, page), pages[page]); Console.WriteLine(`${page}: written`); }
     }
     if (!names.length) Console.WriteLine("docs: every row says what the code says");
     Application.Quit(check && names.length ? 1 : 0);

@@ -160,7 +160,8 @@ members, twice — once in its summary and once where it is explained.
 | [Drawing](globals/Drawing.md) | a painter over a PNG or a PDF, with no control and no display |
 | [Environment](globals/Environment.md) | the context the program was started in |
 | [Exec](globals/Exec.md) | running another program, and reading what it prints |
-| [File](globals/File.md) | reading and writing files, and the names of the paths they live at |
+| [File](globals/File.md) | reading and writing files, and asking about them |
+| [Path](globals/Path.md) | joining a path, its name, its folder, its extension — no disk asked |
 | [Gzip](globals/Gzip.md) | compressing and decompressing, in memory or file to file |
 | [Zlib](globals/Zlib.md) | zlib framing and raw DEFLATE, which are not gzip |
 | [Hash](globals/Hash.md) | a checksum, of a string or of a file |

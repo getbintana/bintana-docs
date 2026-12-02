@@ -77,9 +77,9 @@ goes by what it is:
 
 | what | where | |
 |---|---|---|
-| a file the project brings — an image, a template, reference data | `File.Join(Application.Directory, "…")` | travels with the program |
-| what the program makes and keeps — a database, a saved document | `File.Join(Application.DataDirectory, "…")` | `~/.local/share/<id>`, `%LOCALAPPDATA%\<id>` on Windows |
-| what can be made again — thumbnails, a downloaded copy | `File.Join(Application.CacheDirectory, "…")` | a backup skips it |
+| a file the project brings — an image, a template, reference data | `Path.Join(Application.Directory, "…")` | travels with the program |
+| what the program makes and keeps — a database, a saved document | `Path.Join(Application.DataDirectory, "…")` | `~/.local/share/<id>`, `%LOCALAPPDATA%\<id>` on Windows |
+| what can be made again — thumbnails, a downloaded copy | `Path.Join(Application.CacheDirectory, "…")` | a backup skips it |
 | a setting a person chose | `Settings.Set(…)` | in `Application.ConfigDirectory` |
 
 **Never a bare relative path.** `Database.Sqlite("clients.db")` is relative to
@@ -103,13 +103,13 @@ folder of its own, and choose by whether the program changes it:
 ```js
 /* Reference data the program only reads: in place, so an update brings the
  * new one. */
-const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+const prices = Database.Sqlite(Path.Join(Application.Directory, "data", "prices.db"));
 
 /* A starting copy the program then changes: copied the first time, and the
  * copy is the one it writes. The installed one is never written. */
-const mine = File.Join(Application.DataDirectory, "clients.db");
+const mine = Path.Join(Application.DataDirectory, "clients.db");
 if (!File.Exists(mine))
-    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+    File.Copy(Path.Join(Application.Directory, "data", "clients.db"), mine);
 const db = Database.Sqlite(mine);
 ```
 

@@ -17,7 +17,7 @@ with `uses`.
 ```
 
 ```js
-this.Doc.Load(File.Join(Application.Directory, "Guide.md"));
+this.Doc.Load(Path.Join(Application.Directory, "Guide.md"));
 for (const h of this.Doc.Headings) this.Contents.Add(h.Text);
 ```
 

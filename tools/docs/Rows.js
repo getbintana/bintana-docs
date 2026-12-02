@@ -26,7 +26,7 @@
 /* The manifest. `BINTANA_API` points a check at a file built from the runtime
  * in the same run; otherwise it is the one fetched for the pinned ref. */
 function docApi(root) {
-    const path = Environment.Get("BINTANA_API") || File.Join(root, "api.json");
+    const path = Environment.Get("BINTANA_API") || Path.Join(root, "api.json");
     return File.LoadJson(path);
 }
 
@@ -96,15 +96,15 @@ function docIndex(root) {
 function docPages(root, index) {
     const pages = ["docs/llm/controls.md", "docs/llm/library.md", "docs/llm/forms.md"];
     for (const lib of index.libraries)
-        if (File.Exists(File.Join(root, `docs/llm/${lib}.md`)))
+        if (File.Exists(Path.Join(root, `docs/llm/${lib}.md`)))
             pages.push(`docs/llm/${lib}.md`);
     /* A page's name is a repository path and is always spelt with `/`, while
      * `Directory.Files` joins with the platform's separator -- so on Windows
      * every key came back backslashed, `docRelative` split it as one component
      * and counted the `..` wrong: every row carrying a link read as stale, and
-     * `tools/docs` would have written the wrong links into it. `File.Join`
+     * `tools/docs` would have written the wrong links into it. `Path.Join`
      * takes a forward-slash page back on either platform. */
-    for (const p of Directory.Files(File.Join(root, "docs/reference"),
+    for (const p of Directory.Files(Path.Join(root, "docs/reference"),
                                     { Pattern: "*.md", Recursive: true }).sort())
         pages.push(p.slice(root.length + 1).replace(/\\/g, "/"));
     return pages;
@@ -114,7 +114,7 @@ function docPages(root, index) {
  * the heading's first word on the compact pages, the file's name on a long
  * one, and the few pages that document more than one thing between them. */
 function docOwners(page, section) {
-    const base = File.Stem(page);
+    const base = Path.Stem(page);
     const sec  = (section || "").split(" —")[0].split(":")[0].trim();
     if (page.endsWith("llm/controls.md"))
         return sec && sec !== "The classes" ? [sec.split(" ")[0]] : ["Widget"];
@@ -154,7 +154,7 @@ function docRelative(target, fromDir) {
  * same text lands in pages in different directories; each page gets them
  * relative to itself, and a link to a place in the page it is on is `#…`. */
 function docLinks(text, page) {
-    const dir = File.Parent(page);
+    const dir = Path.Parent(page);
     return text.replace(/\[([^\]]*)\]\((docs\/[^)#\s]+)(#[^)\s]*)?\)/g, (all, label, path, anchor) => {
         if (path === page && anchor) return `[${label}](${anchor})`;
         return `[${label}](${docRelative(path, dir)}${anchor || ""})`;
@@ -205,7 +205,7 @@ function docRows(root) {
 
     const out = {};
     for (const page of docPages(root, index)) {
-        const path = File.Join(root, page);
+        const path = Path.Join(root, page);
         const text = File.Load(path);
         const lines = text.split("\n");
         let section = null, changed = false;

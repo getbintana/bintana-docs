@@ -3066,7 +3066,7 @@ the project and `<id>.json` pointing at all of them.
 opened *Application info* has none, and a package is described by it. The
 sentence comes before any folder is chosen and *Application info* opens --
 the same order *Windows installer…* uses for a missing id. With one, it asks
-`Dialog.SelectFolder` -- opening beside the project, so choosing the projects
+`Dialog.OpenFolder` -- opening beside the project, so choosing the projects
 folder does not drop four files among the projects -- and `writePackage(folder)`
 is the half with no dialog: it calls
 `Package.Write(project, folder/<name>-flatpak)` and shows the refusal as a
@@ -3077,7 +3077,7 @@ A Toast says where the build context went; if the IDE is elsewhere when it
 ends, a desktop notification does, and a click brings the IDE back. On success
 the Output carries the manifest and, under it, `flatpak-builder <manifest>`,
 ready to copy. `tests/ide`'s `export` phase
-replaces `Metainfo.find`, `Dialog.SelectFolder`, `Package.Write` and
+replaces `Metainfo.find`, `Dialog.OpenFolder`, `Package.Write` and
 `Message.Info` to assert the door without application info, the folder
 suggested, the project's absolute path, the output path and the command; the
 files themselves are `tests/pack`'s. The output is input:
@@ -3139,7 +3139,7 @@ name, which is what somebody typed.
 its own — double quotes; `"`, `` ` ``, `$` and `\` escaped inside them; `%`
 doubled, because it is the format's field-code marker — and all of it sits on top
 of the key file's escaping, which doubles the backslashes again in the file.
-`Desktop.Entries.Exec(argv)` is the whole of it; `tests/widgets` installs an
+`Desktop.Entries.ExecLine(argv)` is the whole of it; `tests/widgets` installs an
 entry built with it, launches it through `gio` — a real `GDesktopAppInfo`, the
 same road a menu takes — and reads the arguments back, a space, a percent, a
 quote, a dollar, a backslash and an accent included.

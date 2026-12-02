@@ -253,12 +253,12 @@ named is the handler's whole job, and raising the window is not.
 ```js
 Application.OnSecondInstance = (args, directory) => {
     for (const path of args)
-        this.Open(path.startsWith("/") ? path : File.Join(directory, path));
+        this.Open(path.startsWith("/") ? path : Path.Join(directory, path));
 };
 ```
 
-`File.Join(directory, "/etc/x")` is `directory/etc/x`, **not** `/etc/x`, so an absolute
-path has to be told apart first, as above; and `File.Absolute` resolves against the
+`Path.Join(directory, "/etc/x")` is `directory/etc/x`, **not** `/etc/x`, so an absolute
+path has to be told apart first, as above; and `Path.Absolute` resolves against the
 *first* instance's working directory, which is not where the second run was typed.
 
 **The `"id"` in `project.btp` is the name the instances find each other by**, on
@@ -340,7 +340,7 @@ checked the same as in a window -- a mistake shows up in a console tool too.
 - **An About box shows the runtime's version.** `RuntimeVersion` is not
   `Version`.
 - **A relative path found nothing.** It resolved against the *working directory*,
-  which is where the program was started from; `File.Join(Application.Directory,
+  which is where the program was started from; `Path.Join(Application.Directory,
   …)` is what a project's own file wants.
 - **Settings ended up in the project.** `ConfigDirectory`.
 - **A cache of thumbnails or downloads is backed up with the data.** `CacheDirectory`: what can be made again goes there, and a person short of space deletes it whole.

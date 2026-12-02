@@ -20,7 +20,7 @@
 "use strict";
 
 function Main() {
-    const root = Application.Arguments[0] || File.Parent(Application.Directory);
+    const root = Application.Arguments[0] || Path.Parent(Application.Directory);
     const problems = [];
 
     let api = null;
@@ -114,7 +114,7 @@ function memberRow(name, kind, fields) {
  * the old one made from the C tables, read out of the manifest.
  */
 function checkMembers(root, api, problems) {
-    const path = File.Join(root, "docs/llm/controls.md");
+    const path = Path.Join(root, "docs/llm/controls.md");
     const text = File.Load(path);
     let   counted = 0;
 
@@ -142,7 +142,7 @@ function checkMembers(root, api, problems) {
 }
 
 function checkEvents(root, api, problems) {
-    const text  = File.Load(File.Join(root, "docs/llm/controls.md"));
+    const text  = File.Load(Path.Join(root, "docs/llm/controls.md"));
     const arity = eventArities(api);
     let   counted = 0;
 
@@ -174,7 +174,7 @@ function checkLibraries(root, index, problems) {
     let counted = 0;
 
     for (const name of index.libraries) {
-        const path = File.Join(root, `docs/llm/${name}.md`);
+        const path = Path.Join(root, `docs/llm/${name}.md`);
         if (!File.Exists(path)) {
             problems.push(`library ${name} has no reference at docs/llm/${name}.md`);
             continue;
@@ -295,7 +295,7 @@ function checkGlobals(root, index, problems) {
     const sectionsOf = (file) => {
         if (sections[file])
             return sections[file];
-        const text  = File.Load(File.Join(root, file));
+        const text  = File.Load(Path.Join(root, file));
         const out   = {};
         const heads = new Regex("^## (.+)$", { Multiline: true }).Matches(text);
 
@@ -348,7 +348,7 @@ function checkGlobals(root, index, problems) {
  * class declares; what it inherits is its base's page.
  */
 function checkReference(root, index, problems) {
-    const dir = File.Join(root, "docs/reference/widgets");
+    const dir = Path.Join(root, "docs/reference/widgets");
     if (!File.IsDir(dir))
         return { checked: 0, pages: 0, missing: 0 };
 
@@ -362,7 +362,7 @@ function checkReference(root, index, problems) {
         if (w.Members.length) seen[w.Name] = true;
 
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.Stem(path);
+        const name = Path.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -466,6 +466,7 @@ const GLOBAL_PAGE_OWNERS = {
     Drawing:     ["Drawing"],
     Environment: ["Environment"],
     File:        ["File"],
+    Path:        ["Path"],
     Gzip:        ["Gzip"],
     Zlib:        ["Zlib"],
     Hash:        ["Hash"],
@@ -497,7 +498,7 @@ const GLOBAL_PAGE_OWNERS = {
 };
 
 function checkGlobalPages(root, index, problems) {
-    const dir = File.Join(root, "docs/reference/globals");
+    const dir = Path.Join(root, "docs/reference/globals");
     if (!File.IsDir(dir))
         return { checked: 0, pages: 0 };
 
@@ -507,7 +508,7 @@ function checkGlobalPages(root, index, problems) {
     for (const t of index.api.Types)   known[t.Name] = true;
 
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.Stem(path);
+        const name = Path.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -548,7 +549,7 @@ function checkGlobalPages(root, index, problems) {
 }
 
 function checkLibraryPages(root, index, problems) {
-    const dir = File.Join(root, "docs/reference/libraries");
+    const dir = Path.Join(root, "docs/reference/libraries");
     if (!File.IsDir(dir))
         return { checked: 0, pages: 0, missing: 0 };
 
@@ -563,7 +564,7 @@ function checkLibraryPages(root, index, problems) {
 
     let checked = 0, pages = 0, counted = 0;
     for (const path of Directory.Files(dir, "*.md")) {
-        const name = File.Stem(path);
+        const name = Path.Stem(path);
         if (name === "README")
             continue;
         pages++;
@@ -628,7 +629,7 @@ const BINTANA_LINK = /^https:\/\/github\.com\/getbintana\/bintana\/(?:blob|tree)
 
 function checkLinks(root, problems) {
     const files = Directory.Files(root, { Pattern: "*.md" });
-    for (const f of Directory.Files(File.Join(root, "docs"),
+    for (const f of Directory.Files(Path.Join(root, "docs"),
                                     { Pattern: "*.md", Recursive: true }))
         files.push(f);
 
@@ -652,16 +653,16 @@ function checkLinks(root, problems) {
                 if (!src)
                     continue;               /* nothing to check it against */
                 checked++;
-                if (!File.Exists(File.Join(src, at[1].split("#")[0])))
-                    problems.push(`${File.Relative(file, root)}: ${
+                if (!File.Exists(Path.Join(src, at[1].split("#")[0])))
+                    problems.push(`${Path.Relative(file, root)}: ${
                                   m.Group(2)} is not in the checkout at BINTANA_SRC`);
                 continue;
             }
 
-            const target = File.Absolute(File.Join(File.Parent(file), href));
+            const target = Path.Absolute(Path.Join(Path.Parent(file), href));
             checked++;
             if (!File.Exists(target))
-                problems.push(`${File.Relative(file, root)}: ${href} does not land`);
+                problems.push(`${Path.Relative(file, root)}: ${href} does not land`);
         }
     }
     return { links, checked, pages };

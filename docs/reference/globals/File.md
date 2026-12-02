@@ -1,6 +1,8 @@
 # File
 
-Reading and writing files, and the names of the paths they live at.
+Reading and writing files, and asking about them. The arithmetic on a path —
+joining, its name, its folder, its extension — asks nothing of the disk and is
+[`Path`](Path.md).
 
 Everything here is **synchronous**, and that is a decision rather than an
 oversight: a desktop application reads a project's files, a note, a settings file
@@ -45,21 +47,6 @@ with `[object Object]`, and is now a refusal that says so.
 | `Rename(from, to)` | also moves; refuses to clobber | [moving and removing](#moving-and-removing) |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder | [moving and removing](#moving-and-removing) |
 | `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` | [watching](#watching) |
-
-**Paths, as text**
-
-| | | |
-|---|---|---|
-| `Absolute(path)` | the path resolved against the working directory | [paths](#paths) |
-| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension | [paths](#paths) |
-| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in | [paths](#paths) |
-| `Extension(path)` | `js` — no dot, `""` when there is none | [paths](#paths) |
-| `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash | [paths](#paths) |
-| `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively** | [paths](#paths) |
-| `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised** | [paths](#paths) |
-| `Name(path)` | `/a/b/c.js` → `c.js` | [paths](#paths) |
-| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself | [paths](#paths) |
-| `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` | [paths](#paths) |
 
 ## Text
 
@@ -158,51 +145,6 @@ Handing a file to the program the desktop opens it with is
 [`Desktop.OpenFile`](Desktop.md#opening-a-file): it reads nothing, so it is not
 a verb of this object. It was `File.Open` in earlier releases.
 
-## Paths
-
-| | |
-|---|---|
-| `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised**: `.` and `..` are worked out by the letters, so `Join(root, "../../etc/x")` answers `/etc/x` -- a name that is data cannot hide where it leads. Whether it is still inside is `Within(path, root)`. It **concatenates**: a piece that is itself absolute does not replace the ones before it, so ask `IsAbsolute(path)` when a path may already stand on its own. A relative path keeps the `..` it cannot climb out of; nothing is asked of the disk, so `..` after a link goes back up the name |
-| `Absolute(path)` | the path resolved against the working directory |
-| `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
-| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
-| `Name(path)` | `/a/b/c.js` → `c.js` |
-| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension. Was `File.BaseName`, which everywhere else is the name *with* it |
-| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in. Was `File.Directory`, which read as the `Directory` global |
-| `Extension(path)` | `js` — no dot, `""` when there is none |
-| `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
-| `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively**. `"js"` and `".js"` are both taken, and a suffix like `"tar.gz"` is refused: the extension is what [`Extension`](#paths) answers, which stops at the last dot |
-
-These are **string** operations and touch no disk: they answer about a path that
-need not exist.
-
-`IsAbsolute` is the platform's question and not a prefix test, which is why it
-exists: a program that writes `startsWith("/")` answers no for every `C:\...`
-path on Windows. It is also what to ask before `Join`, because **`Join`
-concatenates and does not replace**: `Join("C:\proj", "C:\pics\a.png")` is
-`C:\proj\C:\pics\a.png`, and a caller that meant the second path whole wants
-`IsAbsolute` first. A path that arrives from a document, a settings file or a
-command line may be either.
-
-`Within` and `Relative` are the pair a program that shows a tree needs, and they
-are the question and the spelling — the same bargain as
-[`HasCommand`](Application.md) and [`Exec`](Exec.md). **A path is components and
-not a prefix**: `/home/u/proj2` starts with `/home/u/proj` and is not inside it,
-and a hand-written `startsWith(root + "/")` gets the rest right only by luck.
-`.` and `..`, `//` and a trailing slash are settled on the way in, and what is
-compared is the canonical bytes — `GFile`'s own rule, on every platform. A file
-that is not under the root has no relative spelling, so `Relative` answers the
-path it was given — which is what a tree that lists files from inside *and*
-outside the project wants; ask `Within` first when the two have to be told
-apart. **A relative spelling is written with `/` on every platform**, Windows
-included: it is a name inside a tree — what `sources` lists and what a tree
-keys its rows by — and Windows takes `/` in any path, so the same project gets
-the same names everywhere.
-
-`IsExtension` folds the case because the question almost every caller has is
-case-insensitive, and `Extension` answers the case that was on disk. It is what
-`File.Extension(f).toLowerCase() === "js"` was written for, 43 times.
-
 ## What goes wrong
 
 - **`Load` threw and the program stopped.** That is the design: a file that
@@ -217,17 +159,9 @@ case-insensitive, and `Extension` answers the case that was on disk. It is what
 - **A watch fired twice for one save.** Editors write and rename; both settle
   into `"Changed"`, but a handler still has to be idempotent.
 - **`Info` answered `null`.** Nothing is there.
-- **A file from outside the project was shown as if it were inside it.** A
-  prefix test says yes to `/home/u/proj2` for a root of `/home/u/proj`;
-  `File.Within` is the question and `File.Relative` is the name.
-- **An absolute picture was joined onto the project.** A report element named
-  `C:\pics\a.png` and the library's `startsWith("/")` test said *relative*, so
-  the path became `<project>\C:\pics\a.png` and the PDF was never written.
-  `File.IsAbsolute` is the question, and the answer is the platform's: on
-  Windows a drive path and a UNC share are absolute, `C:` and `C:x` are not.
 
 ## See also
 
-[`Directory`](Directory.md) · [`Bytes`](Bytes.md) · [`Hash`](Hash.md) ·
+[`Directory`](Directory.md) · [`Path`](Path.md) · [`Bytes`](Bytes.md) · [`Hash`](Hash.md) ·
 [`Dialog`](Dialog.md), for asking the user which file ·
 [`Settings`](Settings.md), for what an application remembers

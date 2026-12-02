@@ -100,7 +100,7 @@ of them.
 | | |
 |---|---|
 | `Directory` | `DataDirectory/applications`, created on first use. Write an entry there and the desktop's menu offers it; there is nothing to register and no index to update |
-| `Exec(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
+| `ExecLine(argv)` | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way. It runs nothing: it was `Exec`, which beside the `Exec` that runs a program read as a verb |
 | `Installed()` | the ids in `Directory`, sorted, `.desktop` removed. Only this user's: a system entry is never listed, and asking whether an entry is installed is one `includes` on this |
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
 | `Install(id, entry)` | writes `Directory/<id>.desktop` and answers the path. Atomic — a temporary beside it, renamed over — so a failure leaves whatever was there |
@@ -111,7 +111,7 @@ An id is the file's name without `.desktop` — letters, digits, `-`, `_` and `.
 — and an entry is the file as data, group by group:
 
 ```js
-const exec = Desktop.Entries.Exec([Application.Executable, Application.Directory]);
+const exec = Desktop.Entries.ExecLine([Application.Executable, Application.Directory]);
 
 Desktop.Entries.Install("hello", {
     "Desktop Entry": {
@@ -135,7 +135,7 @@ find by looking at a menu that has nothing in it. Values must be text.
 **The `Exec` string is not the shell's.** It is the desktop entry format's own
 quoting, and it sits on top of the key file's escaping — an argument with a
 space, a `"`, a `$`, a `` ` ``, a `\` or a `%` in it is exactly the case that
-cannot be written by hand. `Desktop.Entries.Exec(argv)` is the whole of the
+cannot be written by hand. `Desktop.Entries.ExecLine(argv)` is the whole of the
 answer, and what a program should use.
 
 ## Message
@@ -541,23 +541,6 @@ made a folder called `undefined`. The one exception is the question:
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber. A `Cancellable` last stops a large copy part way |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null`. `.Type` is a content type you can test (`"image/png"`), `.Icon` is the name the desktop draws for that kind of file, and `.Modified` is a real `Date`, to the millisecond. Where the platform has no shared MIME database, the common media types are answered from the extension instead of a bare `.pdf`. A `Cancellable` last ends a query that is stuck, and throws rather than answering `null` |
 | `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
-| `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised**: `.` and `..` are worked out by the letters, so `Join(root, "../../etc/x")` answers `/etc/x` -- a name that is data cannot hide where it leads. Whether it is still inside is `Within(path, root)`. It **concatenates**: a piece that is itself absolute does not replace the ones before it, so ask `IsAbsolute(path)` when a path may already stand on its own. A relative path keeps the `..` it cannot climb out of; nothing is asked of the disk, so `..` after a link goes back up the name |
-| `Absolute(path)` | the path resolved against the working directory |
-| `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
-| `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
-| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
-| `Name(path)` | `/a/b/c.js` → `c.js` |
-| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in. Was `File.Directory`, which read as the `Directory` global |
-| `Extension(path)` | `js` — no dot, `""` when there is none |
-| `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively**. `"js"` and `".js"` are both taken, and a suffix like `"tar.gz"` is refused: the extension is what [`Extension`](../reference/globals/File.md#paths) answers, which stops at the last dot |
-| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension. Was `File.BaseName`, which everywhere else is the name *with* it |
-
-`Within` and `Relative` are **lexical** and touch no disk, and they are the pair
-`HasCommand`/`Exec` are: the question, and the spelling. The one thing they get
-right that a hand-written prefix test does not is that a path is components:
-`/home/u/proj2` starts with `/home/u/proj` and is not inside it. `.`, `..`, `//`
-and a trailing slash are settled on the way in, and what is compared is the
-canonical bytes -- `GFile`'s own rule, on every platform.
 
 **`Trash` is what *Delete* usually should mean.** A program that offers Delete
 and means `unlink` is harsher than the desktop it runs on — and one that offers
@@ -576,6 +559,41 @@ be stopped from inside its own callback.
 
 Text is UTF-8 throughout, which is why `Copy` exists: `Save(to, Load(from))` is
 right for source and destroys a PNG.
+
+## Path
+
+The arithmetic on a path, which **asks nothing of the disk**: what reads, writes
+or asks about a file is [`File`](#file), and what is in a folder is
+[`Directory`](#directory). These were `File`'s in earlier releases, and `File.Join`
+refuses with `Path.Join`.
+
+```js
+const config = Path.Join(Application.Directory, "data", "config.json");
+Path.Name(config);       // "config.json"
+Path.Stem(config);       // "config"
+Path.Extension(config);  // "json"
+Path.Parent(config);     // ".../data"
+```
+
+| | |
+|---|---|
+| `Join(a, b, …)` | one path out of pieces, with the separator the platform uses, **and normalised**: `.` and `..` are worked out by the letters, so `Join(root, "../../etc/x")` answers `/etc/x` -- a name that is data cannot hide where it leads. Whether it is still inside is `Within(path, root)`. It **concatenates**: a piece that is itself absolute does not replace the ones before it, so ask `IsAbsolute(path)` when a path may already stand on its own. A relative path keeps the `..` it cannot climb out of; nothing is asked of the disk, so `..` after a link goes back up the name |
+| `Absolute(path)` | the path resolved against the working directory |
+| `IsAbsolute(path)` | whether the path stands on its own, by the **platform's** rule and not by a leading slash: `/x` on POSIX; `C:\x`, `C:/x` and a UNC share on Windows, where `C:` and `C:x` are drive-relative. Purely lexical, so a path that does not exist yet answers like any other |
+| `Within(path, root)` | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
+| `Relative(path, root)` | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Name(path)` | `/a/b/c.js` → `c.js` |
+| `Parent(path)` | `/a/b/c.js` → `/a/b`: the folder the path is in. Was `File.Parent`, and before it `File.Directory`, which read as the `Directory` global |
+| `Extension(path)` | `js` — no dot, `""` when there is none |
+| `IsExtension(path, ext)` | whether the name ends in that extension, **case-insensitively**. `"js"` and `".js"` are both taken, and a suffix like `"tar.gz"` is refused: the extension is what [`Extension`](../reference/globals/Path.md) answers, which stops at the last dot |
+| `Stem(path)` | `/a/b/c.js` → `c`: the name without its extension. Was `File.Stem`, and before it `File.BaseName`, which everywhere else is the name *with* it |
+
+`Within` and `Relative` are **lexical** and touch no disk, and they are the pair
+`HasCommand`/`Exec` are: the question, and the spelling. The one thing they get
+right that a hand-written prefix test does not is that a path is components:
+`/home/u/proj2` starts with `/home/u/proj` and is not inside it. `.`, `..`, `//`
+and a trailing slash are settled on the way in, and what is compared is the
+canonical bytes -- `GFile`'s own rule, on every platform.
 
 ## Xml
 
@@ -1136,7 +1154,7 @@ as everywhere.
 - `Dialog.OpenFile(title, [options], callback)`
 - `Dialog.OpenFiles(title, [options], callback)` — several at once; the callback is handed an array of paths
 - `Dialog.SaveFile(title, [options], callback)`
-- `Dialog.SelectFolder(title, [options], callback)`
+- `Dialog.OpenFolder(title, [options], callback)`
 - `Dialog.Color(title, [options], callback)`
 - `Dialog.Font(title, [options], callback)`
 

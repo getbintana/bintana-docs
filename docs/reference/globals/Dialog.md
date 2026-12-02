@@ -12,7 +12,7 @@ own choosers.
 | `OpenFile(title, [options], callback)` | the file chooser, for something that exists | [a file or a folder](#a-file-or-a-folder) |
 | `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels | [a file or a folder](#a-file-or-a-folder) |
 | `SaveFile(title, [options], callback)` | the same, for somewhere to write | [a file or a folder](#a-file-or-a-folder) |
-| `SelectFolder(title, [options], callback)` | for a directory | [a file or a folder](#a-file-or-a-folder) |
+| `OpenFolder(title, [options], callback)` | for a directory | [a file or a folder](#a-file-or-a-folder) |
 
 ## A file or a folder
 
@@ -21,7 +21,7 @@ own choosers.
 | `OpenFile(title, [options], callback)` | the file chooser, for something that exists |
 | `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels. The same options as `OpenFile` |
 | `SaveFile(title, [options], callback)` | the same, for somewhere to write |
-| `SelectFolder(title, [options], callback)` | for a directory |
+| `OpenFolder(title, [options], callback)` | for a directory. Was `SelectFolder`; the four choosers are named as the desktop names them: `OpenFile`, `OpenFiles`, `SaveFile`, `OpenFolder` |
 
 | Option | |
 |---|---|
