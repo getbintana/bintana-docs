@@ -156,7 +156,7 @@ function docRelative(target, fromDir) {
 function docLinks(text, page) {
     const dir = Path.Parent(page);
     return new Regex(/\[([^\]]*)\]\((docs\/[^)#\s]+)(#[^)\s]*)?\)/).Replace(text, (m) => {
-        const label = m.Groups[1], path = m.Groups[2], anchor = m.Groups[3];
+        const label = m.Group(1), path = m.Group(2), anchor = m.Group(3);
         if (path === page && anchor) return `[${label}](${anchor})`;
         return `[${label}](${docRelative(path, dir)}${anchor || ""})`;
     });
@@ -213,36 +213,36 @@ function docRows(root) {
 
         for (let i = 0; i < lines.length; i++) {
             const h = new Regex(/^##\s+(.*)/).Match(lines[i]);
-            if (h) { section = h.Groups[1].trim(); continue; }
+            if (h) { section = h.Group(1).trim(); continue; }
             const m = DOC_ROW.Match(lines[i]);
             if (!m) continue;
             /* A row naming two members is a sentence about both, and stays
              * the hand's. */
-            if (new Regex(/`\s*,\s*`/).IsMatch(m.Groups[1])) continue;
+            if (new Regex(/`\s*,\s*`/).IsMatch(m.Group(1))) continue;
 
-            let name = m.Groups[3], owners;
+            let name = m.Group(3), owners;
             const q = new Regex(/^((?:[A-Z]\w*\.)+)([A-Z]\w*)/).Match(name);
-            if (q) { owners = [q.Groups[1].slice(0, -1)]; name = q.Groups[2]; }
+            if (q) { owners = [q.Group(1).slice(0, -1)]; name = q.Group(2); }
             else {
                 const n = new Regex(/^([A-Z]\w*)/).Match(name);
                 if (!n) continue;
-                name = n.Groups[1];
+                name = n.Group(1);
                 owners = docOwners(page, section);
             }
 
             let doc = null;
             for (const o of owners) {
-                doc = m.Groups[2] ? eventDoc(o, name) : memberDoc(o, name, !!q);
+                doc = m.Group(2) ? eventDoc(o, name) : memberDoc(o, name, !!q);
                 if (doc) break;
             }
             if (!doc) continue;
 
-            const cells = new Regex(/(?<!\\)\|/).Split(m.Groups[4]);
+            const cells = new Regex(/(?<!\\)\|/).Split(m.Group(4));
             let row;
             if (cells.length === 1)
-                row = `${m.Groups[1]} ${docCell(docLinks(doc, page))} |`;
+                row = `${m.Group(1)} ${docCell(docLinks(doc, page))} |`;
             else if (cells.length === 2)
-                row = `${m.Groups[1]} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
+                row = `${m.Group(1)} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
             else continue;
 
             if (row !== lines[i]) { lines[i] = row; changed = true; }

@@ -424,7 +424,7 @@ because it names the idiom somebody arrives with:
 | `s.replace(/x/g, y)` | `new Regex(/x/).Replace(s, y)` |
 | `s.replace(/x/, y)` | `new Regex(/x/).Replace(s, y, 1)` |
 | `/x/.test(s)` | `new Regex(/x/).IsMatch(s)` |
-| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Groups[1]` |
+| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Group(1)` |
 | `Object.keys(o)` | `Dictionary.Keys(o)` |
 | `Object.keys(o \|\| {}).length` | `Dictionary.Count(o)` |
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
@@ -2675,7 +2675,7 @@ pair.IsMatch(text)                       // is there one
 pair.IsMatchAt(text, i)                  // one starting exactly at i
 const m = pair.Match(text);              // the first, or null
 m.Value; m.Index; m.Length;
-m.Group("key"); m.Group(1); m.Groups[0]  // by name or by number
+m.Group("key"); m.Group(1); m.GroupCount // by name or by number, and how many
 for (const m of pair.Matches(text)) …    // all of them, as a list
 pair.Replace(text, "${key}")             // every match, .NET's substitution
 pair.Split(text)
@@ -2697,8 +2697,8 @@ Regex.Escape(name)                       // a text as a literal in a pattern
 | On a Match | |
 |---|---|
 | `Value`, `Index`, `Length` | what was found and where |
-| `Groups` | numbered as .NET numbers them: `Groups[0]` is the whole match, so `Groups[1]` is the first parenthesis |
-| `Group(nameOrNumber)` | either kind of group through one door; `""` for one that is not there |
+| `Group(nameOrNumber)` | either kind of group through one door, numbered as .NET numbers them -- `Group(0)` is the whole match, `Group(1)` the first parenthesis; `""` for one that is not there |
+| `GroupCount` | how many numbered groups, the whole match included. `Groups`, an array beside `Group` that answered the numbered ones too, is gone and says so |
 
 | Option | |
 |---|---|

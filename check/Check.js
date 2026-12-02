@@ -656,7 +656,7 @@ function checkLinks(root, problems) {
                 if (!src)
                     continue;               /* nothing to check it against */
                 checked++;
-                if (!File.Exists(Path.Join(src, at.Groups[1].split("#")[0])))
+                if (!File.Exists(Path.Join(src, at.Group(1).split("#")[0])))
                     problems.push(`${Path.Relative(file, root)}: ${
                                   m.Group(2)} is not in the checkout at BINTANA_SRC`);
                 continue;

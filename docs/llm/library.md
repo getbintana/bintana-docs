@@ -2121,7 +2121,7 @@ const pair = new Regex("(?<key>\\w+)\\s*=\\s*(\\d+)");
 
 pair.IsMatch(text)
 const m = pair.Match(text);           // the first, or null
-m.Value; m.Index; m.Length; m.Group("key"); m.Group(1); m.Groups[0]
+m.Value; m.Index; m.Length; m.Group("key"); m.Group(1); m.Group(0)
 for (const m of pair.Matches(text)) …
 pair.Replace(text, "${key}")          // .NET substitution: $1, ${name}, $&, $$
 pair.Split(text)
@@ -2131,7 +2131,7 @@ Regex.Escape(name)                    // a name as a literal inside a pattern
 Options: `IgnoreCase`, `Multiline`, `Singleline`, `Unicode`,
 `IgnorePatternWhitespace`. `Replace` replaces **all** unless a `count` says how
 many. There is no `lastIndex`, so a `Regex` can be a `const`. A replacement
-function is handed **one argument, the `Match`** (a group is `m.Groups[1]`) and
+function is handed **one argument, the `Match`** (a group is `m.Group(1)`) and
 answers text or a number; `(m, g1) =>` is refused rather than writing
 `undefined` into the result.
 `IsMatchAt(text, index)` asks whether a match starts **exactly at** `index`
