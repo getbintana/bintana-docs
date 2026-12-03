@@ -6,6 +6,8 @@ A `GtkSourceView`, which is a `GtkTextView` that knows about programs. It is an
 [`Editor`](Editor.md) plus everything below, and it is what the IDE's own tabs
 are made of.
 
+![The SourceEditor control](assets/SourceEditor.png)
+
 ## Every member
 
 | | | |

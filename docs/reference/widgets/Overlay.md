@@ -7,6 +7,8 @@ video, a badge on a picture. It adds **no member of its own** to
 [`Container`](Container.md) — what it does is give three of `Container`'s and
 `Widget`'s a meaning of their own.
 
+![The Overlay control](assets/Overlay.png)
+
 ## Every member
 
 None of its own. What matters is what these mean **here**:

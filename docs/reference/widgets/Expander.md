@@ -8,6 +8,8 @@ it takes no room but its own caption; open, it is an ordinary container.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Expander control](assets/Expander.png)
+
 ## Every member
 
 | | | |

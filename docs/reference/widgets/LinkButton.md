@@ -9,6 +9,8 @@ behaves like one, and the desktop decides what opens.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The LinkButton control](assets/LinkButton.png)
+
 ## Every member
 
 | | | |

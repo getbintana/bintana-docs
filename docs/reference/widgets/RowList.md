@@ -13,6 +13,8 @@ It is a **`Container`**, so the rows go in with `Add(control)` and come out with
 [Widget](Widget.md) and [Container](Container.md) is on it too; what follows is
 what is its own.
 
+![The RowList control](assets/RowList.png)
+
 ## Every member
 
 Everything it has of its own, in one place. Each links to where it is explained;

@@ -9,6 +9,8 @@ in the way the rest of it.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The ComboBox control](assets/ComboBox.png)
+
 ## Every member
 
 | | | |

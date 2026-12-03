@@ -9,6 +9,8 @@ stands for.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The AspectFrame control](assets/AspectFrame.png)
+
 ## Every member
 
 | | | |

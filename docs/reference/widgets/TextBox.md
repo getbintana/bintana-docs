@@ -9,6 +9,8 @@ with paragraphs in it is a [`TextEditor`](TextEditor.md).
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The TextBox control](assets/TextBox.png)
+
 ## Every member
 
 **Properties**

@@ -10,6 +10,8 @@ It is an [`Editor`](Editor.md), and everything it can do is there. What is its
 own is what it **arrives as**: wrapping, in the theme's font, with no gutter and
 nothing highlighted.
 
+![The TextEditor control](assets/TextEditor.png)
+
 ## Every member
 
 | | | |

@@ -8,6 +8,8 @@ widens more fit on a line; as it narrows they re-flow. It scrolls itself.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Flow control](assets/Flow.png)
+
 ## Every member
 
 | | | |

@@ -12,6 +12,8 @@ control and a `Draw` handler. The two libraries that ship with the runtime —
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The DrawingArea control](assets/DrawingArea.png)
+
 ## Every member
 
 | | | |

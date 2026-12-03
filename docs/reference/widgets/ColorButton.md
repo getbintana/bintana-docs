@@ -9,6 +9,8 @@ a highlight the user picks. What comes back is exactly what
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The ColorButton control](assets/ColorButton.png)
+
 ## Every member
 
 | | | |

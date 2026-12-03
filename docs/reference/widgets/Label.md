@@ -9,6 +9,8 @@ its tail or is cut off, and which of those it does is this page.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Label control](assets/Label.png)
+
 ## Every member
 
 | | | |

@@ -9,6 +9,8 @@ makes it the one to reach for by default. It is a surface you draw controls on
 `Panel` arranged as a row with `Style: "toolbar"` holding `flat` buttons **is**
 the toolbar this widget set has, and one with a `Style: "card"` is the card.
 
+![The Panel control](assets/Panel.png)
+
 ## Every member
 
 None of its own. What it has is

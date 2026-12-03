@@ -8,6 +8,8 @@ feel, where the exact digits matter less than where it sits between two ends.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Slider control](assets/Slider.png)
+
 ## Every member
 
 | | | |

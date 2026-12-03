@@ -9,6 +9,8 @@ acts on the moment it is moved. It has **no caption** — the words beside it ar
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Switch control](assets/Switch.png)
+
 ## Every member
 
 | | | |

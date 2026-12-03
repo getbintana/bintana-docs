@@ -16,6 +16,20 @@ should start at [`bintana-llm`](https://github.com/getbintana/bintana-llm).
 | [docs/widgets.md](docs/widgets.md) | per-widget semantics: what each control is made of in GTK, and the behaviour a table cannot state |
 | [docs/resources.md](docs/resources.md) | text as a resource: prose properties, `po/` catalogues, `Locale`, extraction |
 
+## The pictures
+
+Each widget page opens with a picture of the control, made by the runtime
+itself: the widget is put on a panel and `Capture()` returns its pixels, with
+the control centred and a 32-pixel margin. The pictures are committed under
+`docs/reference/widgets/assets/`; [`tools/captures/`](tools/captures/README.md)
+holds the samples and the runner, and regenerating them needs a built runtime
+and `xvfb-run`:
+
+```sh
+BINTANA=<path to bintana> tools/captures.sh            # every widget
+BINTANA=<path to bintana> tools/captures.sh Button     # one
+```
+
 ## How it is checked
 
 `api.json` is the runtime's public surface as data: every widget class with what

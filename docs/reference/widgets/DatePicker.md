@@ -9,6 +9,8 @@ February.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The DatePicker control](assets/DatePicker.png)
+
 ## Every member
 
 | | | |

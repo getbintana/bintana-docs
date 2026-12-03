@@ -9,6 +9,8 @@ time — and it scales what it draws to a size you give.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Image control](assets/Image.png)
+
 ## Every member
 
 | | | |

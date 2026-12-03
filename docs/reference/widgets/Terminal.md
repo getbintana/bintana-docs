@@ -15,6 +15,8 @@ not be able to do its job. See
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Terminal control](assets/Terminal.png)
+
 ## Every member
 
 | | | |

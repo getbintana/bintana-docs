@@ -10,6 +10,8 @@ when the number cannot be known.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The ProgressBar control](assets/ProgressBar.png)
+
 ## Every member
 
 | | | |

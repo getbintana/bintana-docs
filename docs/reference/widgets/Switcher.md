@@ -9,6 +9,8 @@ switches, which is what a wizard and a *welcome page / workspace* pair are.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Switcher control](assets/Switcher.png)
+
 ## Every member
 
 | | | |

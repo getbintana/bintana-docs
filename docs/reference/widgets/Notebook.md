@@ -8,6 +8,8 @@ editor, the sections of a settings dialog, the panels of a workspace.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Notebook control](assets/Notebook.png)
+
 ## Every member
 
 | | | |

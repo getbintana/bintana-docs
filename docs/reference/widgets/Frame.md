@@ -8,6 +8,8 @@ adds.
 
 It is a [`Container`](Container.md), so everything there is here too.
 
+![The Frame control](assets/Frame.png)
+
 ## Every member
 
 | | | |

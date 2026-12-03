@@ -12,6 +12,8 @@ separators, a unit and, when asked, a currency.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The DecimalBox control](assets/DecimalBox.png)
+
 ## Every member
 
 | | | |

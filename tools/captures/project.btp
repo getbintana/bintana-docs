@@ -1,0 +1,11 @@
+{
+  "id": "io.github.getbintana.docs.Captures",
+  "name": "captures",
+  "startup": "CaptureForm",
+  "description": "Captures the reference pages' widget pictures, one control at a time.",
+  "sources": [
+    "Widgets.js",
+    "CaptureForm.js"
+  ],
+  "version": "1.0"
+}

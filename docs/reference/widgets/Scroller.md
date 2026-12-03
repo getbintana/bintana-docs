@@ -13,6 +13,8 @@ of the view while it fits and bigger than the view when it does not, which is
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Scroller control](assets/Scroller.png)
+
 ## Every member
 
 | | | |

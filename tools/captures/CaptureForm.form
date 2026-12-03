@@ -1,0 +1,16 @@
+{
+  "format": "bintana-form/1",
+  "class": "CaptureForm",
+  "properties": {
+    "Width": 900,
+    "Height": 700,
+    "Text": "Bintana widget captures"
+  },
+  "children": [
+    {
+      "type": "Panel",
+      "name": "Host",
+      "properties": { "X": 0, "Y": 0, "Width": 900, "Height": 700 }
+    }
+  ]
+}

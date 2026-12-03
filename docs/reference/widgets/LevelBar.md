@@ -10,6 +10,8 @@ goes down is Tuesday.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The LevelBar control](assets/LevelBar.png)
+
 ## Every member
 
 | | | |

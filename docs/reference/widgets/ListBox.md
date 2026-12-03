@@ -9,6 +9,8 @@ is one assignment and the answer to *what is selected* is a string.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The ListBox control](assets/ListBox.png)
+
 ## Every member
 
 Everything it has of its own, in one place. Each links to where it is explained;

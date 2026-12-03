@@ -9,6 +9,8 @@ is the container. It holds **exactly two** children and refuses a third.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Split control](assets/Split.png)
+
 ## Every member
 
 | | | |

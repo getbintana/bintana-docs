@@ -10,6 +10,8 @@ the theme's or the form's rather than this control's.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Button control](assets/Button.png)
+
 ## Every member
 
 | | | |

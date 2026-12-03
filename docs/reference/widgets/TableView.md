@@ -10,6 +10,8 @@ holds its rows either as strings it owns or as an answer it asks you for.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The TableView control](assets/TableView.png)
+
 ## Every member
 
 Everything it has of its own, in one place. Each links to where it is explained;

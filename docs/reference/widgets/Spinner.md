@@ -9,6 +9,8 @@ sent, a folder that is being read, a child process that is running.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Spinner control](assets/Spinner.png)
+
 ## Every member
 
 | | | |

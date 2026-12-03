@@ -12,6 +12,8 @@ where anything sits.
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
 
+![The Grid control](assets/Grid.png)
+
 ## Every member
 
 | | | |

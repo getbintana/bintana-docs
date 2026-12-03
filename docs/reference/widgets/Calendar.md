@@ -9,6 +9,8 @@ days with appointments, the days already booked, the deadlines.
 It is a `Widget` and a control like any other, so everything on
 [Widget](Widget.md) is on it too; what follows is what is its own.
 
+![The Calendar control](assets/Calendar.png)
+
 ## Every member
 
 | | | |
