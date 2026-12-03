@@ -1,0 +1,15 @@
+{
+  "format": "bintana-form/1",
+  "class": "Form1",
+  "properties": { "Width": 404, "Height": 208, "Text": "My first app" },
+  "children": [
+    { "type": "Label", "name": "Label1",
+      "properties": { "X": 16, "Y": 20, "Width": 120, "Height": 24,
+                      "For": "TextBox1", "Text": "Your name:" } },
+    { "type": "TextBox", "name": "TextBox1",
+      "properties": { "X": 16, "Y": 48, "Width": 360, "Height": 36 } },
+    { "type": "Button", "name": "Button1",
+      "properties": { "X": 16, "Y": 100, "Width": 120, "Height": 36,
+                      "Text": "Greet", "Style": "suggested-action" } }
+  ]
+}

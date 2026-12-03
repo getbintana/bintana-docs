@@ -8,6 +8,7 @@ should start at [`bintana-llm`](https://github.com/getbintana/bintana-llm).
 | | |
 |---|---|
 | [docs/reference/](docs/reference/README.md) | one page per class and per global, for the person writing an application: what it is, which neighbour to use instead, an example off the tree, every member explained, and what goes wrong. The long form of `docs/llm`, and what the IDE shows as help (`F1`) |
+| [docs/ide/](docs/ide/index.md) | the user guide to the IDE: the window, the designer, the code editor, running and debugging, the project and its packages |
 | [docs/llm/](docs/llm/) | the compact contract: [controls.md](docs/llm/controls.md) — every class and member, with signatures and accepted values — [library.md](docs/llm/library.md) — every global — [forms.md](docs/llm/forms.md), and one page per shipped library |
 | [docs/first-app.md](docs/first-app.md) | a five-minute tutorial in the IDE, ending in a greeting |
 | [docs/ide.md](docs/ide.md) | the IDE and its designer, as a Bintana application with no privileges |

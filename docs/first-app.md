@@ -1,6 +1,6 @@
 # Your first Bintana app
 
-Five minutes, in the IDE, no code written by hand except one method.
+Five minutes, in the IDE, no code written by hand except one class.
 What you build is a window with a field, a button, and a greeting —
 the same shape as [`examples/hello`](https://github.com/getbintana/bintana/tree/main/examples/hello), minus its extras.
 
@@ -8,8 +8,13 @@ the same shape as [`examples/hello`](https://github.com/getbintana/bintana/tree/
 
 `Ctrl+Shift+N`, name it, pick a folder. Keep the id it proposes
 (`io.github.you.MyApp`) or write your own: every application needs one, since
-its settings and data are kept under it. The IDE creates the shape every
-project has:
+its settings and data are kept under it.
+
+[![The New project dialog](ide/assets/new-project.png)](ide/assets/new-project.png)
+
+*Name, id, description and folder — the IDE writes the project's first form.*
+
+The IDE creates the shape every project has:
 
 ```
 myapp/
@@ -31,24 +36,45 @@ In the property grid:
 Positions and sizes belong in the `.form` — that is what the designer writes.
 Nothing in the `.js` will name a coordinate.
 
+[![The designer with Button1 selected](ide/assets/designer-tutorial.png)](ide/assets/designer-tutorial.png)
+
+*The form with `Button1` selected, and its properties at the right. Everything
+you see is what the `.form` will say.*
+
 ## 3. Answer the button
 
-Double click `Button1`. The IDE opens `Form1.js` with the handler it will
-call, named after what raises it:
+Double-click `Button1`. The IDE opens `Form1.js` with the handler it will call,
+named after what raises it. The whole file is three methods:
 
 ```js
-Button1_Click() {
-    let name = this.TextBox1.Text.trim();
-    if (!name) {
-        Message.Warning("Type a name first.");
-        return;
+class Form1 extends Form {
+    Form_Open() {
+        TextBox1.SetFocus();
     }
-    Message.Info("Hello {0}!", name);
+
+    Button1_Click() {
+        let name = TextBox1.Text.trim();
+        if (!name) {
+            Message.Warning("Type a name first.");
+            return;
+        }
+        Message.Info("Hello {0}!", name);
+    }
+
+    TextBox1_Activate() {
+        this.Button1_Click();
+    }
 }
 ```
 
+`Form_Open` is the first moment the controls exist. `Button1_Click` is the
+handler; `TextBox1_Activate` makes Enter in the field do what the button does.
 The name *is* the wiring: `Button1_Click`, `TextBox1_Change`, `Form_Open`.
 Nothing is registered, there is no `addEventListener`.
+
+[![Form1.js with the handler](ide/assets/code-tutorial.png)](ide/assets/code-tutorial.png)
+
+*The class, its outline at the right, and the handler connected by its name.*
 
 `Message.Info` owns its text position, so the literal with `{0}` holes is
 what the translator sees — and never a template literal in it, which would
@@ -58,9 +84,20 @@ one is a form of your own.
 
 ## 4. Run it
 
-Run. Type a name, press the button — or Enter, once you wire
-`TextBox1_Activate` to call the same method. Try it empty to meet the
-`Warning`.
+`F5`, or the green **Run** button. The project opens in its own window; the
+**Output** page in the IDE says what ran and what it printed. Type a name and
+press **Greet** — or Enter, since `TextBox1_Activate` calls the same method.
+
+[![The running app with a name typed](ide/assets/run.png)](ide/assets/run.png)
+
+*The same form, running, with focus in the field.*
+
+[![The greeting message](ide/assets/message.png)](ide/assets/message.png)
+
+*`Message.Info` shows the greeting and returns; there is nothing to await.*
+
+Try it empty to meet the `Warning`. A throw would not close the window either:
+it goes to *Output* and to a dialog with its stack.
 
 ## 5. Where everything lives
 
@@ -119,15 +156,34 @@ const db = Database.Sqlite(mine);
 `~/.local/share/applications` pointing at this runtime and this project, with
 the name and the icon you choose. The app appears in the desktop's menu for
 this user — no root, no package — and the same dialog removes it. See
-[installing it in the menu](ide.md#installing-it-in-the-menu).
+[installing it in the menu](ide.md#installing-it-in-the-menu), and
+[The project](ide/project.md#export-and-package) for Flatpak and the Windows
+installer.
+
+## The finished app
+
+You have a form whose layout is a file, whose behaviour is a class, and whose
+text is a literal. The three files are the whole program:
+
+- `project.btp` — the id, the startup form and the sources.
+- `Form1.form` — the widget tree the designer wrote.
+- `Form1.js` — the class above.
+
+That is the shape of every Bintana application, from this window to
+[Bintana Draw](https://github.com/getbintana/bintana-draw) or
+[Bintana Project](https://github.com/getbintana/bintana-project).
+
+The finished project is
+[`tools/first-app`](https://github.com/getbintana/bintana-docs/tree/main/tools/first-app)
+in this documentation repository, if you want to compare it with yours.
 
 ## Next
 
-- [`examples/hello`](https://github.com/getbintana/bintana/tree/main/examples/hello): this same app with a check box
-  (reading `Active`), an `About` component of its own, and `po/es.po` —
-  run it with `LANGUAGE=es` to see the greeting translated.
-- [`reference/`](reference/README.md): one page per control and per global,
-  for the person at the IDE — press F1 over anything. This is where you go
-  when you know *which* control and want *every member explained*.
-- [`llm/`](https://github.com/getbintana/bintana-llm/blob/main/docs/llm/README.md): the same surface said briefly, for a model — or
-  for writing every file by hand. Not this road.
+- **[Using the IDE](ide/index.md)** — the window, the designer, code and the
+  debugger, in more detail.
+- [`examples/hello`](https://github.com/getbintana/bintana/tree/main/examples/hello):
+  this same app with a check box (reading `Active`), an `About` component of its
+  own, and `po/es.po` — run it with `LANGUAGE=es` to see the greeting translated.
+- [The reference](reference/README.md): one page per control and per global,
+  for the person at the IDE — press F1 over anything.
+- [The guide](https://getbintana.github.io/docs/guide/project.html): the twelve chapters that follow this one.

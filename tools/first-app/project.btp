@@ -1,0 +1,8 @@
+{
+  "id": "io.github.you.MyApp",
+  "name": "MyApp",
+  "startup": "Form1",
+  "description": "The project Your first Bintana app builds.",
+  "sources": ["Form1.js"],
+  "version": "1.0"
+}

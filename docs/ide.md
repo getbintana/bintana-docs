@@ -1,8 +1,8 @@
 # The IDE
 
-*How the IDE is built -- its parsers, its caches, the shape of its data --
-is `docs/ide-internals.md` in the runtime's repository, which this page
-is not.*
+*The user guide is [Using the IDE](ide/index.md). This page is the technical
+account of the IDE itself; its parsers, its caches and the shape of its data are
+`docs/ide-internals.md` in the runtime's repository, which this page is not.*
 
 `ide/` is a Bintana project like any other, and that is the point: it proves the
 runtime is enough to write a real application in.
