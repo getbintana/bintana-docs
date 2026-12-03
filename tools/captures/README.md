@@ -27,9 +27,13 @@ the same in every page. The background is `#f7f7f4`, the site's paper colour.
 `Widgets.js` holds one sample per concrete widget. The configurations are the
 ones `examples/factory` presents -- the gallery is where a control's states are
 chosen -- but the layout is this project's, so a change to the gallery's `Flow`
-does not move the reference's pictures. The base classes (`Widget`, `Container`,
-`Control`, `Editor`, `Form`) and `Component` have no picture: a picture of a
-class that cannot be placed would be a picture of something else.
+does not move the reference's pictures.
+
+The four abstract roots -- `Widget`, `Container`, `Control` and `Editor` --
+throw *"is abstract and cannot be instantiated"*: they have no GTK widget of
+their own, so there is nothing for `Capture()` to draw. `Form` is the window
+itself and `Component` is not visual. Those six have no picture; a concrete
+subclass is the one to show.
 
 Adding a widget is one entry in `Widgets.js` and one line in its page:
 
