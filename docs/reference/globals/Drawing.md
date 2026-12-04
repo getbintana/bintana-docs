@@ -45,7 +45,7 @@ nothing on disk.
 
 | | |
 |---|---|
-| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file** |
+| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file**. `options` is where a document's own facts go, all optional: `Metadata` is `{ Title, Author, Subject, Keywords, Creator, Created, Modified }`; `Outline` is `[{ Title, Page, X, Y, Open, Children }]`; `Destinations` is `[{ Name, Page, X, Y }]`; and `Links` is `[{ Page, X, Y, Width, Height, Uri, Dest, ToPage, ToX, ToY }]`, one link per rectangle. Coordinates are page points from the top-left, the same frame `draw` uses. A link with `Uri` opens outside, `Dest` goes to a named destination and `ToPage` to a page. |
 
 `draw(painter, page, width, height)` once per page, `page` 1-based — `DrawPage`'s
 arguments, so a handler written for paper is the drawing for this. The size is in
