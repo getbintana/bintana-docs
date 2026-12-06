@@ -43,6 +43,7 @@ The runtime the program runs on, as it answers about itself. These were
 | | |
 |---|---|
 | `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares. A bug report wants it beside `Version`, which is the project's own |
+| `Worker` | `true` inside a `Task`, which runs on a thread and in a context of its own, and `false` everywhere else. A library asks it before saying why its native half is missing: in a task, a plugin that did not declare itself safe on a thread is left out rather than not built |
 | `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger`. **A top-level `class` is a lexical binding and not a property of the global object**, so a library's and a project's classes are *not* in it -- nor what a module exports, which is on the global object and left out on purpose: it is the program's and not the runtime's -- read those out of the sources, which is what the IDE does. It exists because the alternative is a hand-written list of global names, and there are a hundred and sixty-four of them |
 | `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer: `Video`, `AudioPlayer`, `Media`), and in a `main` also `drawing` -- **whether each is here**: `File` where it was found (or `null`), `Ready` whether it opened, `Error` why not, as a sentence: not installed (naming every place looked at), from another build, or a runtime built without the library. Asking opens each part and installs none. A packaged application may leave a part out; this is how it tells which, and `bintana --parts` is the same from a shell |
 | `Replacements()` | every name this language takes away, and what to write instead. It is a bag keyed by the name that went: `{ setTimeout: "Timer.After(delay, tick) — the delay comes first", "Object.assign": "{ ...a, ...b }", … }`. **`""` where there is no word for that thing here**, which is an answer rather than a gap in the table. An editor asks it of an identifier nobody can find, so a beginner meets `Timer` at the token rather than a `ReferenceError` at the next run. **The same sentence is in a caught `ReferenceError`'s `message`**, because the engine asks the table while it builds the error |
@@ -1099,6 +1100,13 @@ way the main one is — the same `init` functions, then the same `rad.js` — so
 answers facts (`Name`, `Id`, `Version`, `Directory`, `ConfigDirectory`,
 `DataDirectory`, `CacheDirectory`, `Executable`, `Arguments`) -- so a worker opens the
 application's database where the main thread does.
+
+**A library's native half is there when its plugin says it may be**
+(`BTA_PLUGIN_WORKER_SAFE`): the task gets the plugin's globals, built in the
+task's context, and the plugin's C is called from the task's thread while the
+window calls it from its own. A plugin that made no such promise is absent in a
+task, and `Runtime.Worker` (`true` there) is what the library's JavaScript asks
+before it says why.
 
 **What it lacks is what would leave a callback on the main loop** — not what
 writes. Gone: every widget and `Dialog`/`Message`/`Clipboard`/`Screen` (GTK

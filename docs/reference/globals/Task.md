@@ -244,6 +244,18 @@ lays out, so importing it in a task refuses with that sentence. `report` and
 `charts` have no module to import at all, and their documents would need
 `Drawing`/`Text` besides.
 
+**A library's native half crosses when its plugin says it may.** A plugin
+that declares `BTA_PLUGIN_WORKER_SAFE` is initialised again in every task, in
+the task's context and on the task's thread, so the task has its globals as the
+window does -- `Qalculate` in a task that evaluates, say -- and the plugin's C
+runs on several threads at once, which is the promise the line makes. One that
+did not declare it is absent from a task, the global simply not there;
+`Runtime.Worker` reads `true` in a task, so the library's JavaScript can say
+*not in a task* rather than *not built*. A plugin's `init` that refuses ends
+that task with its sentence as the `Error`. And a native call is not reached by
+`Stop()`: the insisting stage ends the JavaScript around it, not the C inside
+it, so a long call wants a timeout of its own.
+
 A task computes and reports; what is drawn happens where the answer arrives.
 
 ### No shared heap

@@ -12,6 +12,7 @@ the second audit of the language: `Application.RuntimeVersion` is now
 | | | |
 |---|---|---|
 | `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares | [its version](#its-version) |
+| `Worker` | `true` inside a `Task`, which runs on a thread and in a context of its own, and `false` everywhere else | [its version](#its-version) |
 | `Globals()` | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` | [globals](#globals) |
 | `Parts()` | the runtime's own parts this host can have -- `media` (GStreamer | [its parts](#its-parts) |
 | `Replacements()` | every name this language takes away, and what to write instead | [what the language took away](#what-the-language-took-away) |
@@ -25,8 +26,15 @@ the second audit of the language: `Application.RuntimeVersion` is now
 |---|---|
 | `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares. A bug report wants it beside `Version`, which is the project's own |
 
-A worker started by [`Task`](Task.md) has `Runtime.Version` too, and none of
-the rest: it loads no library and no part.
+| `Worker` | `true` inside a `Task`, which runs on a thread and in a context of its own, and `false` everywhere else. A library asks it before saying why its native half is missing: in a task, a plugin that did not declare itself safe on a thread is left out rather than not built |
+
+A worker started by [`Task`](Task.md) has `Runtime.Version` and
+`Runtime.Worker` -- which reads `true` there and nowhere else -- and none of the
+rest: it loads no part, and of its libraries only the modules its file imports
+and the native halves that declared themselves safe on a thread. A library
+whose plugin did not is complete in the window and has no native half in a
+task; `Runtime.Worker` is how its JavaScript tells that apart from a plugin
+that was never built, and says the right sentence.
 
 ## Globals
 
