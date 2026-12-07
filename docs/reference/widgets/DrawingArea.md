@@ -23,6 +23,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG | [off the screen](#off-the-screen) |
 | `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF** | [off the screen](#off-the-screen) |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk | [off the screen](#off-the-screen) |
+| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a [`Bitmap`](../globals/Bitmap.md) instead of PNG bytes | [off the screen](#off-the-screen) |
 | **event** `Draw(painter, width, height)` | paint it | [the Draw handler](#the-draw-handler) |
 | **event** `DrawPage(painter, page, width, height)` | paint one **sheet of paper**, raised by [`Printer`](../../llm/library.md#printer) and by `SavePdf` in place of `Draw` | [the Draw handler](#the-draw-handler) |
 | **event** `Paginate(width, height)` | **how many sheets this document is at that size**, answered back | [the Draw handler](#the-draw-handler) |
@@ -83,7 +84,8 @@ change in *your* data becomes a frame. A drawing that animates is
 |---|---|
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG. Without a size it uses the widget's own, and a surface that has never been allocated has none — so pass one. Refused from inside a `Draw` (one painter, one frame at a time) and above 16384 a side. **A `Draw` that throws writes no file** and the throw reaches the caller |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk. Same sizes, same refusals, same rule that a `Draw` which throws answers nothing |
-| `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF**. The size is in **points**, 72 to the inch (A4 is 595×842, Letter 612×792) and is what the handler is given as its frame size; the surface is vector, so text stays text. `pages` defaults to 1. `before(page)` is called before each page — that is how the handler knows which one it is drawing, since `Draw`'s own arguments do not say. `options` adds the document's metadata, outline, named destinations and link annotations; see `Drawing.SavePdf`. A page that throws leaves **no file** |
+| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a [`Bitmap`](../globals/Bitmap.md) instead of PNG bytes: for something that draws it again — a thumbnail, a preview, a cached figure — with no file and no encode/decode in between. Same sizes, same refusals, same rule that a `Draw` which throws answers nothing |
+| `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF**. The size is in **points**, 72 to the inch (A4 is 595×842, Letter 612×792) and is what the handler is given as its frame size; the surface is vector, so text stays text. `pages` defaults to 1. `before(page)` is called before each page — that is how the handler knows which one it is drawing, since `Draw`'s own arguments do not say. A page that throws leaves **no file** |
 
 `Save()` is the same `Draw`, synchronously, which is both how a chart reaches a
 report and how a drawing is tested without a screen. `SavePdf()` is what makes a
@@ -94,9 +96,10 @@ the verbs live on a theme of their own: `Printer.Send(area)` opens the dialog
 and `Printer.ToFile(area, path)` writes a PDF without one. What the handler
 paints is the same either way, and on paper it is `DrawPage` that paints it.
 
-**With no control there is [`Drawing`](../globals/Drawing.md)**: the same three
-verbs with the drawing passed in place of the control — `Drawing.Save(path, w, h,
-draw)`, `Drawing.ToPng(w, h, draw)`, `Drawing.SavePdf(path, w, h, pages, draw, [options])` —
+**With no control there is [`Drawing`](../globals/Drawing.md)**: the same verbs
+with the drawing passed in place of the control — `Drawing.Save(path, w, h,
+draw)`, `Drawing.ToPng(w, h, draw)`, `Drawing.ToBitmap(w, h, draw)`,
+`Drawing.SavePdf(path, w, h, pages, draw, [options])` —
 so a `main` project, which never has a display, can write a picture or a
 document. Its painter has no theme: the ink is black, which is what paper wants.
 

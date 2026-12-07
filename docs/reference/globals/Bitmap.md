@@ -39,9 +39,11 @@ painter.Image(Bitmap.FromBytes(download), x, y, 40);
 |---|---|
 | `Bitmap.Load(path)` | the picture a `Picture` would show: PNG, JPEG, WebP, TIFF, BMP, and an SVG only where this machine has a loader. A path that is not one is refused by name, where `Probe.Image` answers `null` |
 | `Bitmap.FromBytes(bytes)` | the picture already in memory -- what `Http` answers with and `File.LoadBytes` reads -- decoded once |
+| `Drawing.ToBitmap(w, h, draw)`, `DrawingArea.ToBitmap([w], [h])` | a frame painted now, kept as a value: what `ToPng` answers as bytes, without the PNG |
 
-**There is no `new Bitmap`.** A picture comes from somewhere, and the two
-somewheres are a path and bytes; a constructor with no arguments would only be
+**There is no `new Bitmap`.** A picture comes from somewhere, and the three
+somewheres are a path, bytes, and a frame a painter just drew; a constructor
+with no arguments would only be
 an empty picture that every member would then have to refuse. `new Bitmap()`
 throws with the sentence naming the two.
 
