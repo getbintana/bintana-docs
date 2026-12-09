@@ -1,13 +1,18 @@
-# xlsx — a workbook, written
+# xlsx — a workbook, read and written
 
-`Xlsx` writes an `.xlsx`: the sheet somebody on the other side of the table asks
-for. It ships in the `xlsx` library, reached the way any library is:
+`Xlsx` reads an `.xlsx` somebody sent and writes one somebody asks for. It
+ships in the `xlsx` library, reached the way any library is:
 
 ```json
 { "name": "Clients", "id": "io.github.you.Clients", "startup": "ClientsForm", "uses": ["xlsx"] }
 ```
 
 ```js
+const sheets = Xlsx.Read("budget.xlsx");
+
+for (const sheet of sheets)
+    Console.WriteLine(`${sheet.Name}: ${sheet.Rows.length} rows`);
+
 Xlsx.Write("clients.xlsx", [{
     Name:    "Clients",
     Columns: [{ Text: "Name" }, { Text: "Balance", Kind: "money" }, { Text: "Since", Kind: "date" }],
@@ -16,20 +21,75 @@ Xlsx.Write("clients.xlsx", [{
 ```
 
 **A `Task` can use it too**: `xlsx` is a module with no widget in it, so a
-worker reaches it with `import { Xlsx } from "xlsx"` and writes the workbook on
-its own thread. There is no display and no callback in the path.
+worker reaches it with `import { Xlsx } from "xlsx"` and reads or writes the
+workbook on its own thread. There is no display and no callback in the path.
+Reading is synchronous, and a big sheet is seconds of parsing, so an application
+with a window reads it in a `Task` — `examples/sheets` is the whole of that,
+`Cancellable` included.
 
-**It writes, and only writes.** There is no reader here — `examples/sheets` is
-the other half, and it is an example because a reader is not what this library
-promises. The name is the format and not the program: `xlsx` is the extension of
+The name is the format and not the program: `xlsx` is the extension of
 ECMA-376, and a class named after a vendor would promise its product.
 
 ## Xlsx
 
 | Member | |
 |---|---|
-| `Available` | whether this build can write a workbook: libxml2 is optional, and it is what the parts are written with |
+| `Available` | whether this build can read and write a workbook: libxml2 is optional, and it is what the parts are parsed and written with |
+| `Read(path, [options], [cancellable])` | reads every sheet of the workbook at `path`, in the workbook's order, as `[{ Name, Rows, Width, Truncated, Merges, HiddenRows, HiddenColumns, Formulas }]`; a cell is the value the file holds, typed, and a date is text as `YYYY-MM-DD`. `options.MaxRows` (1,048,576 unless told) and `options.MaxColumns` (16,384) cap the read and `Truncated` says the sheet had more; `options.FillMerges` copies a merged range's value across it. A trailing `Cancellable` stops the read between rows. **Throws** naming the file for one that is not a zip, is not a workbook, or is malformed |
+| `ReadSheet(path, [which], [options], [cancellable])` | reads one sheet of the workbook at `path`: `which` is its position (0 for the first, the default) or its name. Answers one item of `Read`. The options are `Read`'s, a trailing `Cancellable` stops it between rows, and it **throws** naming the sheet when `which` is neither there nor in range |
+| `Sheets(path)` | the workbook's sheet names, in the order the workbook lists them -- what a window puts in a list before reading one. Throws as `Read` does |
 | `Write(path, sheets)` | writes `sheets` as an `.xlsx` at `path`; answers the number of sheets. Each sheet is `{ Name, Columns, Rows }`, a column's `Kind` being `text` (the default), `number`, `money`, `date` or `bool`. **Throws** naming the cell for a value that cannot be its kind, and naming the package when the build has no libxml2 |
+
+`options` puts a ceiling on a read: `MaxRows` and `MaxColumns`, the format's own
+grid (1,048,576 by 16,384) unless told, and `Truncated` in the answer says the
+sheet had more. A row or cell **outside** that grid is a malformed workbook and
+is refused by name; a row or cell left out by the caller's ceiling is what
+`Truncated` is for. A viewer passes its own ceiling; an importer that wants
+everything passes nothing. `FillMerges: true` is the one option that changes
+the data: it copies a merged range's value across the range (see below).
+
+**A trailing `Cancellable` stops the read between rows.** Inside a `Task` it is
+`this.Cancellable`, the signal `Stop()` raises, so opening another file while a
+big sheet is still parsing ends that read instead of finishing a sheet nobody is
+waiting for:
+
+```js
+const sheet = Xlsx.ReadSheet(path, 0, { MaxRows: 200000 }, this.Cancellable);
+```
+
+The token is the last argument, after the options — `Xlsx.Read(path, stop)` with
+no options is the same thing.
+
+## Reading
+
+`Rows` is one array per row; **a cell is the value the file holds, typed**:
+
+| the cell | what `Rows` has |
+|---|---|
+| text | a string, with its spaces kept. **`01234` is still the postal code** |
+| number, money | a `number` — a spreadsheet keeps one as a double, so `1234.50` arrives `1234.5` |
+| date, time | a `string`: `YYYY-MM-DD`, `YYYY-MM-DD HH:MM[:SS]` or `HH:MM`, in both the 1900 and 1904 epochs |
+| boolean | `true` or `false` |
+| error | its own text, `#DIV/0!` and the like |
+| empty | `""` inside a row; a row ends at its last cell, so the cells after it are absent. `Width` is how many columns the widest row has |
+
+**The cell's own type decides and nothing is guessed from how it looks.** That
+is the one thing a reader of this format has and a CSV does not: a column of
+`01234` stays text and a column of `1234.5` is a number.
+
+A row the file omits is an empty row, because its number is where the next one
+goes. A hole inside a row is `""`.
+
+### Besides the cells
+
+| | |
+|---|---|
+| `Merges` | `[{ Ref, Top, Left, Bottom, Right }]`, 0-based and inclusive. The file stores the value once, in the top-left; `FillMerges: true` copies it across, which is what an import almost always wants |
+| `HiddenRows` | the 0-based row indices the file hides, so an import can leave them out |
+| `HiddenColumns` | the same for columns |
+| `Formulas` | `{ "A5": "SUM(A1:A4)" }`: the formula a cell carries. `Rows` has the value the program that saved the workbook cached, because nothing here recalculates |
+
+## Writing
 
 ### A sheet
 
@@ -55,18 +115,24 @@ empty cell is written, and not an empty string that a formula would count.
 
 ## What it does not do
 
-- **It does not read.** Opening a workbook is `examples/sheets`, and reading is
-  not what this library promises.
 - **No formulas, no merged cells, no colours, no images, no charts**, and one
-  style set (a bold header, the date and the money formats). It is what an
-  application needs to hand a table to somebody, not a spreadsheet engine.
-- **Money past fifteen significant digits does not survive**: a spreadsheet
-  keeps a number as a double. That is the format's limit and not this library's,
-  and the alternative — writing the digits as text — would be a column nobody
-  can sum.
+  style set (a bold header, the date and the money formats). A read reports the
+  merges and the formulas but does not draw or compute them; styles are read
+  only as far as *is this number a date*.
+- **Money past fifteen significant digits does not survive a write**: a
+  spreadsheet keeps a number as a double. That is the format's limit and not this
+  library's, and the alternative — writing the digits as text — would be a column
+  nobody can sum. A read answers the same double the file keeps.
 - **It needs libxml2**, optional when the runtime is built: `Available` is the
-  build's answer, and `Write` refuses with a sentence naming the package.
+  build's answer, and every verb refuses with a sentence naming the package.
 
-The container is written to a temporary and moved into place last, so an export
-that fails half way leaves the file that was already there as it was and nothing
-beside it.
+A write goes to a temporary and is moved into place last, so an export that
+fails half way leaves the file that was already there as it was and nothing
+beside it. A read touches nothing on disk.
+
+Opening a file that is not a zip says what it is when the desktop's content type
+says so: an **OLE container** — an Excel 97-2003 `.xls`, a workbook protected
+with a password, or a Word document — is named as one, with what reopens it,
+instead of as a damaged zip. An `.xlsx` that is not a zip says it is damaged or
+protected. **This is the workbook's identification and lives here, not in
+`Zip`**, which is only a reader of containers.

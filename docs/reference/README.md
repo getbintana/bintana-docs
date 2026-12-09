@@ -211,7 +211,7 @@ members, twice — once in its summary and once where it is explained.
 | [QrView](libraries/QrView.md) | a QR code on a form: text in, the symbol drawn as big as the room allows |
 | [Report](libraries/Report.md) | a banded report, as a component |
 | [ReportDocument](libraries/ReportDocument.md) | a banded report with no control: what a `Report` shows, and what a `main` writes a PDF with |
-| [Xlsx](libraries/Xlsx.md) | a workbook, written: the sheet somebody on the other side of the table asks for |
+| [Xlsx](libraries/Xlsx.md) | a workbook, read and written: somebody else's file in, somebody else's file out |
 
 **A small class gets a short page, not a padded one.** `Label` has seven members
 and `Button` has five: the sections a page has are the sections it needs, and the
