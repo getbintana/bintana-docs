@@ -112,7 +112,7 @@ soon as it lists the files. Qualifying the name is the way out.
 | `singleInstance` | `true` makes a second run of the project **hand its arguments to the first and exit `0`**, raising the first's window, instead of opening another. Optional, default `false`. It **needs an `id`** (the name the instances find each other by on the session bus) and a value that is not `true` or `false` **stops the program when the project loads**. The first instance hears it in `Application.OnSecondInstance(args, directory)`. With no session bus there is only ever one process, as before; on Windows a local mutex and a named pipe do it, with no bus. **A window's key**: on a `main` project there is no window to bring forward and it does nothing, which `bintana check` says as a warning |
 | `privileged` | an array of project directories under this one that `Privilege.Run`/`Privilege.Wait` may ask the OS to run elevated. Each must be a `main` project; a helper with a window is refused, because the application's own window is never elevated. Optional, default none: `Privilege.Run` refuses every helper |
 | `sources` | `.js` files to evaluate, in this order, as paths relative to the project (`"widgets/Stepper.js"`); an absolute path is read as it is |
-| `uses` | libraries of shared classes to load **before** the project's own sources (`["charts"]`) — see [Libraries](#libraries-uses) |
+| `uses` | libraries of shared classes to load **before** the project's own sources (`["charts"]`); a name ending in `?` is optional — see [Libraries](#libraries-uses) |
 | `description` | not used by the runtime; the IDE writes it and leaves it alone |
 | `launch` | how the project is run, as named configurations — arguments, working directory, environment (below). **Read by the IDE and not by the runtime**, which takes its arguments from the command line like any program |
 | `accessibility` | how loudly the IDE says a control of a `.form` cannot be named to a screen reader: `"warning"` (the default), `"info"` or `"off"` -- **one word for all three rules**, not one per rule. **Read by the IDE and not by the runtime**, like `launch`. A word that is not one of the three is reported by the manifest check and treated as the default |
@@ -281,6 +281,13 @@ Its sources are evaluated **before** the project's own -- a project's class may
 extend a library's and never the other way round -- and **its forms are indexed
 with the project's**, which is what lets a form say `"type": "Chart"` about a
 class that is not in the project tree.
+
+**A name ending in `?` is optional**: a library that is installed is loaded as
+usual, and one that is not is skipped, so a project can name a capability it
+works without -- a native half, a plugin it may not have.  The `?` is not part
+of the name; `Runtime.Uses()` lists only what the run really loaded.  A name
+without the marker that is not installed still stops the program, with every
+path it tried.
 
 Everything a project can have beside its classes, a library can have too:
 
