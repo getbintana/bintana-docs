@@ -1,12 +1,15 @@
 # Text
 
-What a string measures, asked where there is no painter.
+What a string measures, and the outline of one glyph, asked where there is no
+painter.
 
 Everywhere a layout is **decided** rather than drawn: how tall a band of a report
 will be, how wide a column of a table should be, where a click landed in a
 paragraph. A [`Painter`](../../llm/controls.md#painter) can answer these too, but
 only inside a `Draw`; this object answers with no frame open, which is what makes
-the answer available when the layout is being worked out.
+the answer available when the layout is being worked out. `Glyph` answers with
+the one thing a layout cannot: the **shape** of a single glyph, for a caller
+that sets its own type — a formula, a score.
 
 ## Every member
 
@@ -15,6 +18,7 @@ the answer available when the layout is being worked out.
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters | [where a character is](#where-a-character-is) |
 | `EscapeMarkup(text)` | the text as markup that says exactly it | [markup](#markup) |
 | `Font` (ro) | the desktop's UI font, which is what a control draws with unless CSS says otherwise | [the font](#the-font) |
+| `Glyph(name, [font])` | one glyph's outline, for a caller that sets its own type: a math font's radical variant, a music font's notehead | [a glyph](#a-glyph) |
 | `Height(text, [font], [options])` | how tall — one line's height, or the whole block's when it wraps | [measuring](#measuring) |
 | `IndexAt(text, x, y, [font], [options])` | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed | [where a character is](#where-a-character-is) |
 | `LineOf(text, index)` | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units | [where a character is](#where-a-character-is) |
@@ -56,6 +60,56 @@ they do not, and then the text is a line taller than the box measured for it.
 
 A word wider than the box is **broken** rather than left to overflow, so a
 measurement never promises a width the text will not keep.
+
+## A glyph
+
+| | |
+|---|---|
+| `Glyph(name, [font])` | one glyph's outline, for a caller that sets its own type: a math font's radical variant, a music font's notehead. `name` is an OpenType glyph name (`parenleft`, `uni221A.s2`) or one character, how a font read by codepoint is asked. `Commands` is a flat array — 1 x y move, 2 x y line, 3 x1 y1 x2 y2 x y cubic, 4 close — in pixels with the baseline at the origin and `y` down, as `Painter` draws; the metrics are the **ink's**. `font` is read as `Measure` reads it |
+
+`name` is an **OpenType glyph name** — `parenleft`, `integral`, `uni221A.s2` —
+or **one character**, which is how a font addressed by codepoint is asked; a
+music font such as SMuFL's Bravura puts its noteheads and clefs in the private
+use area (`"\uE0A4"`). A name is tried first, then the character.
+
+`Commands` is a flat array in pixels, with the baseline at the origin and `y`
+pointing **down**, the direction `Painter` draws: `1 x y` is a move, `2 x y` a
+line, `3 x1 y1 x2 y2 x y` a cubic and `4` a close. `XMin`…`YMax` are the
+**ink's** box, not the advance box's, which is what places a notehead on a staff
+line or a radical part under a radicand; `Advance` is how far the next glyph
+goes.
+
+```js
+const paren = Text.Glyph("parenleft", "STIX Two Math 11");
+paren.Commands.length        // 38
+paren.Advance                // 5.236 px
+paren.YMax - paren.YMin      // the ink height, 13.67 px
+```
+
+The font is read exactly as `Measure` reads it — the description given, said
+over `Font`, at the desktop's resolution — so a glyph and the text around it are
+one size. Drawing it is the `Painter` calls the commands name:
+
+```js
+function drawGlyph(p, glyph, x, y) {
+    const c = glyph.Commands;
+    for (let i = 0; i < c.length; ) {
+        const op = c[i++];
+        if (op === 1) p.MoveTo(x + c[i++], y + c[i++]);
+        else if (op === 2) p.LineTo(x + c[i++], y + c[i++]);
+        else if (op === 3) p.CurveTo(x + c[i++], y + c[i++],
+                                     x + c[i++], y + c[i++],
+                                     x + c[i++], y + c[i++]);
+        else if (op === 4) p.ClosePath();
+    }
+    p.Fill();
+}
+```
+
+This is how a formula sets a radical or a fence taller than the base glyph, and
+how a score draws a notehead: the font's own outline at the size wanted, not a
+scaled picture of it. A glyph the font does not have **throws**, naming it
+(`Glyph: the font has no glyph "uni221A.s4"`), rather than filling a box.
 
 ## Markup
 
@@ -125,6 +179,9 @@ view is this one.
 - **`Lines` threw on markup.** By design; see above.
 - **A PDF's text is a pixel off what was measured.** Hinting is off on a vector
   surface.
+- **`Glyph` threw on a name.** The font has no such glyph. A font addressed by
+  codepoint (SMuFL's) has no names to give: pass one character, which is where
+  its own `glyphnames.json` maps the name.
 - **A console project has no desktop font.** There is no desktop to ask, so
   `Font` is GTK's own default, `"Sans 10"`, and a [`Drawing`](Drawing.md)
   painter draws in the same one, so what was measured is what is drawn. It used

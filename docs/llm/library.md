@@ -1909,8 +1909,9 @@ yesterday, all morning, in Lima.
 
 ## Text
 
-What a string measures, asked where there is no [`Painter`](controls.md#painter)
-— which is everywhere a layout is *decided* rather than drawn.
+What a string measures, and the outline of one glyph, asked where there is no
+[`Painter`](controls.md#painter) — which is everywhere a layout is *decided*
+rather than drawn.
 
 ```js
 Text.Width("Statement of account", "Bold 18")        // 178
@@ -1921,11 +1922,14 @@ Text.EscapeMarkup("a < b & c")                             // "a &lt; b &amp; c"
 Text.IndexAt(paragraph, 40, 12, "", { Width: 300 })   // 37 -- the character there
 Text.Bounds(paragraph, 10, 37, "", { Width: 300 })    // [{ X, Y, Width, Height }, …]
 Text.Font                                            // "Cantarell 11"
+Text.Glyph("parenleft", "STIX Two Math 11")          // { Commands, Advance, XMin, YMin, XMax, YMax }
+Text.Glyph("\uE0A4", "Bravura 20")                   // a SMuFL notehead by codepoint
 ```
 
 | | |
 |---|---|
 | `Width(text, [font], [options])` | how wide it lays out, in pixels |
+| `Glyph(name, [font])` | one glyph's outline, for a caller that sets its own type: a math font's radical variant, a music font's notehead. `name` is an OpenType glyph name (`parenleft`, `uni221A.s2`) or one character, how a font read by codepoint is asked. `Commands` is a flat array — 1 x y move, 2 x y line, 3 x1 y1 x2 y2 x y cubic, 4 close — in pixels with the baseline at the origin and `y` down, as `Painter` draws; the metrics are the **ink's**. `font` is read as `Measure` reads it |
 | `Height(text, [font], [options])` | how tall — one line's height, or the whole block's when it wraps |
 | `Measure(text, [font], [options])` | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
 | `Lines(text, [font], [options])` | the lines it breaks into, as an array — for a caller that will draw them one by one. **Refused with `Markup`** — see below |
@@ -1975,6 +1979,17 @@ would draw a paragraph that had lost its bold. Measure it here and draw it with
 both. Markup that does not parse **throws where it was written**, rather than
 laying out nothing and warning on the console; `Escape` is how the `<` a document
 actually contains gets in. `lib/markdown` is the library this was added for.
+
+**`Glyph` is the one answer a layout cannot give: the shape of a single glyph.**
+`name` is an OpenType glyph name (`parenleft`, `uni221A.s2`) or one character —
+a music font's noteheads live in the private use area and are asked that way.
+`Commands` is a flat array in pixels, baseline at the origin and `y` down, the
+direction `Painter` draws: `1 x y` move, `2 x y` line, `3 x1 y1 x2 y2 x y` cubic,
+`4` close. `XMin`…`YMax` are the **ink's** box, which is what places a notehead
+on a line; `Advance` spaces the next one. The font is read as `Measure` reads it,
+so a glyph and its text are one size, and a glyph the font does not have throws
+naming it. This is how a formula sets the tallest radical the font has and how a
+score draws a clef, instead of scaling a picture of one.
 
 **The numbers are the ones a `Painter` gives**: the same fonts and the same
 desktop resolution, so `Text.Width(s, f)` equals `p.TextWidth(s)` with
