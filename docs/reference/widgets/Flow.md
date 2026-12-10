@@ -3,7 +3,7 @@
 A gallery: children wrap into as many columns as fit.
 
 Thumbnails, swatches, a palette of tools, the covers of things. As the window
-widens more fit on a line; as it narrows they re-flow. It scrolls itself.
+widens more fit on a line; as it narrows they re-flow.
 
 It is a [`Container`](Container.md), so everything there is here too; what
 follows is what is its own.
@@ -48,8 +48,9 @@ narrow window from showing one enormous thumbnail per line, and a `MaxPerLine` o
 | [`RowList`](RowList.md) | one per line, selectable, filterable |
 | [`TableView`](TableView.md) | rows of fields, with headings |
 
-**It scrolls itself**, like the lists, so it does not want a
-[`Scroller`](Scroller.md) around it.
+**It does not scroll itself.** When its content can be taller than the room,
+put it in a [`Scroller`](Scroller.md) explicitly; a `Flow` inside a page that
+already scrolls uses that one scroll, as the IDE palette does.
 
 ## What goes wrong
 
@@ -57,8 +58,8 @@ narrow window from showing one enormous thumbnail per line, and a `MaxPerLine` o
   `HExpand`, or a width from the layout.
 - **The thumbnails are different sizes and it looks ragged.** `Homogeneous`, or
   give the children a size.
-- **It will not scroll.** It scrolls itself; a scroller around it gives it
-  infinite room instead.
+- **It will not scroll.** A `Flow` does not scroll itself; put it in a
+  [`Scroller`](Scroller.md).
 
 ## What it does not do
 

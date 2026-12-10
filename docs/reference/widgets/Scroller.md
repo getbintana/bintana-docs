@@ -31,12 +31,13 @@ follows is what is its own.
 
 **The lists scroll themselves**: [`ListBox`](ListBox.md),
 [`RowList`](RowList.md), [`TreeView`](TreeView.md),
-[`TableView`](TableView.md), [`Flow`](Flow.md) and both editors are already
+[`TableView`](TableView.md) and both editors are already
 scrolling views of their contents. Putting one inside a `Scroller` gives it
 infinite room to grow into and takes the scrollbar away from the rows, which is
 the opposite of what was wanted.
 
 What wants one is a **layout** that is bigger than its room: a long form, a
+[`Flow`](Flow.md) whose rows can be taller than the room, a
 [`Picture`](Picture.md) at a zoom, a panel of controls that does not fit on a
 small screen.
 
