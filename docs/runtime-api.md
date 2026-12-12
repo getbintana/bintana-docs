@@ -2412,6 +2412,35 @@ its text (a string, because a JSON number would be a double again), and
 `ToNumber()` is how a program asks for the double on purpose, for the places that
 genuinely want one: a chart, a width, a percentage of a window.
 
+## BigFloat
+
+Floating point at the bits asked for, **correctly rounded** the way asked for:
+for the digits a double loses. Not money -- that is [`Decimal`](#decimal).
+
+```js
+new BigFloat(1).Sub(new BigFloat("1e-8").Cos()).ToText(6);   // "5.00000e-17"; a double says 0
+BigFloat.Pi(256).ToText(30);                                  // 30 digits of pi
+```
+
+| | |
+|---|---|
+| `new BigFloat(value, [bits], [how])` | from a number (exactly), a text (at `bits`, rounded by `how`) or another `BigFloat`; 128 bits unless asked, up to 65536 |
+| `Add(x, [bits], [how])`, `Sub`, `Mul`, `Div`, `Pow`, `Atan2` | each rounded once; `x` is a `BigFloat` or a number, and `bits` defaults to the larger of the two's |
+| `Sqrt`, `Exp`, `Log`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan` | `([bits], [how])`, correctly rounded |
+| `Neg()`, `Abs()` | exact |
+| `Round([how])` | a whole number: `"Away"` by default, `"Up"` the ceiling, `"Down"` the floor |
+| `Compare(x)`, `Equals(x)` | `-1`/`0`/`1`, and whether the same number. **`===` compares objects** |
+| `Bits`, `Sign`, `IsFinite`, `IsNaN` | |
+| `ToText([digits], [how])` | decimal: the fewest digits that read back, or that many significant ones |
+| `ToNumber([how])` | a double; `"Down"` and `"Up"` for one surely below or above |
+| `BigFloat.Pi([bits], [how])` | π |
+
+`how` is `"Even"` (the default), `"Away"`, `"Zero"`, `"Up"` or `"Down"`, the
+names `Decimal` uses; **`Down` and `Up` are the two ends of an interval that
+holds the exact answer**. A division by zero is an infinity and a square root
+of a negative number `NaN`, as in a double. **No operators**: `x + 1` throws
+rather than joining texts. A value does not cross a `Task`; its text does.
+
 ## Day
 
 The calendar date, which is the value JavaScript does not have.

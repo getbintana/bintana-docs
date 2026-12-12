@@ -1889,6 +1889,35 @@ as the shortest text that is the same double, so it is two tenths, but `0.1 + 0.
 worked out as numbers is already 0.30000000000000004 and is refused. `JSON.stringify` writes a decimal's
 text, because a JSON number would be a double again.
 
+## BigFloat
+
+Floating point at the bits asked for, **correctly rounded** the way asked for:
+for the digits a double loses. Not money -- that is [`Decimal`](#decimal).
+
+```js
+new BigFloat(1).Sub(new BigFloat("1e-8").Cos()).ToText(6);   // "5.00000e-17"; a double says 0
+BigFloat.Pi(256).ToText(30);                                  // 30 digits of pi
+```
+
+| | |
+|---|---|
+| `new BigFloat(value, [bits], [how])` | from a number (exactly), a text (at `bits`, rounded by `how`) or another `BigFloat`; 128 bits unless asked, up to 65536 |
+| `Add(x, [bits], [how])`, `Sub`, `Mul`, `Div`, `Pow`, `Atan2` | each rounded once; `x` is a `BigFloat` or a number, and `bits` defaults to the larger of the two's |
+| `Sqrt`, `Exp`, `Log`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan` | `([bits], [how])`, correctly rounded |
+| `Neg()`, `Abs()` | exact |
+| `Round([how])` | a whole number: `"Away"` (the default, a half away from zero, as `Decimal.Round`), `"Even"`, `"Zero"` (truncate), `"Up"` (ceiling), `"Down"` (floor) |
+| `Compare(x)`, `Equals(x)` | `-1`/`0`/`1`, and whether the same number. **`===` compares objects** |
+| `Bits`, `Sign`, `IsFinite`, `IsNaN` | |
+| `ToText([digits], [how])` | the value in decimal. With no `digits`, the fewest that read back as this value at its `Bits`; with them, that many significant digits, rounded by `how` (`"Even"` by default), and an exponent (`1.5e-30`) when zeros would otherwise fill them. `String(x)` and `JSON.stringify` write the first form |
+| `ToNumber([how])` | the double it rounds to: `"Even"` by default, `"Down"` and `"Up"` for a double that is surely below or above it |
+| `BigFloat.Pi([bits], [how])` | π at `bits` (128 unless asked), rounded by `how`: `"Down"` and `"Up"` are the two ends of an interval that holds it |
+
+`how` is `"Even"` (the default), `"Away"`, `"Zero"`, `"Up"` or `"Down"`, the
+names `Decimal` uses; **`Down` and `Up` are the two ends of an interval that
+holds the exact answer**. A division by zero is an infinity and a square root
+of a negative number `NaN`, as in a double. **No operators**: `x + 1` throws
+rather than joining texts. A value does not cross a `Task`; its text does.
+
 ## Day
 
 The calendar date, which is the value JavaScript does not have. **A date is the
