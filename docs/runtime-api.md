@@ -1477,6 +1477,50 @@ grandchild holding the write end of the pipe, the read never sees EOF, and the
 wait that was supposed to end never does. A guard that does not guarantee an
 ending is worth less than an interrupt.
 
+### `Exec.Open` — a program kept and asked
+
+```js
+const s = Exec.Open(["giac-flow-server"], { Timeout: 5000 });
+for (const q of questions)
+    answers.push(JSON.parse(s.Ask(JSON.stringify(q))));
+s.Close();          // its input closed, waited for; answers its exit code
+```
+
+The third spelling, for what the other two make slow or impossible: a program
+that answers questions, asked many times in a row by code that needs each
+answer before it asks the next. `Exec.Wait` per question starts a process per
+question — a few milliseconds each, and a solver may ask hundreds. `Exec.Run`
+keeps one alive but answers through callbacks on the main loop, which a `Task`
+does not have. A session keeps one alive and **answers in place**: `Ask(text)`
+writes the line (a newline added when it has none) and returns the line the
+program prints, without its newline, in the window and in a `Task` alike.
+
+| | |
+|---|---|
+| `Ask(text, [options], [cancellable])` | a line written, the line it answers returned. `{ Timeout }` gives this call its own deadline |
+| `Write(text, [cancellable])` | a line written and nothing read, for a program told things before it is asked; answers the session |
+| `ReadLine([options], [cancellable])` | the next line it prints: a greeting, or a second line of one answer |
+| `CloseInput()` | the end of its input; answers whether there was one to close |
+| `Close()` | closes its input, waits `KillAfter` ms for it to end, then ends it; answers its exit code (`-1` for a signal) |
+| `Kill()` | ends it and its group now; answers whether it was running |
+| `Running`, `ExitCode`, `ProcessId`, `TimedOut` | as on `Exec.Run`'s handle |
+
+The options are `Directory`, `Environment`, `Timeout` and `KillAfter`.
+**`Timeout` is each call's deadline**, 30 s unless set, `0` for none.
+
+**A call that does not end in time ends the program**, and so does a raised
+`Cancellable` or a task's `Stop`: the protocol is a line asked and a line
+answered, and an answer that arrived after the caller gave up would be read as
+the answer to the next question. The session is over — `Running` false, the
+next call throws — and the caller opens another. A program whose output ends
+without an answer throws with its exit code.
+
+Like `Exec.Wait`, each session iterates **a main context of its own**, so a
+call blocks the caller and no handler of the application's runs inside it.
+**stderr is not read**: a protocol speaks on stdout, and a stream nobody reads
+would fill and block the program. A session dropped with its program still
+running ends it when it is collected; `Close` is the way to finish one.
+
 ## Privilege
 
 A privileged task is **a helper project**, not a function that runs as root.

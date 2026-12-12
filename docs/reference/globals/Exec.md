@@ -12,14 +12,14 @@ Exec.Run(["git", "status", "--short"],
 file name with spaces cannot turn into a command. stdout and stderr are merged,
 read asynchronously and split into lines, and both callbacks are optional.
 
-**In a [`Task`](Task.md) only `Exec.Wait` runs.** `Exec.Run(...)` is there
-too, and it throws: the callback spelling hangs its sources on the main loop.
-`Exec.Wait` runs on the worker thread; handed `this.Cancellable` as its last
-argument, `Stop()` cancels it, killing the child.
+**In a [`Task`](Task.md) `Exec.Wait` and `Exec.Open` run.** `Exec.Run(...)`
+is there too, and it throws: the callback spelling hangs its sources on the
+main loop. The other two run on the worker thread; handed `this.Cancellable` as
+their last argument, `Stop()` cancels them, killing the child.
 
 ## Every member
 
-`Exec` is an object with two verbs, `Run` and `Wait`, as
+`Exec` is an object with three verbs, `Run`, `Wait` and `Open`, as
 [`Privilege`](Privilege.md) has. It was itself the call until the second audit
 of the language: `Exec(argv, …)` is `Exec.Run(argv, …)`, and the old spelling
 says so when it runs and in `bintana check`.
@@ -28,6 +28,7 @@ says so when it runs and in `bintana check`.
 |---|---|---|
 | `Exec.Run(argv, [options], [onLine], [onExit])` | starts a child and answers a handle at once | [running one](#running-one) |
 | `Exec.Wait(argv, [options], [cancellable])` | runs it and **waits**, answering what it printed | [waiting for one](#waiting-for-one) |
+| `Exec.Open(argv, [options])` | starts a program that answers questions and keeps it | [asking one](#asking-one) |
 
 **The handle**: `ProcessId`, `Running`, `ExitCode` (`null` while it runs, `-1`
 for a child stopped by a signal), `TimedOut`, `Stop()`, `Kill()`, `Write(text)`
@@ -92,6 +93,34 @@ A [`Cancellable`](Cancellable.md) given **last** — after the options, or in
 their place — kills the child and throws when it is raised:
 `Exec.Wait(argv, { Timeout: 9000 }, stop)`. Raised already, it throws without
 starting the child. As an option it is refused.
+
+## Asking one
+
+```js
+const bc = Exec.Open(["bc", "-q"], { Timeout: 2000 });
+bc.Ask("2^64")          // "18446744073709551616"
+bc.Close()              // 0
+```
+
+For a program asked many questions in a row -- a computer-algebra server, a
+language server -- that `Wait` would start once per question. The `Session`
+answers in place, in the window and in a task:
+
+| | |
+|---|---|
+| `Ask(text, [options], [cancellable])` | writes `text` as a line and returns the line the program answers. `{ Timeout }` is this call's own deadline |
+| `Write(text, [cancellable])` | writes a line and reads nothing; answers the session |
+| `ReadLine([options], [cancellable])` | the next line the program prints |
+| `CloseInput()` | the end of its input |
+| `Close()` | closes its input, waits for it to end (`KillAfter`, then ends it) and answers its exit code |
+| `Kill()` | ends it now; answers whether it was running |
+| `Running`, `ExitCode`, `ProcessId`, `TimedOut` | as on the handle `Run` answers |
+
+`Open` takes `Directory`, `Environment`, `Timeout` (each call's deadline, 30 s
+unless set, `0` waits forever) and `KillAfter`. **A call that does not end in
+time, is cancelled or is stopped with its task ends the program and throws**,
+since its late answer would be read as the next question's: open another.
+stderr is not read. A session dropped with its program running ends it.
 
 ## A log pane, not a terminal
 

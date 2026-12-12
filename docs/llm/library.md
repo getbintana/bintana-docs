@@ -993,6 +993,29 @@ Without a `Timeout` a command that never ends hangs the program. Use it for
 for anything genuinely interactive, a [`Terminal`](controls.md#terminal) — which
 this build may not have, so ask `Widget.Available("Terminal")` first.
 
+### Exec.Open
+
+```js
+const bc = Exec.Open(["bc", "-q"], { Timeout: 2000 });
+bc.Ask("2^64")      // "18446744073709551616": a line written, the line answered
+bc.Ask("scale=5; 1/3")
+bc.Close()          // its input closed, waited for; answers its exit code
+```
+
+A program **kept and asked a line at a time, in place**: for one asked many
+questions in a row -- a computer-algebra server, a language server -- that
+`Exec.Wait` would start once per question. `Ask` blocks the caller and nothing
+else, so it works in the window and **in a `Task`**, where `Exec.Run`'s callbacks
+are refused. Also `Write(text)` (a line, nothing read), `ReadLine()`,
+`CloseInput()`, `Kill()`, `Running`, `ExitCode`, `ProcessId`, `TimedOut`.
+Options: `Directory`, `Environment`, `Timeout` (each call's, 30 s unless set,
+`0` waits forever; `Ask(text, { Timeout })` gives one call its own) and
+`KillAfter`. **A call that does not end in time, is cancelled (a
+`Cancellable` last) or is stopped with its task ends the program** and throws:
+its late answer would be read as the next question's. Open another. stderr is
+not read. A session dropped with its program running ends it; `Close` is the
+way to finish one.
+
 ## Privilege
 
 A privileged task is **a helper project** run by the OS's consent, not a
