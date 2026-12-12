@@ -961,6 +961,8 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 | `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
 | `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
 | `Wrap` | wrap long lines. Default `true` on a [`TextEditor`](../reference/widgets/TextEditor.md), `false` on a [`SourceEditor`](../reference/widgets/SourceEditor.md), which is the right default for each |
+| `SpellCheck` | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause |
+| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR`. Empty follows `Spell.Language` |
 | `Line` (ro) | the line the cursor is on, **counting from 1** |
 | `Column` (ro) | the cursor's column |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one |

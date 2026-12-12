@@ -25,6 +25,8 @@ everything here works the same in both.
 | `ScrollX` | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `ScrollY` | the same downwards, which is the one a diff view keeps in step | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `Selection` (ro) | the selected text, `""` for none | [the cursor](#the-cursor) |
+| `SpellCheck` | underline the words `Spell` says are misspelt, as you type | [spell check](#spell-check) |
+| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR` | [spell check](#spell-check) |
 | `Text` | everything in the buffer | [what is in it](#what-is-in-it) |
 | `Wrap` | wrap long lines | [what is in it](#what-is-in-it) |
 | `Append(text)` | at the end, **scrolling there**, whatever the cursor was doing — which is what a log pane wants and what makes a read-only editor the right control for one | [what is in it](#what-is-in-it) |
@@ -56,6 +58,32 @@ everything here works the same in both.
 | `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
 | `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+
+## Spell check
+
+| | |
+|---|---|
+| `SpellCheck` | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
+| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
+
+**It is the same scanner as [`Spell.Scan`](../globals/Spell.md).** The words
+are the ones the global names in the same ranges, and the underline is one
+`GtkTextTag` (`PANGO_UNDERLINE_ERROR_LINE`) over either editor's buffer --
+`TextEditor`'s plain `GtkTextView` and `SourceEditor`'s `GtkSourceView` alike.
+The scan runs after a pause, not on every keystroke; a program that wants the
+words itself calls `Spell.Scan` and draws them where it likes.
+
+```js
+function Editor_Open() {
+    this.Ed.SpellCheck = true;          // Spell.Language, usually the desktop's
+    this.Ed.SpellLanguage = "es_AR";    // or a dictionary this document chose
+}
+```
+
+**Right-clicking a misspelt word opens the correction menu**: the dictionary's
+suggestions, `Add to dictionary` (which stays in the person's word list) and
+`Ignore` (this session only). A surface that draws its own text reads the same
+answers from `Spell.WordAt` and [`Corrections`](../globals/Spell.md).
 
 ## Formatting
 

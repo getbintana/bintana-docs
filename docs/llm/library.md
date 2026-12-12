@@ -2013,7 +2013,40 @@ declared and hoped for.
 [`Drawing`](#drawing)**, whose painter takes the same font at the same
 resolution — which is how `ReportDocument` writes a PDF from a `main` project.
 
+## Spell
+
+The dictionary behind the wavy underline, and the checker a surface that draws
+its own text calls. libspelling and the Enchant dictionaries on the machine;
+optional at build time, so `Spell.Available` is the first question.
+
+```js
+Spell.Available                    // true with a dictionary loaded
+Spell.Language                     // "es_AR", the desktop's own
+Spell.Languages                    // [{ Code, Name, Group }, …]
+Spell.Scan("una frse con errres")  // [{ Word: "frse", Start: 4, End: 8 }, …]
+```
+
+| | |
+|---|---|
+| `Spell.Available` | `true` when this build has libspelling and the current language has a dictionary |
+| `Spell.Language` | the exact dictionary code in use, such as `es_AR`; assigning one with no installed dictionary throws, and `""` asks for the desktop's own |
+| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }` |
+| `Spell.Supports(language)` | whether that exact dictionary code is installed |
+| `Spell.Check(word, [language])` | whether the dictionary has the word; no dictionary means `true` |
+| `Spell.Corrections(word, [language])` | suggestions, best first, at most ten |
+| `Spell.Scan(text, [language])` | misspelt words as `{ Word, Start, End }`; **`Start`/`End` count UTF-16 units**, the indices `String.slice` uses |
+| `Spell.WordAt(text, at, [language])` | the misspelt word an index falls in, or `null` |
+| `Spell.Add(word, [language])` | the user's personal dictionary, persistent across runs |
+| `Spell.Ignore(word, [language])` | this session only |
+
+**A language is an exact code.** `es` is not a dictionary even when `es_AR`
+is; `Languages` is the list. **`Scan` is the call for a surface that draws its
+own text** — Math Paper maps its ranges through `Pdf.textSelection`; the
+editors use the same ranges for their `SpellCheck` tag, and right-clicking a
+misspelt word there offers the corrections, `Add` and `Ignore`.
+
 ## Screen
+
 
 How big the desktop is, and how many pieces it is in.
 
