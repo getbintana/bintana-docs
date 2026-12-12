@@ -17,11 +17,18 @@ nothing highlighted.
 | | | |
 |---|---|---|
 | `Text` | everything in the buffer | [the one thing that is its own](#the-one-thing-that-is-its-own) |
+| `Alignment` | `Left` `Center` `Right`, default `"Left"` -- how every line of the text is aligned inside the editor, wrapped lines included | [alignment](#alignment) |
 
 Everything else is [`Editor`](Editor.md)'s — `Append`, `Insert`, `Clear`,
 `Format`, `Modified`, `ReadOnly`, `Wrap`, `Line`, `Column`, `Selection`, `GotoLine`,
 `Select`, `Undo`, `Redo`, `CanUndo`, `CanRedo`, and the `Change` and `Cursor`
 events — and everything above that is [`Widget`](Widget.md)'s.
+
+## Alignment
+
+| | |
+|---|---|
+| `Alignment` | `Left` `Center` `Right`, default `"Left"` -- how every line of the text is aligned inside the editor, wrapped lines included. The same words as a [`Label`](Label.md)'s and `Painter.Text`'s `Align`, so a paragraph drawn centred is edited centred |
 
 ## The one thing that is its own
 

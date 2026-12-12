@@ -19,14 +19,32 @@ It is a `Widget` and a control like any other, so everything on
 | | | |
 |---|---|---|
 | `Dump()` | the last frame as text, one call per line — empty until something has been drawn | [testing a drawing](#testing-a-drawing) |
+| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` | [the input method](#the-input-method) |
+| `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it | [the input method](#the-input-method) |
 | `Redraw()` | the drawing may have changed: ask again | [when it draws](#when-it-draws) |
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG | [off the screen](#off-the-screen) |
 | `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF** | [off the screen](#off-the-screen) |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk | [off the screen](#off-the-screen) |
-| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a [`Bitmap`](../globals/Bitmap.md) instead of PNG bytes | [off the screen](#off-the-screen) |
+| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a `Bitmap` instead of PNG bytes | [off the screen](#off-the-screen) |
 | **event** `Draw(painter, width, height)` | paint it | [the Draw handler](#the-draw-handler) |
 | **event** `DrawPage(painter, page, width, height)` | paint one **sheet of paper**, raised by [`Printer`](../../llm/library.md#printer) and by `SavePdf` in place of `Draw` | [the Draw handler](#the-draw-handler) |
 | **event** `Paginate(width, height)` | **how many sheets this document is at that size**, answered back | [the Draw handler](#the-draw-handler) |
+| **event** `TextInput(text)` | what the input method composed — a letter, an accented letter from a dead key, a compose sequence's result or an input method's whole answer | [the input method](#the-input-method) |
+| **event** `Preedit(text, cursor)` | what the input method is **still composing**, to be drawn at the caret and not inserted: the text so far and the cursor inside it, in string indices | [the input method](#the-input-method) |
+
+## The input method
+
+| | |
+|---|---|
+| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit`. **A key that becomes text is then not a `KeyPress`** — letters, digits, punctuation and Space go to `TextInput`; Return, Tab, BackSpace, the arrows and anything with Ctrl stay keys. Off by default. For a drawing that edits text of its own; a `TextBox` has all of this already |
+| `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it. Does nothing while `InputMethod` is off |
+| **event** `TextInput(text)` | what the input method composed — a letter, an accented letter from a dead key, a compose sequence's result or an input method's whole answer. Raised only with `InputMethod` on; the text is to be inserted at the caret, replacing any selection |
+| **event** `Preedit(text, cursor)` | what the input method is **still composing**, to be drawn at the caret and not inserted: the text so far and the cursor inside it, in string indices. An empty `text` ends it — the next `TextInput` is the result, or nothing if it was cancelled |
+
+A drawing that edits text of its own turns this on and then receives what the
+desktop's input method produces. It is what Math Paper's text regions use: a
+dead key and its letter are one insertion, and a composition is drawn under the
+caret before it is committed.
 
 ## The `Draw` handler
 
@@ -84,8 +102,8 @@ change in *your* data becomes a frame. A drawing that animates is
 |---|---|
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG. Without a size it uses the widget's own, and a surface that has never been allocated has none — so pass one. Refused from inside a `Draw` (one painter, one frame at a time) and above 16384 a side. **A `Draw` that throws writes no file** and the throw reaches the caller |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk. Same sizes, same refusals, same rule that a `Draw` which throws answers nothing |
-| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a [`Bitmap`](../globals/Bitmap.md) instead of PNG bytes: for something that draws it again — a thumbnail, a preview, a cached figure — with no file and no encode/decode in between. Same sizes, same refusals, same rule that a `Draw` which throws answers nothing |
-| `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF**. The size is in **points**, 72 to the inch (A4 is 595×842, Letter 612×792) and is what the handler is given as its frame size; the surface is vector, so text stays text. `pages` defaults to 1. `before(page)` is called before each page — that is how the handler knows which one it is drawing, since `Draw`'s own arguments do not say. A page that throws leaves **no file** |
+| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a `Bitmap` instead of PNG bytes |
+| `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF**. The size is in **points**, 72 to the inch (A4 is 595×842, Letter 612×792) and is what the handler is given as its frame size; the surface is vector, so text stays text. `pages` defaults to 1. `before(page)` is called before each page — that is how the handler knows which one it is drawing, since `Draw`'s own arguments do not say. `options` adds the document's metadata, outline, named destinations and link annotations; see `Drawing.SavePdf`. A page that throws leaves **no file** |
 
 `Save()` is the same `Draw`, synchronously, which is both how a chart reaches a
 report and how a drawing is tested without a screen. `SavePdf()` is what makes a

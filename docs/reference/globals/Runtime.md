@@ -19,7 +19,7 @@ the second audit of the language: `Application.RuntimeVersion` is now
 | `Libraries([project])` | the names of every library those same six places offer, sorted, each one once | [libraries](#libraries) |
 | `LibraryPath(name, [project])` | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** | [libraries](#libraries) |
 | `Uses([project])` | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes | [libraries](#libraries) |
-| `LoadPlugin(name)` | opens a native half the library deferred with `"plugin": "lazy"`; `true` when it is loaded, and an Error naming the file when it cannot be. Main thread only | [libraries](#libraries) |
+| `LoadPlugin(name)` | opens a native half that its library's own project.btp deferred with `"plugin": "lazy"`; true if it is loaded, and an Error naming the file when it cannot be | [libraries](#libraries) |
 
 ## Its version
 
@@ -90,7 +90,7 @@ no project.
 | `LibraryPath(name, [project])` | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`**. Published so that a tool which opens *other* projects asks about theirs rather than keeping a second copy of the path |
 | `Libraries([project])` | the names of every library those same six places offer, sorted, each one once. The other direction of the lookup: `LibraryPath` resolves a name you already know, this is what a dialog that offers a choice needs |
 | `Uses([project])` | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes. With no project, the running one; `[]` for a project that uses nothing. A library that is not installed, or a cycle, throws the sentence the run would stop with |
-| `LoadPlugin(name)` | opens the native half a library's own `project.btp` deferred with `"plugin": "lazy"`, and answers `true`. A library that deferred none, or a shared object that cannot be loaded, throws naming it. **Main thread only**: a `Task` gets the plugins loaded when it starts, so a lazy one is refused there rather than half-installed |
+| `LoadPlugin(name)` | opens a native half that its library's own project.btp deferred with `"plugin": "lazy"`; true if it is loaded, and an Error naming the file when it cannot be. Main thread only: a Task gets the plugins loaded at its Start. |
 
 A library may name others in its own `project.btp` (`report` names `charts`
 and `drawing`), and **every name is resolved from the project**, so a project

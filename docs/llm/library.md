@@ -8,7 +8,7 @@ Every name here is a global: ambient, always present, no import.
 |---|---|
 | `Name` | from `project.btp` |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App`. **Every project that runs declares one**, and a project without one, or with one that is not an application id, does not start. It is **one name in five places**: the window's own class (the runtime hands it to `GtkApplication` for Wayland and to the program name for X11's `WM_CLASS`), the `<id>` of the project's metainfo, the Flatpak app id, on Windows the process's AppUserModelID -- what the taskbar groups by and what a toast belongs to -- and the name of `ConfigDirectory`, `DataDirectory` and `CacheDirectory`. **Changing it leaves those folders behind** under the old name: nothing moves them |
-| `Version` | what the **project** calls its release; `""` when it declares none. **`BTA_VERSION` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
+| `Version` | what the **project** calls its release; `""` when it declares none. **`Runtime.Version` is the runtime's** and is not this — showing the wrong one is what an About box does until it knows the difference |
 | `Directory` | the project directory, absolute. What a relative path in a project resolves against — an image a report draws, a document a viewer opens, a data file that ships with the application |
 | `CurrentForm()` | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later). It is the form `this` would be in a handler, without needing `this`; a component's handler answers with the form that hosts it. A closed form is `null`. Under a project with a `main` it is always `null` |
 | `ActiveForm()` | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind). It is what a timer callback has when it wants the window a person was last looking at: **the application's last focused window, which stays so while another application is in front** -- whether the person is looking at it now is that form's `Focused`. A project with a `main` has no window, so it is always `null` |
@@ -97,7 +97,7 @@ link held in a string; a file is `Desktop.OpenFile`'s.
 | `CacheDirectory` | `$XDG_CACHE_HOME`, or `~/.cache`. Anything that can be thrown away and rebuilt. On Windows GLib answers the browser's cache (`...\Microsoft\Windows\INetCache`); an application's own cache is `Application.CacheDirectory` |
 | `Entries` | the module below |
 | `Shortcut` | the Windows `.lnk` object below; `Available` says whether it is there |
-| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `File.Open`'s; so is any address under a `main`, which has no desktop in either host |
+| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:`. **It answers before anything is open**: the request was made, and a failure after it goes to the log. An address with no scheme is refused here, since a path is `OpenFile`'s; so is any address under a `main`, which has no desktop in either host |
 | `OpenFile(path)` | hands the file to whatever the desktop opens that kind with. **It answers before the file is open**: launching is asynchronous and the program that opens it is somebody else's, so what this promises is that the request was made. A file that is not there is refused *here*, which is the failure a caller can do something about; so is any file under a `main`, which has no desktop in either host |
 
 `ConfigDirectory` and `DataDirectory` are the roots and **not**
@@ -205,7 +205,7 @@ A TCP or Unix connection; `OnData` is bytes, `Line: true` is lines, `Tls` is the
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`, `Kind` one of `"Dns"`, `"Refused"`, `"Unreachable"`, `"Timeout"`, `"Tls"`, `"NotAllowed"`, `"Cancelled"` or `"Error"`. `OnClosed` follows |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `OnWritable` | assign `() => …`: the write queue is empty and the socket can take more. `Write` never blocks, so this is the flow-control answer |
-| `Path` | a Unix domain socket path, instead of Host/Port. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
+| `Path` | a Unix domain socket path, instead of Host/Port. A path longer than a Unix socket can name (107 bytes on Linux) makes `Connect` refuse rather than cut it. On Windows it makes `Connect` refuse; the portable local road is `Ipc.Pipe` |
 | `Port` | the TCP port to connect to, 1 to 65535. `0` is refused by `Connect` |
 | `RemoteHost` (ro) | the peer's numeric address (or Unix path) once connected |
 | `RemotePort` (ro) | the peer's port once connected, `0` for a Unix socket |
@@ -259,7 +259,7 @@ A listener; `OnConnection` hands a connected `Socket`, and `Stop` closes what it
 | `Listening` (ro) | whether it is accepting now |
 | `OnConnection` | assign `(client) => …`: a `Socket` already connected. Set its handlers here; `client.Server` is this listener |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; an accept error does not stop the listener |
-| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Path` | a Unix domain socket path, instead of Host/Port. `Listen` clears a socket file a crash left behind and refuses a live server's socket, a file that is not a socket, and a path longer than a Unix socket can name (107 bytes on Linux); `Stop` removes the file it made |
 | `Port` | the TCP port to listen on, 0 to 65535. `0` asks the system for one; read it back after `Listen` |
 | `Stop()` | stop accepting and close every connection the server still holds. Answers the server |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener. A file that cannot be read is refused where it is written |
@@ -289,7 +289,7 @@ A client, and the connection `Http.Server.WebSocket` hands to its handler.
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` (ro) | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
-| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed`. `Kind` is `"Dns"`, `"Refused"`, `"Timeout"`, `"NotAllowed"`, `"Tls"`, `"Handshake"` (the server did not switch: `Status` is what it answered instead, `401` from its gate for one), `"Protocol"` (a broken frame once open) or `"Error"`; `Status` is `0` when no answer came |
 | `OnMessage` | assign `(bytes, isText) => …`: one message; `isText` is the frame's type, not a guess from the bytes |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed. On a server-side connection the handler itself is the open event |
 | `Open()` | connect a client; answers the socket |
@@ -558,7 +558,7 @@ made a folder called `undefined`. The one exception is the question:
 | `Hash(path, [algorithm], [cancellable])` | the checksum as hex, `"Sha256"` unless told — see [`Hash`](../reference/globals/Hash.md). **Read in blocks**, so a video costs 64 KB of memory and not the video. A `Cancellable` last stops it between two blocks |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber. A `Cancellable` last stops a large copy part way |
 | `Info(path, [cancellable])` | `{ Size, Modified, Type, Icon, IsDir }`, or `null`. `.Type` is a content type you can test (`"image/png"`), `.Icon` is the name the desktop draws for that kind of file, and `.Modified` is a real `Date`, to the millisecond. Where the platform has no shared MIME database, the common media types are answered from the extension instead of a bare `.pdf`. A `Cancellable` last ends a query that is stuck, and throws rather than answering `null` |
-| `Watch(path, callback)` | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
+| `Watch(path, callback)` | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()`. A save is reported once as `"Changed"`: a deletion the monitor reports before a replacement is held for a moment and becomes that one change -- as does a `Created` for a path that was already there -- while a path still gone is `"Deleted"` after the moment |
 
 **`Trash` is what *Delete* usually should mean.** A program that offers Delete
 and means `unlink` is harsher than the desktop it runs on — and one that offers
@@ -906,7 +906,7 @@ Area_DrawPage(p, page, w, h) { doc.Draw(p, page, w, h); }   // a viewer, a print
 | `AddFields(fields)` | form fields written into this document's file, **in place**, and how many. Each is `{ Page, Name, Type, Rect, Value, Checked, ReadOnly, Required, Multiline, MaxLength, Reason }`; `Type` is `"Text"`, `"Check"` or `"Signature"`, `Page` is 1-based, and `Rect` is `{ X, Y, Width, Height }` in **PDF points with the origin at the bottom-left**. A signature field is left empty, for `Sign` naming it or the signer's own application. Every field is checked first, and a failure leaves the file as it was. Needs PoDoFo (`CanWrite`) |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256: `Password` opens it, `OwnerPassword` lifts the restrictions, and `Permissions` lists what is allowed without it -- `Print`, `HighPrint`, `Copy`, `Edit`, `EditNotes`, `FillAndSign`, `Accessible`, `Assemble`; every one when absent. `path` may be this document's own, which is replaced whole and read from then on with the new password. Needs PoDoFo (`CanWrite`) |
 | `Sign(path, { Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid: PAdES-B, SHA-256, an RSA key. `Key` is a `Key` -- a token's, a card's, a `.p12`'s -- and brings its certificate. Or **where the key is is the program's**: `Signer(digest, algorithm)` answers the signature over the digest as `Bytes` -- a remote service, anything -- and the runtime never holds it. `Certificate` is the signer's, DER `Bytes` or PEM text. `Field` names an empty signature field (a report's) or a new one, invisible on page 1 unless `Rect` is `{ Page, X, Y, Width, Height }` in PDF points, bottom-left; with none, the first free of `Signature`, `Signature2` ... A field signed already is refused, never signed over. A throw in `Signer` is what `Sign` throws, and the copy it was writing is removed. Needs PoDoFo (`CanWrite`) |
-| `Signatures()` | the signatures in it, **verified**: `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
+| `Signatures()` | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates): `{ Field, Signer, Issuer, Time, Signature, Certificate }` each -- the signer's and the issuer's common names, and when it was signed. `Signature` is whether the signed bytes are intact -- `Valid`, `Altered` (changed after signing), `Invalid`, `Unreadable`, `Missing` (an empty field, with `Time` null), `NotVerified`, `Error`; `Certificate` is whether this machine trusts the signer -- `Trusted`, `UntrustedIssuer` (self-signed, or a CA the system store lacks), `UnknownIssuer`, `Revoked`, `Expired`, `NotVerified` (an altered signature's is not looked at), `Error`. No OCSP: nothing goes over the network unasked. Needs poppler 23.07 (`CanRead`); an older one says so |
 
 
 
@@ -1013,7 +1013,7 @@ Privilege.Run("tools/install", ["--all-users"], {},
 | `Elevated` | whether this process already has root/administrator rights: true in a helper, false in the application that asked for one |
 | `CanElevate` | whether the OS can ask: `pkexec` on Linux, UAC on Windows, and false in a sandbox or a Task.  `Run` still works when `Elevated` is true, since there is nobody left to ask |
 | `Invoker` | `{ Id, Name, Home }` of the user who asked for the helper.  Inside a helper this is the person at the desktop, not `root`: on Linux it comes from `PKEXEC_UID`/`SUDO_UID`, and on Windows it is the same user with an elevated token |
-| `Run(helper, [args], [options], [onLine], [onExit])` | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog.  `helper` is a project directory with a `main`; `args` are its `Application.Arguments`; `options` are `Exec`'s (`Timeout`, `Env`, `Dir`).  Answers the same job handle `Exec` does, so `Stop`/`Kill` and the callbacks are the ones the language already has.  On Windows the helper's output arrives when it exits, because the unelevated launcher forwards the file UAC let it write |
+| `Run(helper, [args], [options], [onLine], [onExit])` | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog.  `helper` is a project directory with a `main`; `args` are its `Application.Arguments`; `options` are `Exec.Run`'s (`Directory`, `Environment`, `Timeout` …).  Answers the same job handle `Exec` does, so `Stop`/`Kill` and the callbacks are the ones the language already has.  On Windows the helper's output arrives when it exits, because the unelevated launcher forwards the file UAC let it write |
 | `Wait(helper, [args], [options])` | the same, run to the end.  It blocks the main loop: use `Run` from a window, and `Wait` from a console project or a place that can wait |
 
 `Privilege` is there in both hosts: a `main` run by `bintana` may ask for a
@@ -1304,8 +1304,8 @@ Drawing.SavePdf("report.pdf", 595, 842, pages, (p, page, w, h) => report.Paint(p
 |---|---|
 | `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display**. Ink black, the font `Text` measures with. A `draw` that throws writes no file, and the throw is this call's |
 | `ToPng(width, height, draw)` | the same picture as `Save`, answered as `Bytes` instead of written |
-| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, answered as a `Bitmap` instead of PNG bytes: what `Painter.Image` draws again, with no file and no encode/decode in between |
-| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file** |
+| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, kept as a `Bitmap` instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between |
+| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file**. `options` is where a document's own facts go, all optional: `Metadata` is `{ Title, Author, Subject, Keywords, Creator, Created, Modified }`; `Outline` is `[{ Title, Page, X, Y, Open, Children }]`; `Destinations` is `[{ Name, Page, X, Y }]`; and `Links` is `[{ Page, X, Y, Width, Height, Uri, Dest, ToPage, ToX, ToY }]`, one link per rectangle. Coordinates are page points from the top-left, the same frame `draw` uses. A link with `Uri` opens outside, `Dest` goes to a named destination and `ToPage` to a page. |
 
 `draw` is called the way a handler is: `(painter, width, height)` for a picture —
 `Draw`'s arguments — and `(painter, page, width, height)` once per page of a PDF,
@@ -1687,9 +1687,9 @@ Keyring.Delete(Application.Id, "https://zbx.lan/zabbix", (ok) => { … })
 | | |
 |---|---|
 | `Provider` | which store this build uses: `"SecretService"` on a Linux build with libsecret, `"File"` on a Linux build without it, `"CredentialManager"` on Windows and `"Keychain"` on macOS. A secret is seen only by the provider that stored it, so a caller never mixes two stores in one program |
-| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
-| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
-| `Delete(service, key, callback)` | forgets it, and calls `cb(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
+| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `callback(ok)` when it answers -- `false` when it could not store it. The names are percent-encoded for the provider's own key; each is refused past 255 bytes encoded, and `value` past 2560 bytes |
+| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `callback(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Delete(service, key, callback)` | forgets it, and calls `callback(ok)`: `false` when there was nothing under those names or the provider could not be asked. Deleting what is not there is not an error |
 
 **The calls are asynchronous, and they have to be.** A vault may be locked: a
 synchronous lookup would freeze every window and every timer until the user
@@ -1796,9 +1796,9 @@ Hash.Sha256(b)                            // the file's digest
 | `Bytes.FromBase64(text)`, `Bytes.FromHex(text)` | refused, not guessed, when the text is not that |
 | `Length` (ro) | how many bytes |
 | `At(index)` | one byte as a number, `0`–`255`. **Throws** past the end rather than answering `undefined` |
-| `Slice(from, [count])` | a new `Bytes`; **clamped** like a string's, and a negative `from` counts from the end |
+| `Slice(from, [count])` | a new `Bytes` of `count` bytes from `from` -- **a count, not an end** (`Slice(12, 4)` is bytes 12 to 15, as .NET's `Span.Slice` reads it, and not a string's `slice(12, 4)`). Clamped: past the end answers what there is. A negative `from` counts from the end; no `count` is the rest |
 | `Concat(other, …)` | a new one, end to end |
-| `Equals(other)` | byte for byte. `==` compares two objects by identity, so **this is the only comparison there is** |
+| `Equals(other)` | byte for byte. `===` compares two objects by identity, so **this is the only comparison there is** |
 | `ToText()` | the text it is, or a **throw** when it is not valid UTF-8 — never the replacement character, which is a corruption that travels |
 | `ToBase64()`, `ToHex()` | as text; hex is lower-case, the way a digest is written |
 | `toString()` | `"Bytes(763)"` — a description, **not** the content |
@@ -1876,7 +1876,7 @@ const total = price * qty + tax;             // exact, to the cent
 | `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
 | `Trim()` | drops trailing zeros: `2.50` → `2.5` |
 | `Abs()`, `Scale`, `Sign`, `IsExact` | |
-| `Equals(other)` | whether the two are the same number. **`==` compares two objects by identity** — `new Decimal("1") == new Decimal("1.0")` is `false`, and `!=` is `true`, while `<=` and `>=` answer true because those are operators this type implements — so **this is the comparison**. It reads a number or machine text as the operators do, at any scale; a third is never equal to the nine-place text it rounds to. What is not a number (`null`, `""`, `"abc"`) is **refused**, as the operators refuse it, and not answered `false` |
+| `Equals(other)` | whether the two are the same number. **`===` compares two objects by identity** — `new Decimal("1") === new Decimal("1.0")` is `false`, while `<=` and `>=` answer true because those are operators this type implements (`==` is `===` here) — so **this is the comparison**. It reads a number or machine text as the operators do, at any scale; a third is never equal to the nine-place text it rounds to. What is not a number (`null`, `""`, `"abc"`) is **refused**, as the operators refuse it, and not answered `false` |
 | `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money. Was `Number()`; a conversion is `To…`, as `Bytes.ToText()` and `ToHex()` are |
 | `Decimal.Split(total, parts)` | pieces that add back up to the total, **exactly** |
 | `toString()`, `toJSON()` | its own text. Which is why `${d}` and `JSON.stringify(d)` are both exact, and why a decimal in a file reads back as itself |
@@ -1936,6 +1936,7 @@ Text.Glyph("\uE0A4", "Bravura 20")                   // a SMuFL notehead by code
 | `EscapeMarkup(text)` | the text as markup that says exactly it: `&`, `<` and `>` escaped |
 | `IndexAt(text, x, y, [font], [options])` | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed. Above the text is `0` and below it is the end |
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters: `{ X, Y, Width, Height }`, one per line the range crosses and more than one on a line that changes direction |
+| `Caret(text, index, [font], [options])` | where a caret before the character at `index` is drawn: `{ X, Y, Height }`, in the same pixels as `Bounds` but not rounded. It answers where `Bounds` cannot — on an empty line and at the end of the text — and an index at a line's wrap is the start of the next line. `index` is into the text as laid out, as for `IndexAt` |
 | `LineOf(text, index)` | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units |
 | `OffsetAt(text, line, [column])` | the **character** offset of that line and column, clamped the way an editor's `Select` clamps |
 | `Font` (ro) | the desktop's UI font, which is what a control draws with unless CSS says otherwise. Where there is no desktop to ask — a `main` project — GTK's own default, `"Sans 10"`, which is what `Drawing` draws in |
@@ -2028,16 +2029,16 @@ Spell.Scan("una frse con errres")  // [{ Word: "frse", Start: 4, End: 8 }, …]
 
 | | |
 |---|---|
-| `Spell.Available` | `true` when this build has libspelling and the current language has a dictionary |
-| `Spell.Language` | the exact dictionary code in use, such as `es_AR`; assigning one with no installed dictionary throws, and `""` asks for the desktop's own |
-| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }` |
-| `Spell.Supports(language)` | whether that exact dictionary code is installed |
-| `Spell.Check(word, [language])` | whether the dictionary has the word; no dictionary means `true` |
-| `Spell.Corrections(word, [language])` | suggestions, best first, at most ten |
-| `Spell.Scan(text, [language])` | misspelt words as `{ Word, Start, End }`; **`Start`/`End` count UTF-16 units**, the indices `String.slice` uses |
-| `Spell.WordAt(text, at, [language])` | the misspelt word an index falls in, or `null` |
-| `Spell.Add(word, [language])` | the user's personal dictionary, persistent across runs |
-| `Spell.Ignore(word, [language])` | this session only |
+| `Spell.Available` | `true` when this build has libspelling and the current language has a dictionary. When it is false nothing is underlined and `Scan` is empty; assigning `Language` says what is missing |
+| `Spell.Language` | the dictionary code in use, such as `es_AR` or `en_US`. It is an **exact code from `Languages`**, not a bare language: `es` is not a dictionary even when `es_AR` is. Assigning a code with no installed dictionary throws; assigning `""` asks for the desktop's own |
+| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take. What a language menu is built from; the order is the provider's |
+| `Spell.Supports(language)` | whether that exact dictionary code is installed. `false` for `es` on a machine that only has `es_AR`; `""` asks about the current one |
+| `Spell.Check(word, [language])` | whether the dictionary has the word. **No dictionary means `true`**, so a missing language marks nothing rather than everything; ask `Available` first. `language` is one `Code` from `Languages` |
+| `Spell.Corrections(word, [language])` | the dictionary's suggestions, best first, at most ten. Empty when there are none rather than `null` |
+| `Spell.Scan(text, [language])` | the misspelt words of a text as `{ Word, Start, End }`, in order. **`Start` and `End` are JavaScript string indices** -- UTF-16 units, the ones `String.indexOf` and `slice` use -- and the range is `[Start, End)`. This is the call a surface that draws its own text uses: Math Paper maps the ranges through `Pdf.textSelection` and draws the wavy line itself. The last word of a text is included |
+| `Spell.WordAt(text, at, [language])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one. What a right-click asks before `Corrections` |
+| `Spell.Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs. The explicit "add to dictionary" of a correction menu; use `Ignore` for this session only |
+| `Spell.Ignore(word, [language])` | stops marking the word until the program ends. It is not written to the personal dictionary; `Add` is what survives a restart |
 
 **A language is an exact code.** `es` is not a dictionary even when `es_AR`
 is; `Languages` is the list. **`Scan` is the call for a surface that draws its
@@ -2368,7 +2369,7 @@ zeros change nothing and are not reported.
 | `toJSON()` | so `JSON.stringify` and `File.SaveJson` are the record |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Validate()` | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
-| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` (ro) | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit. It stays on the record and nothing clears it; what the record holds *now* is `Validate()` |
 | `PropertyNames()`, `PropertyOptions(name)`, `Dump()` | as a widget answers them |
 | `PropertyInfo(name)` | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `Record.File(type)` | the `.record` file that declares this type's fields, or `""` when the shape is built in code. **The file**, because it is a document like a `.form`: what the tree shows and a dialog edits. Two files claiming the class refuse by name |
@@ -2581,7 +2582,7 @@ clients.Save(c);                                      // UPDATE, by the key
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
 | `Transaction(fn)` | everything in `fn` or nothing. **Nests**, through savepoints, so a function that wraps its own work in one is safe to call from inside another |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Tables()` | the tables and views, ordered |
+| `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
 | `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Path`, `IsOpen` (ro), `Close()` | this driver's own |
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, as `Query` would have made it, never an array of all of them -- a report over a year, an export. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
@@ -2695,7 +2696,7 @@ const invoices = db.Table("invoices", Invoice);   // the same Table
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, never an array of all of them. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
 | `Transaction(fn)` | everything in `fn` or nothing, and what `fn` returns. **Nests**, through savepoints in the engine's spelling. A throw rolls back and is rethrown |
 | `Columns(table)` | what is really in the table, from the driver's catalogue: `Type` is the engine's own name for it, `Key` the position in the primary key (0 for none); `[]` when there is no such table |
-| `Tables()` | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
+| `Tables()` | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out. A method, since it asks the driver's catalogue every time |
 | `Dialect` (ro) | what differs per engine, from `Dbms`: `Placeholder`, `Quote`, `NewKey` (`"Returning"`, `"Output"`, `"Select"` with `KeyQuery`, or `"None"`), `Page`, `Decimal`, `Types` and `AutoKey` -- what `Table`, `Cursor` and `Model` read instead of assuming sqlite |
 | `Dbms` (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
 | `DbmsVersion` (ro) | the engine's version, as the driver writes it |
@@ -2752,7 +2753,7 @@ const r = Http.GetWait("https://example.com/", { Timeout: 5000 });
 | `Log` | `"none"` unless told: `"minimal"`, `"headers"` or `"body"` sends the traffic through `Logger` at `Debug` — so `Logger.Level = "Debug"` shows it and a `Handler` takes it; a `Wait`'s never reaches a `Handler`, since its context is private and its caller is blocked |
 | `Cookies` | `false` unless told: `true` keeps a jar of the session's own, so a login answers the next request |
 | `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock`. The URL still names the request -- `"http://localhost/info"` -- and its host is sent in `Host:`; no proxy is asked. **Constructor-only**, as soup takes it; Unix only: the constructor refuses it on Windows |
-| `Tls` | `{ Ca, Cert, ClientCert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. `ClientCert` is the client's own certificate **and its private key** in one PEM, presented when the server asks for one; it does not change what the server is trusted against. All three files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
+| `Tls` | `{ Ca, Cert, ClientCert }`, or nothing. `Ca` is a **certificate to verify the server's against** — the company's own CA on an internal network, or the server's own file when it is self-signed, which is exactly the case the system store cannot reach and a per-program file can. `Cert` is **the server's certificate, pinned**: it must be byte for byte that one. `ClientCert` is the client's own certificate **and its private key** in one PEM, presented when the server asks for one (a file with no key is refused); it does not change what the server is trusted against. All three files are read where they are assigned, so a wrong path is a mistake on the next line rather than on the first internal request. **The system's store is still trusted**, and a server it already accepts never reaches the check at all — this is a second opinion, not a replacement |
 | `new Multipart()` | a file upload as a value: `Field(name, value)` and `File(name, filename, body, [contentType])` (body is text or `Bytes`, `application/octet-stream` unless told), both answering the upload for chaining; `Length` counts the parts. Sent as the body of a `Post`/`Put`/`Patch`, which sets its own `Content-Type` with soup's boundary — an explicit one beside it is refused |
 | `Part(index)` | one part read back: `{ Name, Filename, Type, Data }`, `Data` as `Bytes`. Past the end is refused |
 | `Server([options])` | a listener of its own, for a static file server, a local API, a callback endpoint. Everything about it is on [`HttpServer`](../reference/globals/HttpServer.md) |
@@ -2850,7 +2851,7 @@ srv.Start();
 | | |
 |---|---|
 | `Server([options])` | `Port` (`8080` unless told, `0` ephemeral), `Host` (`"local"` loopback only, `"any"` is an explicit word), `SocketPath` (a Unix socket instead of `Host`/`Port`), `ServerName` (the `Server:` header, `""` for soup's own), `Tls`, `Allow`, `Auth`. The options are an object — a bare port is refused |
-| `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`. Unix only: `Start` refuses it on Windows. Set before `Start` |
+| `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`; `Stop` removes the file. **A socket a crash left behind is cleared at `Start`**; one another server listens on, a file that is not a socket, and a path past the 107 bytes a socket can name are refused. An `Http.Client` with the same `SocketPath` talks to it. Unix only: `Start` refuses it on Windows. Set before `Start` |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
 | `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open). A refused remote gets `403` before the handler runs. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1`; `127.0.0.0/8` matches any IPv4 loopback address |
 | `Auth` | `{ Realm, Users }`: Basic over the whole server, `401` with the realm until the right password. Nothing set is open, and it reads back `null`. Like `Allow`, it takes effect at once |
@@ -2862,7 +2863,7 @@ srv.Start();
 | `WebSocketProtocols` | the subprotocols the server selects from; `[]` (the default) offers none. **Read at `Start`**; assigning it while running is refused |
 | `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off. Applies to connections made after the assignment |
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
-| `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside a handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after. `Running` stays true until the deferred disconnect runs |
+| `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running`, `Port`, `Url` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
 | `Answer(status, [body], [options])` | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType`. **The second argument is always the body and the third always the options**. Answers `true`; **`false` for a held request that already ended** — the deadline answered first, or the server stopped — since answering after that is an ordinary outcome. **A client that closed its end is noticed only when the answer is written**, so `true` means handed to the connection, not read. A second `Answer` throws |
 | `req.Method`, `req.Path`, `req.Query`, `req.Headers`, `req.Body`, `req.Remote` | `Headers` lower-cased and `Body` always `Bytes`, like the client's answers; `Query` repeats keep one; `Remote` is the IP |

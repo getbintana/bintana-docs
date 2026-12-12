@@ -166,7 +166,7 @@ function docLinks(text, page) {
  * show. */
 function docSummary(doc) {
     const t   = doc.split("\n")[0];
-    const end = new Regex(/[.:;](?=\s+[A-Z(`"*]|\s*$)/).Match(t);
+    const end = new Regex(/[.:;](?=\s+[A-Z(`*]|\s*$)/).Match(t);
     /* Without the mark that ended it: an index row is a clause, and a colon
      * left behind would promise something that is not there. */
     return (end ? t.slice(0, end.Index) : t).trim();

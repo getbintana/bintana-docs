@@ -27,7 +27,7 @@ is passed where the control was**.
 |---|---|---|
 | `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display** | [a picture](#a-picture) |
 | `ToPng(width, height, draw)` | the same picture as `Save`, answered as `Bytes` instead of written | [a picture](#a-picture) |
-| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, kept as a [`Bitmap`](Bitmap.md) instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between | [a picture](#a-picture) |
+| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, kept as a `Bitmap` instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between | [a picture](#a-picture) |
 | `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments | [a document](#a-document) |
 
 ## A picture
@@ -36,7 +36,7 @@ is passed where the control was**.
 |---|---|
 | `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display**. Ink black, the font `Text` measures with. A `draw` that throws writes no file, and the throw is this call's |
 | `ToPng(width, height, draw)` | the same picture as `Save`, answered as `Bytes` instead of written |
-| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, kept as a [`Bitmap`](Bitmap.md) instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between |
+| `ToBitmap(width, height, draw)` | the same picture as `ToPng`, kept as a `Bitmap` instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between |
 
 `draw(painter, width, height)` is called once, synchronously, with `Draw`'s own
 arguments, against an image of that size in pixels — up to 16384 a side. The
@@ -49,7 +49,7 @@ draws it again — a 3D plot's cached sheet bitmap, a thumbnail, a preview.
 
 | | |
 |---|---|
-| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file** |
+| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments. The size is in **points**, 72 to the inch (A4 is 595×842); `pages` may be `undefined` for one. What a `main` project prints with: **no widget and no display**. A page that throws leaves **no file**. `options` is where a document's own facts go, all optional: `Metadata` is `{ Title, Author, Subject, Keywords, Creator, Created, Modified }`; `Outline` is `[{ Title, Page, X, Y, Open, Children }]`; `Destinations` is `[{ Name, Page, X, Y }]`; and `Links` is `[{ Page, X, Y, Width, Height, Uri, Dest, ToPage, ToX, ToY }]`, one link per rectangle. Coordinates are page points from the top-left, the same frame `draw` uses. A link with `Uri` opens outside, `Dest` goes to a named destination and `ToPage` to a page. |
 
 `draw(painter, page, width, height)` once per page, `page` 1-based — `DrawPage`'s
 arguments, so a handler written for paper is the drawing for this. The size is in

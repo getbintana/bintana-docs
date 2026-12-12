@@ -16,6 +16,7 @@ that sets its own type — a formula, a score.
 | | | |
 |---|---|---|
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters | [where a character is](#where-a-character-is) |
+| `Caret(text, index, [font], [options])` | where a caret before the character at `index` is drawn | [where a character is](#where-a-character-is) |
 | `EscapeMarkup(text)` | the text as markup that says exactly it | [markup](#markup) |
 | `Font` (ro) | the desktop's UI font, which is what a control draws with unless CSS says otherwise | [the font](#the-font) |
 | `Glyph(name, [font])` | one glyph's outline, for a caller that sets its own type: a math font's radical variant, a music font's notehead | [a glyph](#a-glyph) |
@@ -138,6 +139,7 @@ out nothing and warning on the console — which is what a
 |---|---|
 | `IndexAt(text, x, y, [font], [options])` | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed. Above the text is `0` and below it is the end |
 | `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters: `{ X, Y, Width, Height }`, one per line the range crosses and more than one on a line that changes direction |
+| `Caret(text, index, [font], [options])` | where a caret before the character at `index` is drawn: `{ X, Y, Height }`, in the same pixels as `Bounds` but not rounded. It answers where `Bounds` cannot — on an empty line and at the end of the text — and an index at a line's wrap is the start of the next line. `index` is into the text as laid out, as for `IndexAt` |
 | `LineOf(text, index)` | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units |
 | `OffsetAt(text, line, [column])` | the **character** offset of that line and column, clamped the way an editor's `Select` clamps |
 

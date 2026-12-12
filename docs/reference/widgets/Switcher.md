@@ -20,7 +20,7 @@ follows is what is its own.
 | `Strip` | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches | [the strip](#the-strip) |
 | `Tabs` | the labels, as strings | [the strip](#the-strip) |
 | `Append(child, [name])` | one more page | [the pages](#the-pages) |
-| `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip | [the strip](#the-strip) |
+| `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip: "None"` | [the strip](#the-strip) |
 | `RemovePage(index)` | takes it out, with the control in it | [the pages](#the-pages) |
 | **event** `Switch(index)` | a different page is showing | [the page showing](#the-page-showing) |
 

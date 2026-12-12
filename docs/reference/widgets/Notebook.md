@@ -20,7 +20,7 @@ follows is what is its own.
 | `Tabs` | the labels, as an array of strings | [the strip](#the-strip) |
 | `Append(child, [label])` | one more page, at the end | [the pages](#the-pages) |
 | `GetAction(where)` | the widget in that end of the strip, or `null` | [a widget in the strip](#a-widget-in-the-strip) |
-| `PageAt(x, y)` | the index of the page whose tab is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip, on a widget in the strip (`SetAction`), or with `Strip | [the strip](#the-strip) |
+| `PageAt(x, y)` | the index of the page whose tab is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip, on a widget in the strip (`SetAction`), or with `Strip: "None"` | [the strip](#the-strip) |
 | `RemovePage(index)` | takes that page out, and the control in it goes with it | [the pages](#the-pages) |
 | `SetAction(control, [where])` | puts a widget **in the tab strip** instead of making it a page | [a widget in the strip](#a-widget-in-the-strip) |
 | `SetTabLabel(index, label)` | renames one, and **`label` is a widget** like `Append`'s — what a tab showing a file name and an asterisk needs | [the strip](#the-strip) |
