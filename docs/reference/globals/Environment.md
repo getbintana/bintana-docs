@@ -21,6 +21,7 @@ thread do it.
 | `HostName` | and on which machine | [the machine](#the-machine) |
 | `OS` | which operating system | [the machine](#the-machine) |
 | `OSVersion` | and which version of it | [the machine](#the-machine) |
+| `Platform` | the build's platform tag | [the machine](#the-machine) |
 | `ProcessId` | this process's id, for a scratch name that two runs will not share | [the machine](#the-machine) |
 | `ProcessorCount` | how many cores — for the `-j` of a build, and little else | [the machine](#the-machine) |
 | `Set(name, value)` | sets one | [the variables](#the-variables) |
@@ -63,6 +64,7 @@ application's.
 | `HostName` | and on which machine |
 | `OS` | which operating system |
 | `OSVersion` | and which version of it |
+| `Platform` | the build's platform tag: `"linux"`, `"windows"` or `"macos"`, the same word a source file's suffix carries (`Foo.linux.js`); `""` on a system none of them names. Unlike `OS`, this is the build's own tag and not `uname`'s word for the machine |
 | `ProcessorCount` | how many cores — for the `-j` of a build, and little else |
 | `ProcessId` | this process's id, for a scratch name that two runs will not share |
 

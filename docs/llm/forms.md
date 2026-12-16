@@ -30,6 +30,16 @@
 Without `sources`, every `.js` under the project is loaded, subdirectories
 included, sorted by path. An empty list means the same as no list.
 
+**A source can choose its platform in its filename**: `Foo.linux.js`,
+`Foo.windows.js` and `Foo.macos.js` are alternatives for `Foo.js`. Only the
+running build's variant is read, others are not compiled at all; a plain `Foo.js`
+is the fallback, and is not loaded when its host variant exists beside it. A
+`sources` (or a library's `worker`) list may name the logical file or the
+variants: the host's loads once and the rest are skipped.
+`Environment.Platform` answers the tag (`"linux"`, `"windows"`, `"macos"`);
+`bintana check` and the IDE read only the running platform's variant too. The
+same rule applies to a library's `.js` and to a library's `worker` list.
+
 **Declare `sources` whenever one class extends another of the same project** —
 including every dialog that extends `Form`, if you want a load order you can
 reason about. A class whose file is never evaluated does not exist, and the

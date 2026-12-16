@@ -82,7 +82,7 @@ IDE:
 | `Accessibility` | the three rules over a `.form`'s JSON, with `level(json)` and `kind(level)` |
 | `ProjectFile` | `project.btp` as a record: the keys it may hold, validation, and `Kind` |
 | `LaunchConfig` | one named launch configuration, as `project.btp` stores it |
-| `ProjectFiles` | the project's files and the `.form` beside a `.js`, for a console host |
+| `ProjectFiles` | the project's files and the `.form` beside a `.js`, for a console host; `isActive` / `activeFiles` / `sources` keep only the running build's platform variants (`Foo.<platform>.js`) and drop a plain file a host variant shadows |
 | `Owners` | which files export a top-level name, over `[{ path, text }]` |
 | `Lex` | the scanner that tells code from comments and strings, keeping offsets and line numbers |
 

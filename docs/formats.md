@@ -121,6 +121,18 @@ Without `sources`, every `.js` under the project is loaded — subdirectories
 included — sorted by path, so at least the order is reproducible. **An empty list
 is the same as no list**: `collect_sources` falls back to the directory scan when
 what it built is empty, so `"sources": []` loads exactly what the missing key loads.
+
+**A source can choose its platform in its filename**: `Foo.linux.js`,
+`Foo.windows.js` and `Foo.macos.js` are alternatives for the logical name
+`Foo.js`, and only the running build's file is read — the others are not compiled,
+so they may use what that platform has and this one lacks. A plain `Foo.js` is
+the fallback when there is no matching variant; when the two exist together the
+host variant wins and the plain file is not loaded. A `sources` (or a library's
+`worker`) list may name the logical file, a variant, or several variants of it:
+the host's file loads once and the others are skipped. `Environment.Platform`
+answers the tag the build compares against (`"linux"`, `"windows"`, `"macos"`).
+The same rule applies to a library's `.js`; `bintana check` and the IDE read only
+the running platform's variant.
 Worth knowing before writing code that asks whether a project has one — an
 `Array.isArray` check calls an empty list a list, and the IDE used to, which would
 have frozen the load order of a project that had asked for the scan. It *matters* whenever one class is named while another is being **declared**, and

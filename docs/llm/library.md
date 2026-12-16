@@ -71,7 +71,11 @@ The context the program was started in.
 it affects everything started afterwards), `Variables`, `CurrentDirectory`
 (assigning enters, and **throws** if there is no such directory), `HasDisplay`,
 `ProcessId`, `ProcessorCount`, `HomeDirectory`, `TempDirectory`, `UserName`,
-`HostName`, `OS`, `OSVersion`.
+`HostName`, `OS`, `OSVersion`, `Platform`.
+
+`Platform` is the build's tag — `"linux"`, `"windows"` or `"macos"`, or `""` on
+another system — and the same spelling a source file's suffix uses
+(`Foo.linux.js`); `OS` is the machine's own word (`"Darwin"` on macOS).
 
 `HasDisplay` asks the environment — `DISPLAY` or `WAYLAND_DISPLAY` — and not
 this process, which is what a program about to start something else needs to

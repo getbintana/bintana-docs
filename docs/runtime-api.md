@@ -539,6 +539,7 @@ facts about the machine that a program *acts on* rather than displays.
 | `HomeDirectory`, `TempDirectory` | named like `CurrentDirectory`, and unlike it they do not move |
 | `UserName`, `HostName` | who and where |
 | `OS`, `OSVersion` | `"Linux"` and the kernel release |
+| `Platform` | the build's platform tag — `"linux"`, `"windows"` or `"macos"`, `""` on a system none of them names; the same word a source file's suffix carries (`Foo.linux.js`). Unlike `OS` it is the build's tag and not `uname`'s word for the machine |
 
 One object and not a member here and a member there, because they are one subject
 and they are asked together: a runner reads `DISPLAY`, decides on `HasDisplay`,
