@@ -71,7 +71,7 @@ from the C, from a probe written to ask, or from an example that does it.
 |---|---|
 | `widgets/` | one page per **class**: `TableView`, `Label`, `Split`, `Form`. `Widget` is what they all inherit from, containers included, which is why the folder is called that and not `controls/` |
 | `globals/` | one page per **global**: `File`, `Logger`, `Timer`, `Locale`, `Decimal`, `Record`. It is what the rest of this tree calls them and what [`llm/library.md`](../llm/library.md) is the short form of |
-| `libraries/` | one page per **class a shipped library publishes**: `AboutBox`, `AskText`, `Chart`, `Confirm`, `Markdown`, `Metainfo`, `Nsis`, `Package`, `PropertyGrid`, `QrCode`, `QrView`, `Report`, `Xlsx`. They are reached with `uses` in `project.btp`, which makes what they publish part of the contract exactly as a control's properties are |
+| `libraries/` | one page per **class a shipped library publishes**: `AboutBox`, `AskText`, `Chart`, `Confirm`, `Markdown`, `McpCall`, `McpServer`, `Metainfo`, `Nsis`, `Package`, `PropertyGrid`, `QrCode`, `QrView`, `Report`, `Xlsx`. They are reached with `uses` in `project.btp`, which makes what they publish part of the contract exactly as a control's properties are |
 
 A page's name is the class or the global it documents, exactly as it is spelt in
 code — `widgets/TableView.md`, `globals/File.md` — so the IDE can find the page
@@ -205,6 +205,8 @@ members, twice — once in its summary and once where it is explained.
 | [Chart](libraries/Chart.md) | a chart, as a component: one class, and `Type` says which kind |
 | [ChartDocument](libraries/ChartDocument.md) | a chart with no control: what a `Chart` shows, and what a `main` draws with |
 | [Markdown](libraries/Markdown.md) | a Markdown document, as a component |
+| [McpCall](libraries/McpCall.md) | one call of an `McpServer` tool: what a handler that cannot answer at once holds, and answers later |
+| [McpServer](libraries/McpServer.md) | a running application an agent can call: the application publishes tools, an MCP client calls them |
 | [Metainfo](libraries/Metainfo.md) | the AppStream file a project carries, which the IDE edits |
 | [Package](libraries/Package.md) | the files a package is built from: the metainfo, the menu entry, the icon and the Flatpak manifest |
 | [PropertyGrid](libraries/PropertyGrid.md) | an object's properties, as rows that edit them |

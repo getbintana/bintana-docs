@@ -56,6 +56,13 @@ the library beside itself under `share/bintana/`; the source tree finds
 - a member of a component or a form that hides a control's with another shape
   (`Expand(key)` over the layout property `Expand`, `get Remove` over the
   method `Remove()`): rename it for what it does;
+- a member declared twice in one class -- JavaScript keeps the later one and the
+  earlier is never reached -- and a field beside a method of its name, where
+  the field wins on every instance (a getter with its setter, and a static
+  beside an instance member, are meant and not reported);
+- a script's top-level name that a library in `uses` exports: an export
+  cannot be declared again, so the program would stop at load with `cannot
+  define variable`;
 - a control a screen reader cannot name, at the severity `project.btp`'s
   `"accessibility"` chooses: `"warning"` (default), `"info"` or `"off"`. The
   same word governs the IDE's panel and the command.
@@ -78,7 +85,7 @@ IDE:
 | Class | |
 |---|---|
 | `Check` | the pass over the project. `new Check(host).run()` answers every finding and reports them through the host; `forget()` takes them back; `applyFix(finding)` applies the one repair a finding carries (a caption's `Label.For`), which is what `bintana check --fix` and the IDE's *Fix* both call |
-| `Names` | the member and handler checks, and the taken-away-name table. It asks the host for a component's events (`componentEvents(type)`) and for the owners of an exported name (`owners()`) |
+| `Names` | the member and handler checks, and the taken-away-name table. It asks the host for a component's events (`componentEvents(type)`) and for the owners of an exported name (`owners()`), and for what the libraries export (`libraryOwners()`) |
 | `Accessibility` | the three rules over a `.form`'s JSON, with `level(json)` and `kind(level)` |
 | `ProjectFile` | `project.btp` as a record: the keys it may hold, validation, and `Kind` |
 | `LaunchConfig` | one named launch configuration, as `project.btp` stores it |

@@ -17,6 +17,52 @@ bintana ide path/to/myapp/project.btp
 The desktop entry opens it too, and a double-click on a `project.btp` opens that
 project. With Flatpak or the Windows setup, start **Bintana** from the menu.
 
+### An agent at the IDE
+
+```sh
+bintana ide path/to/myapp --control 7333
+```
+
+`--control` lets a coding agent drive **this** IDE: it listens on
+`http://127.0.0.1:7333/mcp` as an MCP server (the [`mcp`](../llm/mcp.md)
+library), and its tools are the IDE's own actions:
+
+| | |
+|---|---|
+| **Finding out** | the project and its tabs, the classes the palette offers, what a class accepts (each property with its description and values, each event with its arguments), a control as the form holds it |
+| **Changing the form** | new project and new form, add a control, set its properties (one undo step), select, delete, undo and redo |
+| **Code** | add a handler, read any file, replace one exact piece of text, write a method's body |
+| **The result** | save, the Problems panel, the form as a picture, run the project and read what it printed, stop it |
+
+They change the open designer and editor, with undo and the tab's unsaved
+mark, exactly as your own clicks would: **nothing is written to disk until the
+agent saves**, and what a property's setter refuses comes back to the agent as
+the error. **Running the project opens its window on your screen**, as F5
+does. A client that reads tool hints sees which tools only read and which
+destroy, and can ask you before the second kind.
+
+**Edit > Agent access...** does the same without the command line, and is
+where to look while an agent works: a box opens and closes the port (the
+number is remembered, whether it is open is not -- each session starts
+closed), the address and the token have Copy buttons, the client's
+configuration is ready to paste, and a list shows every call the agent made,
+newest first. Every call that changes something is also a line in *Output*,
+so what the agent did can be read after the window is closed.
+
+The token is kept in a file called `control-token` in the IDE's configuration
+folder, so a client is configured once. **New token...** in that window
+revokes it: the old token is refused from the next request. The client sends
+it as `Authorization: Bearer <token>`; a request from a web page is refused
+whatever it carries. With no number, `--control` lets the system pick the
+port.
+
+For a client that cannot send a header, untick **Require a token** in the same
+window: the port starts again with no token, and from then on any program on
+this computer can drive the IDE -- the window says so -- while a web page
+still cannot. The choice is remembered, and `--control` follows it. Leave it
+ticked unless a client needs otherwise: an agent at the IDE writes code you
+then run.
+
 The welcome page has the four ways in: **Open project**, **New project**,
 **Open an example**, and the recent projects below them. The examples are
 complete applications, and opening one is the fastest way to see what a shape
