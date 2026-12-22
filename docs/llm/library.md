@@ -2087,7 +2087,7 @@ Spell.Scan("una frse con errres")  // [{ Word: "frse", Start: 4, End: 8 }, …]
 |---|---|
 | `Spell.Available` | `true` when this build has libspelling and the current language has a dictionary. When it is false nothing is underlined and `Scan` is empty; assigning `Language` says what is missing |
 | `Spell.Language` | the dictionary code in use, such as `es_AR` or `en_US`. It is an **exact code from `Languages`**, not a bare language: `es` is not a dictionary even when `es_AR` is. Assigning a code with no installed dictionary throws; assigning `""` asks for the desktop's own |
-| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take. What a language menu is built from; the order is the provider's |
+| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take. What a language menu is built from; the order is the provider's. **The one in use is always there when `Available` is true**: libspelling below 0.4.5 lists none under `LANGUAGE=C`, and then that one is the list, named by its code |
 | `Spell.Supports(language)` | whether that exact dictionary code is installed. `false` for `es` on a machine that only has `es_AR`; `""` asks about the current one |
 | `Spell.Check(word, [language])` | whether the dictionary has the word. **No dictionary means `true`**, so a missing language marks nothing rather than everything; ask `Available` first. `language` is one `Code` from `Languages` |
 | `Spell.Corrections(word, [language])` | the dictionary's suggestions, best first, at most ten. Empty when there are none rather than `null` |
