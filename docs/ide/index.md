@@ -29,15 +29,17 @@ library), and its tools are the IDE's own actions:
 
 | | |
 |---|---|
-| **Finding out** | the project and its tabs, the classes the palette offers, what a class accepts (each property with its description and values, each event with its arguments), a control as the form holds it |
+| **Finding out** | the project and its tabs, the classes the palette offers, what a class accepts (each property with its description, type and values, each event with its arguments), a control as the form holds it |
 | **Changing the form** | new project and new form, add a control, set its properties (one undo step), select, delete, undo and redo |
 | **Code** | add a handler, read any file, replace one exact piece of text, write a method's body |
 | **The result** | save, the Problems panel, the form as a picture, run the project and read what it printed, stop it |
 
 They change the open designer and editor, with undo and the tab's unsaved
 mark, exactly as your own clicks would: **nothing is written to disk until the
-agent saves**, and what a property's setter refuses comes back to the agent as
-the error. **Running the project opens its window on your screen**, as F5
+agent saves**, and a value of the wrong type for its property, or outside
+its list, is refused before it is set, with the sentence `bintana check` would
+give for it in a `.form` (`"false"` for `Visible` would otherwise be `true`);
+what a property's setter refuses comes back to the agent as the error. **Running the project opens its window on your screen**, as F5
 does. A client that reads tool hints sees which tools only read and which
 destroy, and can ask you before the second kind.
 

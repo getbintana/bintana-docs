@@ -100,6 +100,7 @@ IDE:
 | `Check` | the pass over the project. `new Check(host).run()` answers every finding and reports them through the host; `forget()` takes them back; `applyFix(finding)` applies the one repair a finding carries (a caption's `Label.For`), which is what `bintana check --fix` and the IDE's *Fix* both call |
 | `Names` | the member and handler checks, and the taken-away-name table. It asks the host for a component's events (`componentEvents(type)`) and for the owners of an exported name (`owners()`), and for what the libraries export (`libraryOwners()`) |
 | `Accessibility` | the three rules over a `.form`'s JSON, with `level(json)` and `kind(level)` |
+| `FormValues` | a value held to its property: `notAnOption(type, key, value)` (one of `Widget.PropertyOptions`), `notOfType(type, key, value)` (the type it declares), each answering the sentence or `""`, and `returnsOf(type, key)`. `Check` asks them of every `.form`, and the IDE's control port of every value an agent sets |
 | `ProjectFile` | `project.btp` as a record: the keys it may hold, validation, and `Kind` |
 | `LaunchConfig` | one named launch configuration, as `project.btp` stores it |
 | `ProjectFiles` | the project's files and the `.form` beside a `.js`, for a console host; `isActive` / `activeFiles` / `sources` keep only the running build's platform variants (`Foo.<platform>.js`) and drop a plain file a host variant shadows |
