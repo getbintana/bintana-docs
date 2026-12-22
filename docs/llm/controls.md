@@ -374,7 +374,7 @@ Text that is not editable.
 
 | Member | |
 |---|---|
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"` |
+| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
 | `Ellipsize` | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
 | `Lines` | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
 | `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |

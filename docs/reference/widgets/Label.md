@@ -80,7 +80,7 @@ the next section.
 | `Wrap` | wrap long text over as many lines as it takes. The label then wants a width to wrap *at* — in a box, that is what `HExpand` gives it |
 | `Ellipsize` | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
 | `Lines` | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"` |
+| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
 
 **`Wrap` and `Ellipsize` are exclusive, and the last one set wins.** Measured:
 turning `Ellipsize` on turns `Wrap` off, and turning `Wrap` on turns `Ellipsize`
@@ -92,7 +92,9 @@ stop at three lines is `Wrap` plus `Lines: 3`, never both flags.
 label; [`HAlign`](Widget.md#how-it-is-placed) is where the label sits inside its
 room. A centred label whose width is exactly its text looks identical either way,
 which is why this is worth saying once: if centring did nothing, the label is not
-wider than its words and it is `HAlign` you wanted.
+wider than its words and it is `HAlign` you wanted. The two do not share words:
+`Alignment` takes `Left`, `Center` and `Right`, and refuses `HAlign`'s `Start` or
+`End` -- which `bintana check` names in a `.form`.
 
 ## Markup
 

@@ -31,8 +31,7 @@ the library beside itself under `share/bintana/`; the source tree finds
 - a property the class does not have, which the loader applies and ignores;
 - a value of an enumerated property that is not one of its values
   (`Widget.PropertyOptions`), on a control or on the form itself -- an error:
-  the setter refuses it when the form loads, or (`Label.Alignment`) turns it
-  into `Left` without a word. The spelling is exact (`"Center"`, not
+  the setter refuses it when the form loads. The spelling is exact (`"Center"`, not
   `"center"`), since some setters take another case and some refuse it, and
   the message names it. A list the host cannot answer -- `SourceEditor`'s
   languages and themes where GtkSourceView is not linked -- is not checked;
