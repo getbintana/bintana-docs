@@ -29,6 +29,13 @@ the library beside itself under `share/bintana/`; the source tree finds
 - a control named `Actions` or `Close` -- a read-only member or a method of
   `Form` -- which makes the form refuse to load;
 - a property the class does not have, which the loader applies and ignores;
+- a value of an enumerated property that is not one of its values
+  (`Widget.PropertyOptions`), on a control or on the form itself -- an error:
+  the setter refuses it when the form loads, or (`Label.Alignment`) turns it
+  into `Left` without a word. The spelling is exact (`"Center"`, not
+  `"center"`), since some setters take another case and some refuse it, and
+  the message names it. A list the host cannot answer -- `SourceEditor`'s
+  languages and themes where GtkSourceView is not linked -- is not checked;
 - a `.js` that does not compile, whether or not a `.form` sits beside it;
 - a `.js` on disk that `sources` does not list, so it is never loaded;
 - a key in `project.btp` that nothing reads;
