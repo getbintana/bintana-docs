@@ -55,7 +55,9 @@ jobs:
         run: |
           set -euo pipefail
           tools/fetch-api.sh
-          BINTANA=$PWD/bintana-src/build/bintana \
+          # The graphical host: the manifest asks `Widget`, which the core
+          # (`bintana`, since bintana 4a137b3) does not have.
+          BINTANA=$PWD/bintana-src/build/bintana-gui \
             bintana-src/tools/apijson.sh --out "$PWD/api.json.generated"
           diff -u api.json api.json.generated
 
@@ -97,7 +99,9 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          BINTANA=$PWD/bintana-src/build/bintana \
+          # The graphical host: the manifest asks `Widget`, which the core
+          # (`bintana`, since bintana 4a137b3) does not have.
+          BINTANA=$PWD/bintana-src/build/bintana-gui \
             bintana-src/tools/apijson.sh --out "$PWD/api.json.generated"
           BINTANA=$PWD/bintana-src/build/bintana \
           BINTANA_API=$PWD/api.json.generated \
