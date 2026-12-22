@@ -15,16 +15,16 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Format` | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows | [what it reads](#what-it-reads) |
-| `Placeholder` | what the button reads while `Value` is `""` | [no date at all](#no-date-at-all) |
-| `Value` | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it | [the date](#the-date) |
+| `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows | [what it reads](#what-it-reads) |
+| `Placeholder` → string | what the button reads while `Value` is `""` | [no date at all](#no-date-at-all) |
+| `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it | [the date](#the-date) |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back | [the date](#the-date) |
 
 ## The date
 
 | | |
 |---|---|
-| `Value` | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
+| `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 **Turning the page in the popover is a change of value.** GTK has one date and no
@@ -37,8 +37,8 @@ shape that does not.
 
 | | |
 |---|---|
-| `Value = ""` | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
-| `Placeholder` | what the button reads while `Value` is `""`. Default `"—"`; `""` restores the dash. **Translated** |
+| `Value = ""` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
+| `Placeholder` → string | what the button reads while `Value` is `""`. Default `"—"`; `""` restores the dash. **Translated** |
 
 **This is the property that stops a program from inventing today.** Until the
 empty date existed, a field nobody filled in answered with today's date, and that
@@ -51,7 +51,7 @@ puts a button beside the field and writes `Value = ""`.
 
 | | |
 |---|---|
-| `Format` | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows. It does not change `Value`, which is always ISO |
+| `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows. It does not change `Value`, which is always ISO |
 
 Prefer [`Locale`](../../llm/library.md#locale)'s own date for text you write
 yourself; `Format` is for the control's own face, where the user's convention is

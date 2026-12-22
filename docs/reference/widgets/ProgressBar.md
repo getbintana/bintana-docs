@@ -16,17 +16,17 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Orientation` | `Horizontal` `Vertical` | [how it is drawn](#how-it-is-drawn) |
-| `ShowText` | draw `Text` inside the bar | [how it is drawn](#how-it-is-drawn) |
-| `Text` | what it reads | [how it is drawn](#how-it-is-drawn) |
-| `Value` | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work | [the reading](#the-reading) |
+| `Orientation` → string | `Horizontal` `Vertical` | [how it is drawn](#how-it-is-drawn) |
+| `ShowText` → boolean | draw `Text` inside the bar | [how it is drawn](#how-it-is-drawn) |
+| `Text` → string | what it reads | [how it is drawn](#how-it-is-drawn) |
+| `Value` → number | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work | [the reading](#the-reading) |
 | `Pulse()` | one step of the indeterminate animation | [when the end is not known](#when-the-end-is-not-known) |
 
 ## The reading
 
 | | |
 |---|---|
-| `Value` | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
+| `Value` → number | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
 
 ```js
 onCopied(done, total) { this.Bar.Value = 100 * done / total; }
@@ -36,9 +36,9 @@ onCopied(done, total) { this.Bar.Value = 100 * done / total; }
 
 | | |
 |---|---|
-| `ShowText` | draw `Text` inside the bar |
-| `Text` | what it reads. **Translated** — and `Fill` is how the numbers stay out of the catalogue: declare `"{0} of {1} files"` and fill it |
-| `Orientation` | `Horizontal` `Vertical`. Default `"Horizontal"` |
+| `ShowText` → boolean | draw `Text` inside the bar |
+| `Text` → string | what it reads. **Translated** — and `Fill` is how the numbers stay out of the catalogue: declare `"{0} of {1} files"` and fill it |
+| `Orientation` → string | `Horizontal` `Vertical`. Default `"Horizontal"` |
 
 ## When the end is not known
 

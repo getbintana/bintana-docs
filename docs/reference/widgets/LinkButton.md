@@ -15,16 +15,16 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Text` | what the user reads | [the words and the address](#the-words-and-the-address) |
-| `Uri` | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open | [the words and the address](#the-words-and-the-address) |
+| `Text` → string | what the user reads | [the words and the address](#the-words-and-the-address) |
+| `Uri` → string | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open | [the words and the address](#the-words-and-the-address) |
 | **event** `Click()` | it was pressed | [the words and the address](#the-words-and-the-address) |
 
 ## The words and the address
 
 | | |
 |---|---|
-| `Text` | what the user reads. **Translated**. With no `Text` the address itself is shown, which is right for a home page and wrong for everything else |
-| `Uri` | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
+| `Text` → string | what the user reads. **Translated**. With no `Text` the address itself is shown, which is right for a home page and wrong for everything else |
+| `Uri` → string | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
 | **event** `Click()` | it was pressed. The address is handed over **as well**: this event is for the application that wants to know, not for one that wants to decide |
 
 **This is the only way the runtime hands a URI to the desktop.**

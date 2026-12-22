@@ -32,8 +32,9 @@ the library beside itself under `share/bintana/`; the source tree finds
 - a value of an enumerated property that is not one of its values
   (`Widget.PropertyOptions`), on a control or on the form itself -- an error:
   the setter refuses it when the form loads. The spelling is exact (`"Center"`, not
-  `"center"`), since some setters take another case and some refuse it, and
-  the message names it. A list the host cannot answer -- `SourceEditor`'s
+  `"center"`): every setter takes another case and reads back the listed one,
+  which is what a save writes, but GtkSourceView's ids (`SourceEditor`'s
+  `Theme` and `Language`) take none, and the message names the spelling. A list the host cannot answer -- `SourceEditor`'s
   languages and themes where GtkSourceView is not linked -- is not checked;
 - a `.form` value of the wrong type for its property -- `"false"` or `1` for a
   boolean, `"120"` or `true` for a number, `5` or `null` for text, a word for a

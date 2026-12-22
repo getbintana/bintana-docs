@@ -15,14 +15,14 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words | [fitting the room](#fitting-the-room) |
-| `Ellipsize` | keep one line and end it with `…` when it does not fit | [fitting the room](#fitting-the-room) |
-| `Lines` | at most this many lines while wrapping | [fitting the room](#fitting-the-room) |
-| `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words | [markup](#markup) |
-| `Selectable` | the user may select the text with the pointer and copy it | [selectable](#selectable) |
-| `For` | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name | [captioning a field](#captioning-a-field) |
-| `Text` | what it says | [the words](#the-words) |
-| `Wrap` | wrap long text over as many lines as it takes | [fitting the room](#fitting-the-room) |
+| `Alignment` → string | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words | [fitting the room](#fitting-the-room) |
+| `Ellipsize` → boolean | keep one line and end it with `…` when it does not fit | [fitting the room](#fitting-the-room) |
+| `Lines` → number | at most this many lines while wrapping | [fitting the room](#fitting-the-room) |
+| `Markup` → boolean | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words | [markup](#markup) |
+| `Selectable` → boolean | the user may select the text with the pointer and copy it | [selectable](#selectable) |
+| `For` → string | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name | [captioning a field](#captioning-a-field) |
+| `Text` → string | what it says | [the words](#the-words) |
+| `Wrap` → boolean | wrap long text over as many lines as it takes | [fitting the room](#fitting-the-room) |
 
 No methods and no events of its own: a label says something and that is all it
 does. `Caption` is an alias of `Text`, so a form may declare either.
@@ -64,7 +64,7 @@ see [Widget](Widget.md#words-on-it).
 
 | | |
 |---|---|
-| `Text` | what it says. **Translated**: a label declared in a `.form` goes through the catalogue, and what is filled in from code does not |
+| `Text` → string | what it says. **Translated**: a label declared in a `.form` goes through the catalogue, and what is filled in from code does not |
 
 **A label is as wide as its words** unless something stops it: a declared `Width`
 is a floor, not a cage ([Widget](Widget.md#where-it-is-and-how-big)), so a long
@@ -77,10 +77,10 @@ the next section.
 
 | | |
 |---|---|
-| `Wrap` | wrap long text over as many lines as it takes. The label then wants a width to wrap *at* — in a box, that is what `HExpand` gives it |
-| `Ellipsize` | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
-| `Lines` | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
+| `Wrap` → boolean | wrap long text over as many lines as it takes. The label then wants a width to wrap *at* — in a box, that is what `HExpand` gives it |
+| `Ellipsize` → boolean | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
+| `Lines` → number | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
+| `Alignment` → string | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
 
 **`Wrap` and `Ellipsize` are exclusive, and the last one set wins.** Measured:
 turning `Ellipsize` on turns `Wrap` off, and turning `Wrap` on turns `Ellipsize`
@@ -100,7 +100,7 @@ wider than its words and it is `HAlign` you wanted. The two do not share words:
 
 | | |
 |---|---|
-| `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
+| `Markup` → boolean | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
 
 ```js
 this.Lbl.Markup = true;
@@ -121,7 +121,7 @@ sentence, and a translator sees them.
 
 | | |
 |---|---|
-| `Selectable` | the user may select the text with the pointer and copy it |
+| `Selectable` → boolean | the user may select the text with the pointer and copy it |
 
 For the things people need to paste somewhere else: a path, an id, a licence key,
 the text of an error.
@@ -136,7 +136,7 @@ rather than what happens to be drawn.
 
 | | |
 |---|---|
-| `For` | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name. A screen reader says it when the focus arrives on that control, which GTK cannot know from two widgets standing side by side. A name is resolved against the form, once it is built; one nothing answers stays unsettled and says nothing. `""` is none |
+| `For` → string | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name. A screen reader says it when the focus arrives on that control, which GTK cannot know from two widgets standing side by side. A name is resolved against the form, once it is built; one nothing answers stays unsettled and says nothing. `""` is none |
 
 Next to a text box a label looks like its caption; to a screen reader the box is
 unnamed, because two widgets standing side by side say nothing about each other. `For`

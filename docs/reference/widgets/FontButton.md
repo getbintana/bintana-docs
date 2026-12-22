@@ -15,14 +15,14 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Value` | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](../../llm/library.md#text) measures with | [the font](#the-font) |
+| `Value` → string | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](../../llm/library.md#text) measures with | [the font](#the-font) |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back | [the font](#the-font) |
 
 ## The font
 
 | | |
 |---|---|
-| `Value` | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](../../llm/library.md#text) measures with. `""` is no font, meaning *the theme's* |
+| `Value` → string | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](../../llm/library.md#text) measures with. `""` is no font, meaning *the theme's* |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 ```js

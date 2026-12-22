@@ -35,10 +35,10 @@ clients.Save(c);                                      // UPDATE, by the key
 |---|---|
 | `Close()` | let it go |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Dialect` → object (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Execute(sql, [params])` | **one** statement, answering `{ Changes, LastId }` |
-| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
-| `Path` | the file this connection is |
+| `IsOpen` → boolean (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
+| `Path` → string | the file this connection is |
 | `Query(sql, [params])` | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, as `Query` would have made it, never an array of all of them -- a report over a year, an export. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
 | `Cursor(sql, [params], [options])` | a [`Cursor`](Database.md): the rows a statement answers, counted, and read a window at a time |
@@ -117,9 +117,9 @@ first statement -- `Naming` or `as` is the answer, never a guess.
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
 | `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
-| `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
-| `Path` | the file this connection is |
-| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
+| `Dialect` → object (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Path` → string | the file this connection is |
+| `IsOpen` → boolean (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Close()` | let it go |
 | `Table(name, RecordClass)` | a [`Table`](Database.md): the rows of `name` as records of `Shape` |
 

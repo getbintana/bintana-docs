@@ -27,11 +27,11 @@ rows](#the-rows).
 
 | | | |
 |---|---|---|
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Count` (ro) | how many rows there are, **hidden ones included** | [the rows](#the-rows) |
-| `Homogeneous` | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
-| `Index` | the selected row, `-1` for none | [the selection](#the-selection) |
-| `MultiSelect` | more than one row at a time | [the selection](#the-selection) |
+| `Homogeneous` → boolean | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
+| `Index` → number | the selected row, `-1` for none | [the selection](#the-selection) |
+| `MultiSelect` → boolean | more than one row at a time | [the selection](#the-selection) |
 | `Selection` (ro) | every selected row, as an array of indices in order | [the selection](#the-selection) |
 
 **Methods**
@@ -130,15 +130,15 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 
 | | |
 |---|---|
-| `Index` | the selected row, `-1` for none. Assigning selects it and **raises `Select`**. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it and **raises `Select`**. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
 | `Selection` (ro) | every selected row, as an array of indices in order |
-| `MultiSelect` | more than one row at a time |
+| `MultiSelect` → boolean | more than one row at a time |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `Deselect(index)` | unselects it |
 | `SelectAll()` | with `MultiSelect` |
 | `DeselectAll()` | selects nothing |
 | `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument. Answers whether there was one |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 

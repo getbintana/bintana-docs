@@ -176,9 +176,29 @@ function docCell(text) {
     return new Regex(/\n+/g).Replace(text, " ").replaceAll("|", "\\|");
 }
 
+/*
+ * The name cell, which the hand writes, with what a property holds after an
+ * arrow: `| \`Width\` → number |`. The type is the one declared beside the
+ * member in the runtime (`/* Width -> number`), which `bintana check` holds a
+ * `.form`'s value to, so it is written here rather than by hand; a property
+ * that declares none, a method, an event and a row naming two keep the cell
+ * as it was. A union
+ * is `string\|number`, its bar escaped for the table.
+ */
+function docHead(cell, member) {
+    if (!member || member.Kind !== "Property") return cell;
+    /* `HAlign` / `VAlign`: a row about two is the hand's sentence. */
+    if (cell.split("`").length > 3) return cell;
+    const bare = new Regex(/^(\|\s*`[^`]+`)\s*→(?:\\\||[^|\\])*?(\s*(?:\(|\|$))/).Replace(cell, "$1$2");
+    if (!member.Returns) return bare;
+    const at = bare.indexOf("`", bare.indexOf("`") + 1) + 1;
+    return `${bare.slice(0, at)} → ${member.Returns.replaceAll("|", "\\|")}${bare.slice(at)}`;
+}
+
 /* A row: `| [**event** ]`Name…`… | text |` or an index row with a link after
- * the text. The name cell is kept as written. */
-const DOC_ROW = new Regex(/^(\|\s*(\*\*event\*\*\s*)?`([^`]+)`[^|]*\|)(.*)\|\s*$/);
+ * the text. The name cell is kept as written, but for a property's type
+ * (`docHead`). */
+const DOC_ROW = new Regex(/^(\|\s*(\*\*event\*\*\s*)?`([^`]+)`(?:[^|\\]|\\.)*\|)(.*)\|\s*$/);
 
 /*
  * `{ page: text }` for every page whose rows are not what the manifest says,
@@ -187,7 +207,7 @@ const DOC_ROW = new Regex(/^(\|\s*(\*\*event\*\*\s*)?`([^`]+)`[^|]*\|)(.*)\|\s*$
 function docRows(root) {
     const index = docIndex(root);
 
-    const memberDoc = (owner, name, qualified) => {
+    const memberOf = (owner, name, qualified) => {
         const list = index.members[owner] || [];
         const m    = list.find((x) => x.Name === name && x.Doc);
 
@@ -197,7 +217,7 @@ function docRows(root) {
         if (m && qualified && m.Kind !== "Static" &&
             list.some((x) => x.Kind === "Static"))
             return null;
-        return m ? m.Doc : null;
+        return m || null;
     };
     const eventDoc = (owner, name) => {
         const e = (index.events[owner] || []).find((x) => x.Name === name);
@@ -230,19 +250,24 @@ function docRows(root) {
                 owners = docOwners(page, section);
             }
 
-            let doc = null;
+            let doc = null, member = null;
             for (const o of owners) {
-                doc = m.Group(2) ? eventDoc(o, name) : memberDoc(o, name, !!q);
+                if (m.Group(2)) doc = eventDoc(o, name);
+                else {
+                    member = memberOf(o, name, !!q);
+                    doc = member ? member.Doc : null;
+                }
                 if (doc) break;
             }
             if (!doc) continue;
 
             const cells = new Regex(/(?<!\\)\|/).Split(m.Group(4));
+            const head = docHead(m.Group(1), member);
             let row;
             if (cells.length === 1)
-                row = `${m.Group(1)} ${docCell(docLinks(doc, page))} |`;
+                row = `${head} ${docCell(docLinks(doc, page))} |`;
             else if (cells.length === 2)
-                row = `${m.Group(1)} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
+                row = `${head} ${docCell(docLinks(docSummary(doc), page))} |${cells[1]}|`;
             else continue;
 
             if (row !== lines[i]) { lines[i] = row; changed = true; }

@@ -22,10 +22,10 @@ It is a `Widget` and a control like any other, so everything on
 | | | |
 |---|---|---|
 | `Available` (ro) | whether this build can run a child | [when this build has no terminal backend](#when-this-build-has-no-terminal-backend) |
-| `FontScale` | a multiplier on the terminal's own font | [how it looks](#how-it-looks) |
-| `LinkPattern` | a regex; clicking text that matches raises `Link(text)` | [links](#links) |
+| `FontScale` → number | a multiplier on the terminal's own font | [how it looks](#how-it-looks) |
+| `LinkPattern` → string | a regex; clicking text that matches raises `Link(text)` | [links](#links) |
 | `Running` (ro) | whether a child is alive | [running a child](#running-a-child) |
-| `ScrollbackLines` | how much history it keeps | [how it looks](#how-it-looks) |
+| `ScrollbackLines` → number | how much history it keeps | [how it looks](#how-it-looks) |
 | `Text` (ro) | everything on screen and in the scrollback — what a *copy all* or a bug report wants | [what is in it](#what-is-in-it) |
 | `Clear()` | resets it | [what is in it](#what-is-in-it) |
 | `Feed(text)` | writes to the display **without a child**: a banner, a note about what is about to run, the reason something was refused | [what is in it](#what-is-in-it) |
@@ -61,7 +61,7 @@ SSH-specific code in this control and there should not be.
 
 | | |
 |---|---|
-| `LinkPattern` | a regex; clicking text that matches raises `Link(text)`. What the text *means* is yours |
+| `LinkPattern` → string | a regex; clicking text that matches raises `Link(text)`. What the text *means* is yours |
 | **event** `Link(text)` | that text was clicked. **What it means is yours** |
 
 The IDE's own terminal matches `file.js:120` and opens that file at that line,
@@ -72,8 +72,8 @@ stands for.
 
 | | |
 |---|---|
-| `FontScale` | a multiplier on the terminal's own font. Default `1` — the Ctrl+`+` of a terminal, which is a property here rather than a gesture |
-| `ScrollbackLines` | how much history it keeps. Default `10000` |
+| `FontScale` → number | a multiplier on the terminal's own font. Default `1` — the Ctrl+`+` of a terminal, which is a property here rather than a gesture |
+| `ScrollbackLines` → number | how much history it keeps. Default `10000` |
 
 ## When this build has no terminal backend
 

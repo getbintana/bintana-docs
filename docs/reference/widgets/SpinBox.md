@@ -15,13 +15,13 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Decimals` | places shown and accepted: a whole number from `0` to `20`, refused otherwise | [the number](#the-number) |
-| `Max` | the ceiling, likewise | [the range](#the-range) |
-| `Min` | the floor | [the range](#the-range) |
-| `Numeric` | refuse anything that is not a number | [the number](#the-number) |
-| `Step` | what one press of an arrow, or one notch of the wheel, moves | [the range](#the-range) |
-| `Value` | the number in it | [the number](#the-number) |
-| `Wrap` | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree | [the range](#the-range) |
+| `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise | [the number](#the-number) |
+| `Max` → number | the ceiling, likewise | [the range](#the-range) |
+| `Min` → number | the floor | [the range](#the-range) |
+| `Numeric` → boolean | refuse anything that is not a number | [the number](#the-number) |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves | [the range](#the-range) |
+| `Value` → number | the number in it | [the number](#the-number) |
+| `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree | [the range](#the-range) |
 | **event** `Activate()` | Enter in the field, or a double click on a row | [the number](#the-number) |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back | [the number](#the-number) |
 
@@ -40,9 +40,9 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `Value` | the number in it |
-| `Decimals` | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
-| `Numeric` | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
+| `Value` → number | the number in it |
+| `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
+| `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 
@@ -54,10 +54,10 @@ form that fills its fields in raises its own handlers, which is what the
 
 | | |
 |---|---|
-| `Min` | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
-| `Max` | the ceiling, likewise. Default `1000000` |
-| `Step` | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
-| `Wrap` | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
+| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
+| `Max` → number | the ceiling, likewise. Default `1000000` |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
+| `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 
 **The order matters and it is the one thing that bites**: in a `.form` the
 properties are applied in the order they appear, and `Value: 2026` with a `Max`

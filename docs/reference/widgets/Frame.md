@@ -14,13 +14,13 @@ It is a [`Container`](Container.md), so everything there is here too.
 
 | | | |
 |---|---|---|
-| `Text` | the caption drawn in the frame's own border | [the title](#the-title) |
+| `Text` → string | the caption drawn in the frame's own border | [the title](#the-title) |
 
 ## The title
 
 | | |
 |---|---|
-| `Text` | the caption drawn in the frame's own border. **Translated** — a group's name is prose |
+| `Text` → string | the caption drawn in the frame's own border. **Translated** — a group's name is prose |
 
 With an empty `Text` a frame is a bare box, which is a thing the theme also draws
 with `Style: "frame"` on a plain panel; reach for this control when the group has

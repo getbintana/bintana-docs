@@ -17,20 +17,20 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `ActivatesDefault` | Enter presses the form's **default button** *instead of* raising `Activate` | [Enter](#enter) |
-| `Alignment` | `Left` `Center` `Right`, default `"Left"` | [what the field expects](#what-the-field-expects) |
-| `Completion` | the words it offers while somebody types, an array of strings | [an editable combo](#an-editable-combo) |
-| `Icon` | an icon **inside** the field, at the end | [what the field expects](#what-the-field-expects) |
-| `Mask` | the shape of what may be typed | [the shape of what is typed](#the-shape-of-what-is-typed) |
-| `MaxLength` | how many characters may be typed | [what is in it](#what-is-in-it) |
-| `Password` | the characters are drawn as dots | [what is in it](#what-is-in-it) |
-| `Placeholder` | the grey words shown while it is empty | [what is in it](#what-is-in-it) |
-| `Purpose` | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect | [what the field expects](#what-the-field-expects) |
-| `ReadOnly` | shown but not editable | [what is in it](#what-is-in-it) |
+| `ActivatesDefault` → boolean | Enter presses the form's **default button** *instead of* raising `Activate` | [Enter](#enter) |
+| `Alignment` → string | `Left` `Center` `Right`, default `"Left"` | [what the field expects](#what-the-field-expects) |
+| `Completion` → string[] | the words it offers while somebody types, an array of strings | [an editable combo](#an-editable-combo) |
+| `Icon` → string | an icon **inside** the field, at the end | [what the field expects](#what-the-field-expects) |
+| `Mask` → string | the shape of what may be typed | [the shape of what is typed](#the-shape-of-what-is-typed) |
+| `MaxLength` → number | how many characters may be typed | [what is in it](#what-is-in-it) |
+| `Password` → boolean | the characters are drawn as dots | [what is in it](#what-is-in-it) |
+| `Placeholder` → string | the grey words shown while it is empty | [what is in it](#what-is-in-it) |
+| `Purpose` → string | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect | [what the field expects](#what-the-field-expects) |
+| `ReadOnly` → boolean | shown but not editable | [what is in it](#what-is-in-it) |
 | `Selection` (ro) | what is selected, `""` when nothing is | [the selection](#the-selection) |
 | `Offset` (ro) | the caret's position in characters, counting from `0` — `SelStart` | [the selection](#the-selection) |
 | `Insert(text)` | writes it at the caret and leaves the caret after it | [what is in it](#what-is-in-it) |
-| `Text` | what is in the field | [what is in it](#what-is-in-it) |
+| `Text` → string | what is in the field | [what is in it](#what-is-in-it) |
 
 **Methods**
 
@@ -84,11 +84,11 @@ you type, so there is no button to press and nothing to wait for.
 
 | | |
 |---|---|
-| `Text` | what is in the field. **Translated**, so a starting value declared in a `.form` goes through the catalogue — which is why a value that is *data* is assigned from code |
-| `Placeholder` | the grey words shown while it is empty. **Translated**. It is a hint, never a label: a field whose only label is its placeholder has no label once somebody types in it |
-| `MaxLength` | how many characters may be typed; `0` is no limit |
-| `ReadOnly` | shown but not editable. **The program can still write to it** — which is what a field that reports something wants |
-| `Password` | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |
+| `Text` → string | what is in the field. **Translated**, so a starting value declared in a `.form` goes through the catalogue — which is why a value that is *data* is assigned from code |
+| `Placeholder` → string | the grey words shown while it is empty. **Translated**. It is a hint, never a label: a field whose only label is its placeholder has no label once somebody types in it |
+| `MaxLength` → number | how many characters may be typed; `0` is no limit |
+| `ReadOnly` → boolean | shown but not editable. **The program can still write to it** — which is what a field that reports something wants |
+| `Password` → boolean | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |
 | **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**: the round trip goes out to GTK and back, so a form that fills a field in raises its own handler |
 
 **`Change` fires for an assignment.** Measured: `this.Txt.Text = "hello"` raises
@@ -119,9 +119,9 @@ being re-run. `SetFocus()` alone leaves the caret where it was.
 
 | | |
 |---|---|
-| `Purpose` | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect. Default `"Text"`. On a phone it is which keyboard appears; on a desktop it is what the input method does. **It does not validate**: a field of `Purpose: "Number"` still takes letters, and what refuses them is a [`SpinBox`](SpinBox.md) or your own check |
-| `Alignment` | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
-| `Icon` | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
+| `Purpose` → string | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect. Default `"Text"`. On a phone it is which keyboard appears; on a desktop it is what the input method does. **It does not validate**: a field of `Purpose: "Number"` still takes letters, and what refuses them is a [`SpinBox`](SpinBox.md) or your own check |
+| `Alignment` → string | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
+| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
 | **event** `IconClick()` | the icon inside the field was clicked |
 
 The icon is the field's own verb: a magnifier that clears the search, an eye that
@@ -132,7 +132,7 @@ which is the reason to prefer it to a button beside the field.
 
 | | |
 |---|---|
-| `Completion` | the words it offers while somebody types, an array of strings; `[]` offers none. It completes and **does not restrict**: what is typed is still `Text`, which is the difference from a `ComboBox` |
+| `Completion` → string[] | the words it offers while somebody types, an array of strings; `[]` offers none. It completes and **does not restrict**: what is typed is still `Text`, which is the difference from a `ComboBox` |
 
 A `TextBox` with `Completion` is the field that lets somebody type and still
 offers a list. The words are a **plain array of strings**, the popup filters them
@@ -160,7 +160,7 @@ so far.
 
 | | |
 |---|---|
-| `Mask` | the shape of what may be typed: `0` a digit, `A` a letter, `?` any character, `*` a letter or digit, everything else a literal put in for the person. `""` is no mask. What does not fit is refused — dropped while typing, a `TypeError` when `Text` is assigned from code |
+| `Mask` → string | the shape of what may be typed: `0` a digit, `A` a letter, `?` any character, `*` a letter or digit, everything else a literal put in for the person. `""` is no mask. What does not fit is refused — dropped while typing, a `TypeError` when `Text` is assigned from code |
 
 ```json
 { "type": "TextBox", "name": "TxtTaxId",
@@ -187,7 +187,7 @@ program's.
 
 | | |
 |---|---|
-| `ActivatesDefault` | Enter presses the form's **default button** *instead of* raising `Activate` |
+| `ActivatesDefault` → boolean | Enter presses the form's **default button** *instead of* raising `Activate` |
 | **event** `Activate()` | Enter in the field, when `ActivatesDefault` is off |
 
 **One or the other, and the dialog wants the first.** A dialog with a field and an

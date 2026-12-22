@@ -12,22 +12,22 @@ are made of.
 
 | | | |
 |---|---|---|
-| `Completion` | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told | [completion](#completion) |
-| `CompletionTitle` | the heading of the popup your own provider fills | [completion](#completion) |
-| `Language` | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none | [highlighting](#highlighting) |
+| `Completion` → boolean | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told | [completion](#completion) |
+| `CompletionTitle` → string | the heading of the popup your own provider fills | [completion](#completion) |
+| `Language` → string | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none | [highlighting](#highlighting) |
 | `MatchIndex` (ro) | which one the cursor is standing on — the `3` in *3/12* | [search](#search) |
 | `Matches` (ro) | how many matches of the last `Search` there are now, counted again on each read | [search](#search) |
-| `ShowLineNumbers` | the gutter's numbers | [highlighting](#highlighting) |
-| `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll | [the minimap](#the-minimap) |
-| `FoldRanges` | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole** | [folding](#folding) |
+| `ShowLineNumbers` → boolean | the gutter's numbers | [highlighting](#highlighting) |
+| `ShowMap` → boolean | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll | [the minimap](#the-minimap) |
+| `FoldRanges` → object[] | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole** | [folding](#folding) |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for | [folding](#folding) |
 | `Unfold(line)` | opens the fold that starts on that line | [folding](#folding) |
 | `Folded(line)` | whether a fold starts on that line | [folding](#folding) |
 | `FoldAll()` | folds every range `FoldRanges` has | [folding](#folding) |
 | `UnfoldAll()` | opens every fold | [folding](#folding) |
 | `Folds()` | what is folded now, in line order, as `[{ Start, End }]` -- `End` the last line hidden | [folding](#folding) |
-| `ShowMarks` | the gutter's marks — see `Mark` | [marks](#marks) |
-| `Theme` | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango` | [highlighting](#highlighting) |
+| `ShowMarks` → boolean | the gutter's marks — see `Mark` | [marks](#marks) |
+| `Theme` → string | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango` | [highlighting](#highlighting) |
 | `ClearMarks([kind])` | takes them off every line | [marks](#marks) |
 | `FindNext()` | moves to the next match, wrapping around | [search](#search) |
 | `FindPrevious()` | and backwards | [search](#search) |
@@ -52,15 +52,15 @@ catalogue must never rewrite code.
 
 | | |
 |---|---|
-| `Language` | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none. **`PropertyOptions("Language")` asks this machine what it has**, which is the honest list rather than one written down here |
-| `Theme` | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango`. Default `"classic"` |
-| `ShowLineNumbers` | the gutter's numbers. Default `true` |
+| `Language` → string | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none. **`PropertyOptions("Language")` asks this machine what it has**, which is the honest list rather than one written down here |
+| `Theme` → string | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango`. Default `"classic"` |
+| `ShowLineNumbers` → boolean | the gutter's numbers. Default `true` |
 
 ## The minimap
 
 | | |
 |---|---|
-| `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll. Default `false`. Built the first time it is turned on, so an editor that never shows one pays nothing |
+| `ShowMap` → boolean | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll. Default `false`. Built the first time it is turned on, so an editor that never shows one pays nothing |
 
 A column beside the text drawing the **whole file** small: its shape, where the
 view is, and a click or a drag to scroll. Off by default and built the first
@@ -71,7 +71,7 @@ about a hundred pixels of the room, which a wrapped text feels as more lines.
 
 | | |
 |---|---|
-| `FoldRanges` | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole**. A closed fold shows `…` after the line it hangs from, and `Tail` -- text, `}` or `} else {` -- after the dots, so a block reads `function f() { … }`; a click on the dots opens it. **The program says** -- only whoever knows the language knows where a block ends -- and the editor draws a marker beside each `Start` (`▼` open, `▶` folded) that a click toggles. Assigning is all or nothing, and a row that is not `1 <= Start < End` is a `RangeError`. Keep it in step with the text |
+| `FoldRanges` → object[] | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole**. A closed fold shows `…` after the line it hangs from, and `Tail` -- text, `}` or `} else {` -- after the dots, so a block reads `function f() { … }`; a click on the dots opens it. **The program says** -- only whoever knows the language knows where a block ends -- and the editor draws a marker beside each `Start` (`▼` open, `▶` folded) that a click toggles. Assigning is all or nothing, and a row that is not `1 <= Start < End` is a `RangeError`. Keep it in step with the text |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for. The line itself stays whole. A fold is text made invisible, so the cursor is moved out of it, and **an edit at or inside a fold opens it**. **`RangeError`** for a line that is not there or a range `FoldRanges` does not have |
 | `Unfold(line)` | opens the fold that starts on that line. `true` when there was one |
 | `Folded(line)` | whether a fold starts on that line |
@@ -181,7 +181,7 @@ the language's way.
 | `Unmark(line, [kind])` | takes marks off that line |
 | `Marks([kind])` | **a record per mark**, in line order: `{ Line, Kind, Text }` — not a list of line numbers, which is what "the lines that carry one" was read as by the first thing that used it |
 | `ClearMarks([kind])` | takes them off every line |
-| `ShowMarks` | the gutter's marks — see `Mark` |
+| `ShowMarks` → boolean | the gutter's marks — see `Mark` |
 
 ### The three that paint the line
 
@@ -239,8 +239,8 @@ the word `this.Btn.Txt` carries the sentence.
 
 | | |
 |---|---|
-| `Completion` | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
-| `CompletionTitle` | the heading of the popup your own provider fills. **Translated** |
+| `Completion` → boolean | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
+| `CompletionTitle` → string | the heading of the popup your own provider fills. **Translated** |
 | `ShowCompletion()` | asks the completion to show itself from code, and answers whether it was asked — `false` when the editor has no window yet, is not visible, does not have the focus, or has a selection, which are the states the library refuses in. The popover is built on its own time, so `true` is "asked" and not "shown" |
 | **event** `Complete(word, line, column, text)` | a completion was asked for. Answer with a list, or nothing. An entry is a **word**, or `{ Text, Detail }` for one that says what it is beside itself — a type, a one-line description. An entry that is neither is skipped, not refused |
 

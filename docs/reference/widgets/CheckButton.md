@@ -16,9 +16,9 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Active` | whether it is ticked | [on or off](#on-or-off) |
-| `Group` | empty is a check box | [one of a set](#one-of-a-set) |
-| `Text` | the caption beside the box | [on or off](#on-or-off) |
+| `Active` → boolean | whether it is ticked | [on or off](#on-or-off) |
+| `Group` → string | empty is a check box | [one of a set](#one-of-a-set) |
+| `Text` → string | the caption beside the box | [on or off](#on-or-off) |
 | **event** `Click()` | it was pressed — or assigned | [on or off](#on-or-off) |
 
 ## Which of the three is this one
@@ -37,8 +37,8 @@ of switches has nothing for its OK button to do.
 
 | | |
 |---|---|
-| `Active` | whether it is ticked. Assigning it **raises `Click`**, the same as the user ticking it |
-| `Text` | the caption beside the box. **Translated** |
+| `Active` → boolean | whether it is ticked. Assigning it **raises `Click`**, the same as the user ticking it |
+| `Text` → string | the caption beside the box. **Translated** |
 | **event** `Click()` | it was pressed — or assigned |
 
 ```js
@@ -49,7 +49,7 @@ ChkHidden_Click() { this.hidden = this.ChkHidden.Active; this.List.Refilter(); }
 
 | | |
 |---|---|
-| `Group` | empty is a check box. A name makes it one of that exclusive set: ticking one unticks the rest. **The container scopes the name**, so two groups called `kind` in two panels are two sets |
+| `Group` → string | empty is a check box. A name makes it one of that exclusive set: ticking one unticks the rest. **The container scopes the name**, so two groups called `kind` in two panels are two sets |
 
 ```json
 { "type": "CheckButton", "name": "OptAll",  "properties": { "Text": "All",  "Group": "kind", "Active": true } },

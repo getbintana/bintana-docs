@@ -18,10 +18,10 @@ follows is what is its own.
 
 | | | |
 |---|---|---|
-| `ColumnSpacing` | pixels between the columns | [spacing](#spacing) |
-| `Columns` | how many columns children wrap at; a column is as wide as its widest child | [how children fall into it](#how-children-fall-into-it) |
-| `Homogeneous` | every cell the same size, which is what a keypad wants and a form of fields does not | [spacing](#spacing) |
-| `RowSpacing` | pixels between the rows | [spacing](#spacing) |
+| `ColumnSpacing` → number | pixels between the columns | [spacing](#spacing) |
+| `Columns` → number | how many columns children wrap at; a column is as wide as its widest child | [how children fall into it](#how-children-fall-into-it) |
+| `Homogeneous` → boolean | every cell the same size, which is what a keypad wants and a form of fields does not | [spacing](#spacing) |
+| `RowSpacing` → number | pixels between the rows | [spacing](#spacing) |
 
 No methods and no events of its own. Children go in with
 [`Add`](Container.md#putting-children-in); a child's place is the order it went
@@ -44,7 +44,7 @@ forty rows in it is forty times as many controls as a table with forty rows.
 
 | | |
 |---|---|
-| `Columns` | how many columns children wrap at; a column is as wide as its widest child. Default `2`. Default `2`, which is a grid of labels and fields |
+| `Columns` → number | how many columns children wrap at; a column is as wide as its widest child. Default `2`. Default `2`, which is a grid of labels and fields |
 
 **Children flow in order**, left to right, wrapping at `Columns`: with `Columns:
 2`, the first child is the caption of the first row and the second is its field.
@@ -73,9 +73,9 @@ is in it.
 
 | | |
 |---|---|
-| `RowSpacing` | pixels between the rows |
-| `ColumnSpacing` | pixels between the columns |
-| `Homogeneous` | every cell the same size, which is what a keypad wants and a form of fields does not |
+| `RowSpacing` → number | pixels between the rows |
+| `ColumnSpacing` → number | pixels between the columns |
+| `Homogeneous` → boolean | every cell the same size, which is what a keypad wants and a form of fields does not |
 
 [`examples/calculator`](https://github.com/getbintana/bintana/tree/main/examples/calculator) is the homogeneous case:
 every key the same size, four across. A dialog of labelled fields is the other —

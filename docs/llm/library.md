@@ -650,17 +650,17 @@ A **document** answers `Root` (→ element, or `null`). An **element** answers:
 | | |
 |---|---|
 | `Name`, `Prefix`, `Namespace` | the local name, the prefix, the URI — `""` when there is none |
-| `Text` | all the character data under an element; assigning replaces the children. **Text XML cannot carry is refused**, naming the character: a NUL, a control character other than tab, newline and return, U+FFFE/FFFF or half a surrogate pair -- written, each was a document `Xml.Parse` could not read back, and a NUL cut the text short in silence |
+| `Text` → string | all the character data under an element; assigning replaces the children. **Text XML cannot carry is refused**, naming the character: a NUL, a control character other than tab, newline and return, U+FFFE/FFFF or half a surrogate pair -- written, each was a document `Xml.Parse` could not read back, and a NUL cut the text short in silence |
 | `Attr(name)` | the value of an attribute **with no namespace**, `""` for one that is present and empty, `null` for one that is not |
 | `SetAttr(name, value)`, `RemoveAttr(name)` | both as text |
 | `AttrNS(uri, name)`, `SetAttrNS(uri, name, value)`, `RemoveAttrNS(uri, name)` | the same for an attribute in a namespace — `xml:lang` is `AttrNS("http://www.w3.org/XML/1998/namespace", "lang")`, since an unprefixed name means no namespace at all. `SetAttrNS` refuses a namespace not declared in scope |
 | `AttributeNames()` | the local names, sorted as the file had them |
-| `Children` | its element children, in order |
-| `IsEmpty` | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction. Attributes do not count. **The one question `Children` and `Text` cannot answer together** -- an element holding only a comment reads as both empty on them |
-| `Comments` | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported |
+| `Children` → XmlNode[] | its element children, in order |
+| `IsEmpty` → boolean | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction. Attributes do not count. **The one question `Children` and `Text` cannot answer together** -- an element holding only a comment reads as both empty on them |
+| `Comments` → string[] | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported |
 | `Find(name)`, `FindAll(name)` | direct children by local name — `Find` answers `null` |
 | `Add(child)`, `Insert(index, child)`, `Remove()` | see below |
-| `Parent` | the parent element, or `null` for a root or a detached node |
+| `Parent` → XmlNode | the parent element, or `null` for a root or a detached node |
 | `Copy()` | a detached subtree of its own |
 | `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet. A prefix is required (a default namespace is `SetNamespace`'s); one already bound to the same URI in scope writes nothing, and one bound to another URI here or above is refused |
@@ -2639,7 +2639,7 @@ clients.Save(c);                                      // UPDATE, by the key
 | `Transaction(fn)` | everything in `fn` or nothing. **Nests**, through savepoints, so a function that wraps its own work in one is safe to call from inside another |
 | `Columns(table)` | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
 | `Tables()` | the tables and views, ordered. A method and not a property, since it asks the database every time |
-| `Dialect` (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Dialect` → object (ro) | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Path`, `IsOpen` (ro), `Close()` | this driver's own |
 | `Each(sql, [params], fn)` | the rows **one at a time**: `fn(row)` for each, as `Query` would have made it, never an array of all of them -- a report over a year, an export. `fn` returning `false` stops; the answer is how many rows were handed over. `Close()` is refused while it reads |
 | `Cursor(sql, [params], [{ Window }])` | a [`Cursor`](../reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
@@ -2753,11 +2753,11 @@ const invoices = db.Table("invoices", Invoice);   // the same Table
 | `Transaction(fn)` | everything in `fn` or nothing, and what `fn` returns. **Nests**, through savepoints in the engine's spelling. A throw rolls back and is rethrown |
 | `Columns(table)` | what is really in the table, from the driver's catalogue: `Type` is the engine's own name for it, `Key` the position in the primary key (0 for none); `[]` when there is no such table |
 | `Tables()` | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out. A method, since it asks the driver's catalogue every time |
-| `Dialect` (ro) | what differs per engine, from `Dbms`: `Placeholder`, `Quote`, `NewKey` (`"Returning"`, `"Output"`, `"Select"` with `KeyQuery`, or `"None"`), `Page`, `Decimal`, `Types` and `AutoKey` -- what `Table`, `Cursor` and `Model` read instead of assuming sqlite |
-| `Dbms` (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
-| `DbmsVersion` (ro) | the engine's version, as the driver writes it |
-| `Driver` (ro) | the driver's own file name: `"psqlodbcw.so"`, `"msodbcsql18.dll"` |
-| `IsOpen` (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
+| `Dialect` → object (ro) | what differs per engine, from `Dbms`: `Placeholder`, `Quote`, `NewKey` (`"Returning"`, `"Output"`, `"Select"` with `KeyQuery`, or `"None"`), `Page`, `Decimal`, `Types` and `AutoKey` -- what `Table`, `Cursor` and `Model` read instead of assuming sqlite |
+| `Dbms` → string (ro) | the engine, as the driver names it: `"PostgreSQL"`, `"SQLite"`, `"Microsoft SQL Server"`. Still answers after `Close` |
+| `DbmsVersion` → string (ro) | the engine's version, as the driver writes it |
+| `Driver` → string (ro) | the driver's own file name: `"psqlodbcw.so"`, `"msodbcsql18.dll"` |
+| `IsOpen` → boolean (ro) | whether it still is. Was `Open`, a state named like the `Open()` other resources open with; `IsOpen` is the one word for it, as on a `SerialPort` and a `WebSocket` |
 | `Close()` | let it go; twice is not an error |
 
 - The connection string is **the driver's**, passed as written (`DSN=…` or

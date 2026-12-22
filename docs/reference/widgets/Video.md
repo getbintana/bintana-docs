@@ -26,19 +26,19 @@ It is a `Widget` and a control like any other, so everything on
 | `Available` (ro) | whether **this machine** could play a clip | [whether it can play](#whether-it-can-play) |
 | `Buffering` (ro) | how full the buffer is, `0`…`100` | [streams](#streams) |
 | `Duration` (ro) | seconds long, `-1` while unknown — which is always, on a live stream | [where it is](#where-it-is) |
-| `Fit` | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](Picture.md)'s | [what it looks like](#what-it-looks-like) |
-| `Latency` | ms the RTSP jitterbuffer may hold | [streams](#streams) |
-| `Loop` | reseek instead of ending | [playing](#playing) |
-| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was | [sound](#sound) |
-| `Password` | the secret beside it | [streams](#streams) |
+| `Fit` → string | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](Picture.md)'s | [what it looks like](#what-it-looks-like) |
+| `Latency` → number | ms the RTSP jitterbuffer may hold | [streams](#streams) |
+| `Loop` → boolean | reseek instead of ending | [playing](#playing) |
+| `Muted` → boolean | silence without touching `Volume`, so unmuting comes back to where it was | [sound](#sound) |
+| `Password` → string | the secret beside it | [streams](#streams) |
 | `Playing` (ro) | whether it is going — what `Play` asked for, until `Pause`, `Stop`, the end or an error | [playing](#playing) |
 | `Position` (ro) | seconds in, `0` when unknown — which includes playing live | [where it is](#where-it-is) |
 | `Seekable` (ro) | whether `Seek` has anything to work on | [where it is](#where-it-is) |
 | `SourceHeight` (ro) | the clip's own height | [what it looks like](#what-it-looks-like) |
 | `SourceWidth` (ro) | the clip's own width, `0` until a frame has been decoded — `Picture`'s spelling | [what it looks like](#what-it-looks-like) |
-| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one | [playing](#playing) |
-| `User` | RTSP digest identity, applied to the source the playbin builds | [streams](#streams) |
-| `Volume` | `0`…`1` | [sound](#sound) |
+| `Uri` → string | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one | [playing](#playing) |
+| `User` → string | RTSP digest identity, applied to the source the playbin builds | [streams](#streams) |
+| `Volume` → number | `0`…`1` | [sound](#sound) |
 
 **Methods and events**
 
@@ -57,12 +57,12 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one. One property for both, so there is nothing to disagree. Setting it stops whatever was playing |
+| `Uri` → string | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one. One property for both, so there is nothing to disagree. Setting it stops whatever was playing |
 | `Play()` | plays, and replays from the top after `Ended`. **Refused with no `Uri`** |
 | `Pause()` | holds the frame and the position |
 | `Stop()` | parks it: back to no state, the position forgotten |
 | `Playing` (ro) | whether it is going — what `Play` asked for, until `Pause`, `Stop`, the end or an error. **Not a sample of the pipeline**, which reads as stopped mid-loop and mid-rebuffer |
-| `Loop` | reseek instead of ending. A live stream cannot seek, so it ends anyway |
+| `Loop` → boolean | reseek instead of ending. A live stream cannot seek, so it ends anyway |
 | **event** `Ended()` | the clip ran out. It leaves the **last frame up** (a pause, not a black stop) |
 
 ## Where it is
@@ -83,14 +83,14 @@ not fight the pipeline.
 
 | | |
 |---|---|
-| `Volume` | `0`…`1`. Default `1` |
-| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was |
+| `Volume` → number | `0`…`1`. Default `1` |
+| `Muted` → boolean | silence without touching `Volume`, so unmuting comes back to where it was |
 
 ## What it looks like
 
 | | |
 |---|---|
-| `Fit` | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](Picture.md)'s. Default `"Contain"` |
+| `Fit` → string | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](Picture.md)'s. Default `"Contain"` |
 | `SourceWidth` (ro) | the clip's own width, `0` until a frame has been decoded — `Picture`'s spelling |
 | `SourceHeight` (ro) | the clip's own height |
 | `Save(path)` | the frame on screen as a PNG — [`DrawingArea.Save`](DrawingArea.md)'s spelling. **Refused before anything has been decoded** |
@@ -140,9 +140,9 @@ photograph and a recording with sound.
 | | |
 |---|---|
 | `Buffering` (ro) | how full the buffer is, `0`…`100`. `100` is nothing to wait for — a local file never says otherwise — and less is a stream refilling, which **holds the picture while `Playing` stays true**. It is [`ProgressBar.Value`](ProgressBar.md)'s range, since that is where a form puts it |
-| `Latency` | ms the RTSP jitterbuffer may hold. Default `2000`, the source's own. Read when the source is built, so a change lands on the next `Play` from a stopped player |
-| `User` | RTSP digest identity, applied to the source the playbin builds. `""` for none |
-| `Password` | the secret beside it. **Write-only**: it reads back `""` and is never serialised, so no `.form` carries it in clear text |
+| `Latency` → number | ms the RTSP jitterbuffer may hold. Default `2000`, the source's own. Read when the source is built, so a change lands on the next `Play` from a stopped player |
+| `User` → string | RTSP digest identity, applied to the source the playbin builds. `""` for none |
+| `Password` → string | the secret beside it. **Write-only**: it reads back `""` and is never serialised, so no `.form` carries it in clear text |
 
 A stream that runs its buffer dry is held until it refills rather than left to
 stutter; a live source is left alone, having nothing to catch up on.

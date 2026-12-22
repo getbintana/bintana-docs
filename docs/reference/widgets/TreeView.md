@@ -23,9 +23,9 @@ matters is in the section.
 
 | | | |
 |---|---|---|
-| `AutoExpand` | open a node as it arrives, and again when it gains a child after being closed by hand | [opening and closing](#opening-and-closing) |
+| `AutoExpand` → boolean | open a node as it arrives, and again when it gains a child after being closed by hand | [opening and closing](#opening-and-closing) |
 | `Count` (ro) | how many nodes there are, **at every level**, open or closed | [the nodes](#the-nodes) |
-| `Key` | the selected node's key, `""` for none | [the selection](#the-selection) |
+| `Key` → string | the selected node's key, `""` for none | [the selection](#the-selection) |
 | `Text` (ro) | the words of the selected node, `""` when nothing is selected | [the selection](#the-selection) |
 
 **Methods**
@@ -35,7 +35,7 @@ matters is in the section.
 | `Add(key, text, [parentKey], [icon])` | a node | [the nodes](#the-nodes) |
 | `Clear()` | empties the whole tree | [the nodes](#the-nodes) |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument | [the selection](#the-selection) |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `CollapseAll()` | closes every node | [opening and closing](#opening-and-closing) |
 | `CollapseNode(key)` | closes it | [opening and closing](#opening-and-closing) |
 | `Exists(key)` | whether that node is there | [the nodes](#the-nodes) |
@@ -144,10 +144,10 @@ key space; if the same tree holds files and categories, `cat:forms` and
 
 | | |
 |---|---|
-| `Key` | the selected node's key, `""` for none. Assigning selects that node, **opening the way to it**, and raises `Select`. Keys are yours to choose — a path, an id |
+| `Key` → string | the selected node's key, `""` for none. Assigning selects that node, **opening the way to it**, and raises `Select`. Keys are yours to choose — a path, an id |
 | `Text` (ro) | the words of the selected node, `""` when nothing is selected |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument. Answers whether there was one |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible. Ask `Key` or `Text` for what it is now |
 | **event** `Activate()` | a double click on a node, or Enter on it: the gesture for *open this one* |
 
@@ -177,7 +177,7 @@ somebody pressed the down arrow would be unusable.
 | `ExpandAll()` | opens every node |
 | `CollapseAll()` | closes every node |
 | `Expanded(key)` | whether it is open |
-| `AutoExpand` | open a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A node with nothing under it reads as open too, which hides nothing and is what turns the arrow off. `TableView`'s is the same mechanism and answers the same |
+| `AutoExpand` → boolean | open a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A node with nothing under it reads as open too, which hides nothing and is what turns the arrow off. `TableView`'s is the same mechanism and answers the same |
 
 `ExpandNode` and not `Expand`: [`Expand`](Widget.md) is `Widget`'s layout
 property, on every control, and means *absorb the slack in the box*. A method of

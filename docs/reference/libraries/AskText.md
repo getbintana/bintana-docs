@@ -14,8 +14,8 @@ AskText.Prompt("Name for the note", (name) => { this.rename(name); },
 | Member | What it is | More |
 |---|---|---|
 | `Prompt(label, onAccept, [options])` | the whole dialog | [asking](#asking) |
-| `Text` | the window title | [asking](#asking) |
-| `Modal` | blocks its parent | [asking](#asking) |
+| `Text` → string | the window title | [asking](#asking) |
+| `Modal` → boolean | blocks its parent | [asking](#asking) |
 
 Everything on `Widget` and on `Form` is on it too.
 
@@ -24,8 +24,8 @@ Everything on `Widget` and on `Form` is on it too.
 | Member | |
 |---|---|
 | `Prompt(label, onAccept, [options])` | the whole dialog. The callback takes the trimmed text (as typed, for a `Password`) and, when a checkbox was asked for, whether it was ticked |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 
 `prompt`'s options:
 

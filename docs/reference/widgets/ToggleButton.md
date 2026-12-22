@@ -15,10 +15,10 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Active` | whether it is in | [in or out](#in-or-out) |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as | [what it says](#what-it-says) |
-| `Icon` | an icon from the theme | [what it says](#what-it-says) |
-| `Text` | the caption | [what it says](#what-it-says) |
+| `Active` → boolean | whether it is in | [in or out](#in-or-out) |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as | [what it says](#what-it-says) |
+| `Icon` → string | an icon from the theme | [what it says](#what-it-says) |
+| `Text` → string | the caption | [what it says](#what-it-says) |
 | `Click()` | presses it from code: toggles `Active` and runs the handler | [in or out](#in-or-out) |
 | **event** `Click()` | it was pressed — or assigned | [in or out](#in-or-out) |
 
@@ -34,9 +34,9 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `Text` | the caption. **Translated** |
-| `Icon` | an icon from the theme. Alone it gets the icon-button treatment, which is the square toolbar shape; a name the theme cannot draw is dropped in silence |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
+| `Text` → string | the caption. **Translated** |
+| `Icon` → string | an icon from the theme. Alone it gets the icon-button treatment, which is the square toolbar shape; a name the theme cannot draw is dropped in silence |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
 
 A row of them wants `Style: "flat"` and, if they are one exclusive set, a
 [`Panel`](Panel.md) with `Style: "linked"` around them — the theme then draws
@@ -46,7 +46,7 @@ them as one segmented control.
 
 | | |
 |---|---|
-| `Active` | whether it is in. Assigning it **raises `Click`** |
+| `Active` → boolean | whether it is in. Assigning it **raises `Click`** |
 | `Click()` | presses it from code: toggles `Active` and runs the handler |
 | **event** `Click()` | it was pressed — or assigned |
 

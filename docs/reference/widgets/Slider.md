@@ -14,15 +14,15 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Decimals` | how many places the number it draws has — it does not change what `Value` holds | [the number](#the-number) |
-| `Inverted` | put the high end where the low one was | [how it is drawn](#how-it-is-drawn) |
-| `Max` | the ceiling | [the range](#the-range) |
-| `Min` | the floor | [the range](#the-range) |
-| `Orientation` | `Horizontal` or `Vertical` | [how it is drawn](#how-it-is-drawn) |
-| `ShowValue` | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not | [how it is drawn](#how-it-is-drawn) |
-| `Step` | what an arrow key moves | [the range](#the-range) |
-| `Value` | where it sits | [the number](#the-number) |
-| `ValuePosition` | which side that number sits on | [how it is drawn](#how-it-is-drawn) |
+| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds | [the number](#the-number) |
+| `Inverted` → boolean | put the high end where the low one was | [how it is drawn](#how-it-is-drawn) |
+| `Max` → number | the ceiling | [the range](#the-range) |
+| `Min` → number | the floor | [the range](#the-range) |
+| `Orientation` → string | `Horizontal` or `Vertical` | [how it is drawn](#how-it-is-drawn) |
+| `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not | [how it is drawn](#how-it-is-drawn) |
+| `Step` → number | what an arrow key moves | [the range](#the-range) |
+| `Value` → number | where it sits | [the number](#the-number) |
+| `ValuePosition` → string | which side that number sits on | [how it is drawn](#how-it-is-drawn) |
 | `ClearMarks()` | takes them all off | [marks](#marks) |
 | `Mark(value, [text])` | a tick at that value, with an optional label under it | [marks](#marks) |
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code** | [the number](#the-number) |
@@ -31,8 +31,8 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `Value` | where it sits |
-| `Decimals` | how many places the number it draws has — it does not change what `Value` holds |
+| `Value` → number | where it sits |
+| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code**. It fires **while dragging**, once per step, which is what makes a live preview possible and what makes an expensive handler feel heavy |
 
 **A handler that costs something wants a guard.** Redrawing a chart on every step
@@ -44,18 +44,18 @@ restarts.
 
 | | |
 |---|---|
-| `Min` | the floor. **Declare it before `Value`**, as in a `SpinBox` |
-| `Max` | the ceiling. Default `100`, which is what a percentage wants |
-| `Step` | what an arrow key moves; Page moves ten of them. Default `1` |
+| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
+| `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
+| `Step` → number | what an arrow key moves; Page moves ten of them. Default `1` |
 
 ## How it is drawn
 
 | | |
 |---|---|
-| `Orientation` | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
-| `ShowValue` | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
-| `ValuePosition` | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
-| `Inverted` | put the high end where the low one was |
+| `Orientation` → string | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
+| `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
+| `ValuePosition` → string | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
+| `Inverted` → boolean | put the high end where the low one was |
 
 ## Marks
 

@@ -14,8 +14,8 @@ AboutBox.Show({ Summary: Locale.Text("A small virtual machine manager."),
 | Member | What it is | More |
 |---|---|---|
 | `Show([options])` | builds the about box, shows it modal, and answers the shown window | [showing](#showing) |
-| `Text` | the window title | [showing](#showing) |
-| `Modal` | blocks its parent | [showing](#showing) |
+| `Text` → string | the window title | [showing](#showing) |
+| `Modal` → boolean | blocks its parent | [showing](#showing) |
 
 Everything on `Widget` and on `Form` is on it too.
 
@@ -24,8 +24,8 @@ Everything on `Widget` and on `Form` is on it too.
 | Member | |
 |---|---|
 | `Show([options])` | builds the about box, shows it modal, and answers the shown window. The name, version and icon come out of `project.btp` unless given; the summary, copyright and website are shown only when given, and the path of the runtime binary only when `Executable` is true. There is no callback: nothing is asked |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 
 **The name, the version and the icon are the project's** — `Application.Name`,
 `Application.Version` beside the runtime's `Runtime.Version`, and the icon named

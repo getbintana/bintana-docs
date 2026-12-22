@@ -22,13 +22,13 @@ is where that design is argued.
 | `Schema(source)` | compiles an XSD **once** -- from its text, a document or an element in one -- so a file can be checked as often as it arrives | [validating](#validating) |
 | `Validate(source)` | a document, or an element in one, against that schema: `[]` is valid | [validating](#validating) |
 | `Available` (ro) | whether this build has libxml2; the verbs refuse with a sentence when it does not | [availability](#availability) |
-| `Root` (ro) | the root element of a document, or `null` | [reading](#reading) |
-| `Name` (ro) | the local name, the prefix, the URI — `""` when there is none | [names and namespaces](#names-and-namespaces) |
-| `Prefix` (ro) | the prefix, `""` when there is none | [names and namespaces](#names-and-namespaces) |
-| `Namespace` (ro) | the URI, `""` when there is none | [names and namespaces](#names-and-namespaces) |
+| `Root` → XmlNode (ro) | the root element of a document, or `null` | [reading](#reading) |
+| `Name` → string (ro) | the local name, the prefix, the URI — `""` when there is none | [names and namespaces](#names-and-namespaces) |
+| `Prefix` → string (ro) | the prefix, `""` when there is none | [names and namespaces](#names-and-namespaces) |
+| `Namespace` → string (ro) | the URI, `""` when there is none | [names and namespaces](#names-and-namespaces) |
 | `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again | [names and namespaces](#names-and-namespaces) |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet | [names and namespaces](#names-and-namespaces) |
-| `Text` | all the character data under an element; assigning replaces the children | [reading](#reading) |
+| `Text` → string | all the character data under an element; assigning replaces the children | [reading](#reading) |
 | `Attr(name)` | the value of an attribute **with no namespace**, `""` for one that is present and empty, `null` for one that is not | [attributes](#attributes) |
 | `SetAttr(name, value)` | both as text; creates or replaces | [attributes](#attributes) |
 | `RemoveAttr(name)` | takes the attribute with no namespace away; one that is not there is not an error | [attributes](#attributes) |
@@ -36,15 +36,15 @@ is where that design is argued.
 | `SetAttrNS(uri, name, value)` | writes one | [attributes](#attributes) |
 | `RemoveAttrNS(uri, name)` | takes away the attribute in that namespace; one that is not there -- or only a DTD's default -- is not an error | [attributes](#attributes) |
 | `AttributeNames()` | the local names, sorted as the file had them | [attributes](#attributes) |
-| `Children` (ro) | its element children, in order | [children](#children) |
-| `IsEmpty` (ro) | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction | [children](#children) |
-| `Comments` (ro) | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported | [children](#children) |
+| `Children` → XmlNode[] (ro) | its element children, in order | [children](#children) |
+| `IsEmpty` → boolean (ro) | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction | [children](#children) |
+| `Comments` → string[] (ro) | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported | [children](#children) |
 | `Find(name)` | the first direct child element with that local name, or `null` | [children](#children) |
 | `FindAll(name)` | every direct child element with it | [children](#children) |
 | `Add(child)` | a node or an element name | [building](#building) |
 | `Insert(index, child)` | before the element child at `index`, or at the end | [building](#building) |
 | `Remove()` | takes the node out for good | [building](#building) |
-| `Parent` (ro) | the parent element, or `null` for a root or a detached node | [children](#children) |
+| `Parent` → XmlNode (ro) | the parent element, or `null` for a root or a detached node | [children](#children) |
 | `Copy()` | a detached subtree of its own | [building](#building) |
 
 `File.LoadXml` and `File.SaveXml` are the file roads; see [`File`](File.md).
@@ -55,8 +55,8 @@ is where that design is argued.
 |---|---|
 | `Parse(text)` | the document, or a `SyntaxError` naming línea and columna |
 | `ParseBytes(bytes)` | the same, and the declaration's encoding is honoured — what `File.LoadXml` uses |
-| `Root` (ro) | the root element of a document, or `null` |
-| `Text` | all the character data under an element; assigning replaces the children. **Text XML cannot carry is refused**, naming the character: a NUL, a control character other than tab, newline and return, U+FFFE/FFFF or half a surrogate pair -- written, each was a document `Xml.Parse` could not read back, and a NUL cut the text short in silence |
+| `Root` → XmlNode (ro) | the root element of a document, or `null` |
+| `Text` → string | all the character data under an element; assigning replaces the children. **Text XML cannot carry is refused**, naming the character: a NUL, a control character other than tab, newline and return, U+FFFE/FFFF or half a surrogate pair -- written, each was a document `Xml.Parse` could not read back, and a NUL cut the text short in silence |
 
 ```js
 const doc   = File.LoadXml("plan.xml");       // the error names the file
@@ -78,12 +78,12 @@ sentence; there is no partial answer to check for.
 
 | | |
 |---|---|
-| `Children` (ro) | its element children, in order |
-| `IsEmpty` (ro) | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction. Attributes do not count. **The one question `Children` and `Text` cannot answer together** -- an element holding only a comment reads as both empty on them |
-| `Comments` (ro) | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported |
+| `Children` → XmlNode[] (ro) | its element children, in order |
+| `IsEmpty` → boolean (ro) | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction. Attributes do not count. **The one question `Children` and `Text` cannot answer together** -- an element holding only a comment reads as both empty on them |
+| `Comments` → string[] (ro) | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported |
 | `Find(name)` | the first direct child element with that local name, or `null` |
 | `FindAll(name)` | every direct child element with it |
-| `Parent` (ro) | the parent element, or `null` for a root or a detached node |
+| `Parent` → XmlNode (ro) | the parent element, or `null` for a root or a detached node |
 
 `Children` is the **element** children only. Comments and processing
 instructions are nodes in the tree and are written back where they were, but
@@ -154,9 +154,9 @@ An `xmlns` declaration is not in `AttributeNames()` and cannot be read with
 
 | | |
 |---|---|
-| `Name` (ro) | the local name, the prefix, the URI — `""` when there is none |
-| `Prefix` (ro) | the prefix, `""` when there is none |
-| `Namespace` (ro) | the URI, `""` when there is none |
+| `Name` → string (ro) | the local name, the prefix, the URI — `""` when there is none |
+| `Prefix` → string (ro) | the prefix, `""` when there is none |
+| `Namespace` → string (ro) | the URI, `""` when there is none |
 | `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet. A prefix is required (a default namespace is `SetNamespace`'s); one already bound to the same URI in scope writes nothing, and one bound to another URI here or above is refused |
 

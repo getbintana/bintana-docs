@@ -17,18 +17,18 @@ everything here works the same in both.
 | `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from | [undo](#undo) |
 | `Column` (ro) | the cursor's column | [the cursor](#the-cursor) |
 | `Line` (ro) | the line the cursor is on, **counting from 1** | [the cursor](#the-cursor) |
-| `Modified` | the editing flag | [what is in it](#what-is-in-it) |
+| `Modified` → boolean | the editing flag | [what is in it](#what-is-in-it) |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one | [the cursor](#the-cursor) |
-| `ReadOnly` | shown but not editable | [what is in it](#what-is-in-it) |
+| `ReadOnly` → boolean | shown but not editable | [what is in it](#what-is-in-it) |
 | `ScrollMaxX` (ro) | the furthest `ScrollX` can go — the content's width less the part on screen, and `0` when it all fits | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `ScrollMaxY` (ro) | the same for `ScrollY`, which is how a program tells a long file from one that fits | [where it is scrolled to](#where-it-is-scrolled-to) |
-| `ScrollX` | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll | [where it is scrolled to](#where-it-is-scrolled-to) |
-| `ScrollY` | the same downwards, which is the one a diff view keeps in step | [where it is scrolled to](#where-it-is-scrolled-to) |
+| `ScrollX` → number | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll | [where it is scrolled to](#where-it-is-scrolled-to) |
+| `ScrollY` → number | the same downwards, which is the one a diff view keeps in step | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `Selection` (ro) | the selected text, `""` for none | [the cursor](#the-cursor) |
-| `SpellCheck` | underline the words `Spell` says are misspelt, as you type | [spell check](#spell-check) |
-| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR` | [spell check](#spell-check) |
-| `Text` | everything in the buffer | [what is in it](#what-is-in-it) |
-| `Wrap` | wrap long lines | [what is in it](#what-is-in-it) |
+| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type | [spell check](#spell-check) |
+| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR` | [spell check](#spell-check) |
+| `Text` → string | everything in the buffer | [what is in it](#what-is-in-it) |
+| `Wrap` → boolean | wrap long lines | [what is in it](#what-is-in-it) |
 | `Append(text)` | at the end, **scrolling there**, whatever the cursor was doing — which is what a log pane wants and what makes a read-only editor the right control for one | [what is in it](#what-is-in-it) |
 | `Clear()` | empties it | [what is in it](#what-is-in-it) |
 | `CursorBounds()` | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Show(content, editor, { Rect })` points at for a hint beside the cursor | [the cursor](#the-cursor) |
@@ -50,21 +50,21 @@ everything here works the same in both.
 
 | | |
 |---|---|
-| `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
+| `Text` → string | everything in the buffer. Assigning replaces it all and **raises `Change`** |
 | `Append(text)` | at the end, **scrolling there**, whatever the cursor was doing — which is what a log pane wants and what makes a read-only editor the right control for one |
 | `Insert(text)` | at the cursor. The selection is left alone, so on a selected word this lands after it rather than replacing it |
 | `Clear()` | empties it |
-| `Wrap` | wrap long lines. Default `true` on a [`TextEditor`](TextEditor.md), `false` on a [`SourceEditor`](SourceEditor.md), which is the right default for each |
-| `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
-| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
+| `Wrap` → boolean | wrap long lines. Default `true` on a [`TextEditor`](TextEditor.md), `false` on a [`SourceEditor`](SourceEditor.md), which is the right default for each |
+| `ReadOnly` → boolean | shown but not editable. **The program can still write to it**, which is what a log pane needs |
+| `Modified` → boolean | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 ## Spell check
 
 | | |
 |---|---|
-| `SpellCheck` | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
-| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
+| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
+| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
 
 **It is the same scanner as [`Spell.Scan`](../globals/Spell.md).** The words
 are the ones the global names in the same ranges, and the underline is one
@@ -168,8 +168,8 @@ is what that avoids.
 
 | | |
 |---|---|
-| `ScrollX` | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll. **Not** the cursor: `Line` and `GotoLine` are about that, with the scroll following as a side effect |
-| `ScrollY` | the same downwards, which is the one a diff view keeps in step |
+| `ScrollX` → number | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll. **Not** the cursor: `Line` and `GotoLine` are about that, with the scroll following as a side effect |
+| `ScrollY` → number | the same downwards, which is the one a diff view keeps in step |
 | `ScrollMaxX` (ro) | the furthest `ScrollX` can go — the content's width less the part on screen, and `0` when it all fits |
 | `ScrollMaxY` (ro) | the same for `ScrollY`, which is how a program tells a long file from one that fits |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment. One event for a diagonal move. Two panes locked together is `Before_Scroll(x, y) { this.After.ScrollY = y; }`, and it does not loop: assigning a value it already has emits nothing |

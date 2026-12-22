@@ -15,9 +15,9 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `File` | a path to an image, which is what a project's own artwork is | [what it draws](#what-it-draws) |
-| `Icon` | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"` | [what it draws](#what-it-draws) |
-| `Size` | the pixels it is drawn at | [how big](#how-big) |
+| `File` → string | a path to an image, which is what a project's own artwork is | [what it draws](#what-it-draws) |
+| `Icon` → string | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"` | [what it draws](#what-it-draws) |
+| `Size` → number | the pixels it is drawn at | [how big](#how-big) |
 | `LoadBytes(bytes)` | an image already in memory — what [`Http`](../../llm/library.md#http) answers with and `File.LoadBytes` reads | [what it draws](#what-it-draws) |
 
 ## When it is not an `Image`
@@ -32,8 +32,8 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `Icon` | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"`. **A name the theme lacks is not drawn and is kept**, so a form round-trips; `Application.HasIcon(name)` is how to ask first, and a list of candidates with a shipped one last is the pattern this tree uses. Setting it clears `File` |
-| `File` | a path to an image, which is what a project's own artwork is. Setting it clears `Icon`, and setting `Icon` clears it: the control draws one thing |
+| `Icon` → string | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"`. **A name the theme lacks is not drawn and is kept**, so a form round-trips; `Application.HasIcon(name)` is how to ask first, and a list of candidates with a shipped one last is the pattern this tree uses. Setting it clears `File` |
+| `File` → string | a path to an image, which is what a project's own artwork is. Setting it clears `Icon`, and setting `Icon` clears it: the control draws one thing |
 | `LoadBytes(bytes)` | an image already in memory — what [`Http`](../../llm/library.md#http) answers with and `File.LoadBytes` reads. Clears both names, since neither is what is drawn any more. **A verb and not a property**: a `.form` could not carry a megabyte of JPEG |
 
 **Prefer the theme's icon to one of your own.** It follows the desktop into dark
@@ -44,7 +44,7 @@ already recognise. Ship one only for what the desktop has no name for.
 
 | | |
 |---|---|
-| `Size` | the pixels it is drawn at; `-1` is the icon's natural size. Default `-1` |
+| `Size` → number | the pixels it is drawn at; `-1` is the icon's natural size. Default `-1` |
 
 Icon sizes are conventional: 16 in a row or a tree, 24 in a toolbar, 32 or 48 on
 a page about something. An SVG icon scales to any of them; a PNG from the theme

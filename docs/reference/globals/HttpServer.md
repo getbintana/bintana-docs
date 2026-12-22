@@ -36,7 +36,7 @@ srv.Start();
 | `Start()` | listens; throws naming the reason (a busy port says which one) | [listening](#listening) |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child | [listening](#listening) |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing | [listening](#listening) |
-| `Url` | `""` until `Start`, the real one after, and empty again after `Stop` | [listening](#listening) |
+| `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` | [listening](#listening) |
 
 **The request**
 
@@ -65,7 +65,7 @@ srv.Start();
 | `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
-| `Url` | `""` until `Start`, the real one after, and empty again after `Stop` |
+| `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
 
 A listening server **counts like a watch**: a console project that returned from
 `main` with one running stays alive for its requests. Dropping it without

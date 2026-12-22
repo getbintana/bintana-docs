@@ -14,15 +14,15 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Orientation` | `Horizontal` `Vertical` | [the line](#the-line) |
-| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side | [the room](#the-room) |
-| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one | [the room](#the-room) |
+| `Orientation` → string | `Horizontal` `Vertical` | [the line](#the-line) |
+| `Width` → number | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side | [the room](#the-room) |
+| `Height` → number | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one | [the room](#the-room) |
 
 ## The line
 
 | | |
 |---|---|
-| `Orientation` | `Horizontal` `Vertical`. **Which axis the room is on**: the size across the rule, the other one being a minimum length. Default `"Horizontal"`. A `Horizontal` separator is a line across, between two rows of things; a `Vertical` one divides a toolbar |
+| `Orientation` → string | `Horizontal` `Vertical`. **Which axis the room is on**: the size across the rule, the other one being a minimum length. Default `"Horizontal"`. A `Horizontal` separator is a line across, between two rows of things; a `Vertical` one divides a toolbar |
 
 The rule is **one pixel**, drawn in the theme's own colour for a `separator` —
 whatever theme that is. Nothing about it is configurable: a rule with a colour
@@ -32,8 +32,8 @@ of its own is a `Panel` with a `Background`, or a `Drawing`.
 
 | | |
 |---|---|
-| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side. `1` (or less) is a rule with no room. **The container cannot stretch it into a band**: the axis across the rule is the one a size means room on, and the rule is one pixel there whatever the container gives. On a `Horizontal` separator this is the rule's length instead, and `Height` is the room |
-| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
+| `Width` → number | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side. `1` (or less) is a rule with no room. **The container cannot stretch it into a band**: the axis across the rule is the one a size means room on, and the rule is one pixel there whatever the container gives. On a `Horizontal` separator this is the rule's length instead, and `Height` is the room |
+| `Height` → number | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
 
 **The size declared is the room, and the rule stands in the middle of it.** A
 `GtkSeparator` draws nothing of its own — the theme paints its *whole*

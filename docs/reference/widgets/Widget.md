@@ -24,52 +24,52 @@ in the section.
 
 | | | |
 |---|---|---|
-| `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` | [drag and drop](#drag-and-drop) |
-| `Gestures` | listens for two-finger gestures and flicks | [the mouse and the keyboard](#the-mouse-and-the-keyboard) |
-| `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` | [drag and drop](#drag-and-drop) |
-| `Action` | the **command** this control points at, or `""` | [commands, menus and keys](#commands-menus-and-keys) |
-| `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name | [accessibility](#accessibility) |
-| `AccessibleHidden` | decorative | [accessibility](#accessibility) |
-| `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it | [accessibility](#accessibility) |
-| `Background` | any CSS colour — a value, not a reference | [how it looks](#how-it-looks) |
-| `Border` | width, style and colour in one string | [how it looks](#how-it-looks) |
-| `GridColumnSpan` | how many columns of a `Grid` it runs under | [how it is placed](#how-it-is-placed) |
-| `Cursor` | what the pointer looks like over it | [how it looks](#how-it-looks) |
+| `AcceptDrop` → boolean | receives a drop from **this application**, which arrives as `Drop(data, x, y)` | [drag and drop](#drag-and-drop) |
+| `Gestures` → boolean | listens for two-finger gestures and flicks | [the mouse and the keyboard](#the-mouse-and-the-keyboard) |
+| `AcceptFiles` → boolean | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` | [drag and drop](#drag-and-drop) |
+| `Action` → string | the **command** this control points at, or `""` | [commands, menus and keys](#commands-menus-and-keys) |
+| `AccessibleDescription` → string | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name | [accessibility](#accessibility) |
+| `AccessibleHidden` → boolean | decorative | [accessibility](#accessibility) |
+| `AccessibleName` → string | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it | [accessibility](#accessibility) |
+| `Background` → string | any CSS colour — a value, not a reference | [how it looks](#how-it-looks) |
+| `Border` → string | width, style and colour in one string | [how it looks](#how-it-looks) |
+| `GridColumnSpan` → number | how many columns of a `Grid` it runs under | [how it is placed](#how-it-is-placed) |
+| `Cursor` → string | what the pointer looks like over it | [how it looks](#how-it-looks) |
 | `Dark` (ro) | whether it is drawn on a dark ground, derived from the ink its text uses | [how it looks](#how-it-looks) |
-| `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's | [which way it reads](#which-way-it-reads) |
-| `DragData` | the string that travels when this control is dragged | [drag and drop](#drag-and-drop) |
-| `Enabled` | answers the mouse and the keyboard | [shown, enabled, focused](#shown-enabled-focused) |
-| `Expand` | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column | [how it is placed](#how-it-is-placed) |
-| `Focusable` | can take the keyboard focus | [shown, enabled, focused](#shown-enabled-focused) |
+| `Direction` → string | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's | [which way it reads](#which-way-it-reads) |
+| `DragData` → string | the string that travels when this control is dragged | [drag and drop](#drag-and-drop) |
+| `Enabled` → boolean | answers the mouse and the keyboard | [shown, enabled, focused](#shown-enabled-focused) |
+| `Expand` → boolean | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column | [how it is placed](#how-it-is-placed) |
+| `Focusable` → boolean | can take the keyboard focus | [shown, enabled, focused](#shown-enabled-focused) |
 | `Focused` (ro) | whether the focus is **within** it, which is why a `TextBox` answers `true` while the focus really sits on the entry inside it | [shown, enabled, focused](#shown-enabled-focused) |
-| `Font` | a Pango description — `"Cantarell Bold 12"` — or a partial one | [how it looks](#how-it-looks) |
-| `FontScale` | a multiplier on whatever size is in force | [how it looks](#how-it-looks) |
-| `Foreground` | likewise, for the text | [how it looks](#how-it-looks) |
-| `GridColumn` | which column of a `Grid` it sits in | [how it is placed](#how-it-is-placed) |
-| `GridRow` | which row of a `Grid` it sits in | [how it is placed](#how-it-is-placed) |
-| `GridRowSpan` | how many rows of a `Grid` it runs down | [how it is placed](#how-it-is-placed) |
-| `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for | [how it is placed](#how-it-is-placed) |
-| `HExpand` | the horizontal half of it, when the two answers differ | [how it is placed](#how-it-is-placed) |
-| `Height` | the height, likewise | [where it is and how big](#where-it-is-and-how-big) |
-| `Margin` | room **around** it: one number for all four sides, never a list | [how it is placed](#how-it-is-placed) |
-| `Menu` | a context menu, as the same array of items a form's `menus` uses | [commands, menus and keys](#commands-menus-and-keys) |
-| `MinWidth` | the floor a stretched control may not be squeezed below | [how it is placed](#how-it-is-placed) |
-| `MinHeight` | the same for `VAlign` | [how it is placed](#how-it-is-placed) |
-| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry | [name and identity](#name-and-identity) |
-| `Opacity` | `0`…`1`, where `1` is *nothing said* | [how it looks](#how-it-looks) |
-| `Padding` | room **inside** it, one to four sizes | [how it looks](#how-it-looks) |
-| `Radius` | rounded corners, one to four sizes in CSS order | [how it looks](#how-it-looks) |
-| `Shadow` | `"x y blur [spread] [colour]"` | [how it looks](#how-it-looks) |
-| `Shortcut` | the key that activates it | [commands, menus and keys](#commands-menus-and-keys) |
-| `Style` | the CSS classes it wears, space separated | [how it looks](#how-it-looks) |
-| `TabIndex` | where Tab reaches it on a surface laid out by coordinate | [how it is placed](#how-it-is-placed) |
-| `Tooltip` | plain text, and `""` is none rather than an empty balloon | [words on it](#words-on-it) |
-| `VAlign` | the same, vertically | [how it is placed](#how-it-is-placed) |
-| `VExpand` | absorbs vertical slack | [how it is placed](#how-it-is-placed) |
-| `Visible` | shown or not | [shown, enabled, focused](#shown-enabled-focused) |
-| `Width` | width **requested**: a minimum, not an exact size | [where it is and how big](#where-it-is-and-how-big) |
-| `X` | the left edge, in the parent's coordinates | [where it is and how big](#where-it-is-and-how-big) |
-| `Y` | the top edge, likewise | [where it is and how big](#where-it-is-and-how-big) |
+| `Font` → string | a Pango description — `"Cantarell Bold 12"` — or a partial one | [how it looks](#how-it-looks) |
+| `FontScale` → number | a multiplier on whatever size is in force | [how it looks](#how-it-looks) |
+| `Foreground` → string | likewise, for the text | [how it looks](#how-it-looks) |
+| `GridColumn` → number | which column of a `Grid` it sits in | [how it is placed](#how-it-is-placed) |
+| `GridRow` → number | which row of a `Grid` it sits in | [how it is placed](#how-it-is-placed) |
+| `GridRowSpan` → number | how many rows of a `Grid` it runs down | [how it is placed](#how-it-is-placed) |
+| `HAlign` → string | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for | [how it is placed](#how-it-is-placed) |
+| `HExpand` → boolean | the horizontal half of it, when the two answers differ | [how it is placed](#how-it-is-placed) |
+| `Height` → number | the height, likewise | [where it is and how big](#where-it-is-and-how-big) |
+| `Margin` → number | room **around** it: one number for all four sides, never a list | [how it is placed](#how-it-is-placed) |
+| `Menu` → object[]\|undefined | a context menu, as the same array of items a form's `menus` uses | [commands, menus and keys](#commands-menus-and-keys) |
+| `MinWidth` → number | the floor a stretched control may not be squeezed below | [how it is placed](#how-it-is-placed) |
+| `MinHeight` → number | the same for `VAlign` | [how it is placed](#how-it-is-placed) |
+| `Name` → string | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry | [name and identity](#name-and-identity) |
+| `Opacity` → number | `0`…`1`, where `1` is *nothing said* | [how it looks](#how-it-looks) |
+| `Padding` → string\|number | room **inside** it, one to four sizes | [how it looks](#how-it-looks) |
+| `Radius` → string | rounded corners, one to four sizes in CSS order | [how it looks](#how-it-looks) |
+| `Shadow` → string | `"x y blur [spread] [colour]"` | [how it looks](#how-it-looks) |
+| `Shortcut` → string\|string[] | the key that activates it | [commands, menus and keys](#commands-menus-and-keys) |
+| `Style` → string | the CSS classes it wears, space separated | [how it looks](#how-it-looks) |
+| `TabIndex` → number | where Tab reaches it on a surface laid out by coordinate | [how it is placed](#how-it-is-placed) |
+| `Tooltip` → string | plain text, and `""` is none rather than an empty balloon | [words on it](#words-on-it) |
+| `VAlign` → string | the same, vertically | [how it is placed](#how-it-is-placed) |
+| `VExpand` → boolean | absorbs vertical slack | [how it is placed](#how-it-is-placed) |
+| `Visible` → boolean | shown or not | [shown, enabled, focused](#shown-enabled-focused) |
+| `Width` → number | width **requested**: a minimum, not an exact size | [where it is and how big](#where-it-is-and-how-big) |
+| `X` → number | the left edge, in the parent's coordinates | [where it is and how big](#where-it-is-and-how-big) |
+| `Y` → number | the top edge, likewise | [where it is and how big](#where-it-is-and-how-big) |
 
 **Methods**
 
@@ -138,7 +138,7 @@ in the section.
 
 | | |
 |---|---|
-| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
+| `Name` → string | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
 
 **The name is the wiring.** Events are dispatched by name: a control called
 `BtnSave` raises its `Click` at the method `BtnSave_Click` on the form that owns
@@ -153,12 +153,12 @@ if you want events from it, and why two controls on one form may not share one.
 
 | | |
 |---|---|
-| `X` | the left edge, in the parent's coordinates. **It means something only inside a container laying out by coordinate**; in a row or a column the parent decides and this reports where it ended up. `-32767`..`32767`, like `Y` and `Move` |
-| `Y` | the top edge, likewise |
-| `Width` | width **requested**: a minimum, not an exact size. Reads the allocation when nothing was declared. `0`..`32767` (or `-1`, *not asked*) — a display holds no more, and more was a `BadAlloc` that killed the process; the same for `Height`, `MinWidth`, `MinHeight` and `Resize`. Reading it gives what was asked for, falling back to what GTK allocated when nothing was |
-| `Height` | the height, likewise |
-| `MinWidth` | the floor a stretched control may not be squeezed below. Only means something on an axis whose `HAlign` is `Fill` |
-| `MinHeight` | the same for `VAlign` |
+| `X` → number | the left edge, in the parent's coordinates. **It means something only inside a container laying out by coordinate**; in a row or a column the parent decides and this reports where it ended up. `-32767`..`32767`, like `Y` and `Move` |
+| `Y` → number | the top edge, likewise |
+| `Width` → number | width **requested**: a minimum, not an exact size. Reads the allocation when nothing was declared. `0`..`32767` (or `-1`, *not asked*) — a display holds no more, and more was a `BadAlloc` that killed the process; the same for `Height`, `MinWidth`, `MinHeight` and `Resize`. Reading it gives what was asked for, falling back to what GTK allocated when nothing was |
+| `Height` → number | the height, likewise |
+| `MinWidth` → number | the floor a stretched control may not be squeezed below. Only means something on an axis whose `HAlign` is `Fill` |
+| `MinHeight` → number | the same for `VAlign` |
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
 | `Resize(width, height)` | sets `Width` and `Height` together; on a shown `Form` it is the window's size, asked again for a few frames so that a configure for an earlier size cannot undo it |
 | `SizeRequest()` | `[width, height]` as requested, with `-1` on an axis nobody declared. What the serialiser asks, so that a measurement never becomes a floor |
@@ -200,17 +200,17 @@ else               this.Pic.On("Allocated", (b) => this.fitTo(b));
 
 | | |
 |---|---|
-| `Expand` | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
-| `HExpand` | the horizontal half of it, when the two answers differ |
-| `VExpand` | absorbs vertical slack |
-| `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
-| `VAlign` | the same, vertically |
-| `Margin` | room **around** it: one number for all four sides, never a list. On a `Form` it insets the contents, a window having no outside. Not a list. |
-| `GridColumnSpan` | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
-| `GridRow` | which row of a `Grid` it sits in; `-1` follows the order. `Row` is already a `TableView` method, so the grid's own word has the prefix |
-| `GridColumn` | which column of a `Grid` it sits in; `-1` follows the order. There is no `Column` for it to take: `Editor` answers one |
-| `GridRowSpan` | how many rows of a `Grid` it runs down. `1` |
-| `TabIndex` | where Tab reaches it on a surface laid out by coordinate. Sparse, never renumbered; `0` means *in drawn order*. The IDE edits it as a list — *Form > Tab order...* — which is the shape a relation needs |
+| `Expand` → boolean | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
+| `HExpand` → boolean | the horizontal half of it, when the two answers differ |
+| `VExpand` → boolean | absorbs vertical slack |
+| `HAlign` → string | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
+| `VAlign` → string | the same, vertically |
+| `Margin` → number | room **around** it: one number for all four sides, never a list. On a `Form` it insets the contents, a window having no outside. Not a list. |
+| `GridColumnSpan` → number | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
+| `GridRow` → number | which row of a `Grid` it sits in; `-1` follows the order. `Row` is already a `TableView` method, so the grid's own word has the prefix |
+| `GridColumn` → number | which column of a `Grid` it sits in; `-1` follows the order. There is no `Column` for it to take: `Editor` answers one |
+| `GridRowSpan` → number | how many rows of a `Grid` it runs down. `1` |
+| `TabIndex` → number | where Tab reaches it on a surface laid out by coordinate. Sparse, never renumbered; `0` means *in drawn order*. The IDE edits it as a list — *Form > Tab order...* — which is the shape a relation needs |
 | `Raise()` | to the top of the painting order, among its siblings on a surface |
 | `Lower()` | and to the bottom |
 | `MoveForward()` | **one place** toward the front, among its siblings -- `Raise` takes it all the way. A `Fixed`, a box, a grid, a stack, a notebook, a `Flow` and a `RowList` all answer; a split and an aspect frame have no next place and do nothing |
@@ -229,7 +229,7 @@ component with a drawn size of its own is put into a small pane: `HAlign` and
 
 | | |
 |---|---|
-| `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's. GTK carries it to every child, so a box mirrors its order and a label's `Start` moves to the right; a `Fixed` mirrors its coordinates here because those are ours |
+| `Direction` → string | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's. GTK carries it to every child, so a box mirrors its order and a label's `Start` moves to the right; a `Fixed` mirrors its coordinates here because those are ours |
 
 A form that reads Arabic or Hebrew says `Direction: "RightToLeft"` once, and the
 form is laid out the other way round — no second `.form`, and no per-control
@@ -245,11 +245,11 @@ direction.
 
 | | |
 |---|---|
-| `Visible` | shown or not. `true` by default; a `Form` starts `false` and `Show()` is what presents it |
+| `Visible` → boolean | shown or not. `true` by default; a `Form` starts `false` and `Show()` is what presents it |
 | `Show()` | makes it visible |
 | `Hide()` | makes it invisible. A hidden control **keeps its place in the tree** and its position in a box |
-| `Enabled` | answers the mouse and the keyboard. `true` by default, and **read-only in effect while `Action` is set**: a control that points at a command takes the command's answer |
-| `Focusable` | can take the keyboard focus. Turn it on for a container that wants keys — a drawing surface, a board. The answer is the **control's** and not the outside widget's: a `TextBox` reads `true` while the entry GTK lays out is not focusable at all, its inner `GtkText` being where the focus really sits |
+| `Enabled` → boolean | answers the mouse and the keyboard. `true` by default, and **read-only in effect while `Action` is set**: a control that points at a command takes the command's answer |
+| `Focusable` → boolean | can take the keyboard focus. Turn it on for a container that wants keys — a drawing surface, a board. The answer is the **control's** and not the outside widget's: a `TextBox` reads `true` while the entry GTK lays out is not focusable at all, its inner `GtkText` being where the focus really sits |
 | `Focused` (ro) | whether the focus is **within** it, which is why a `TextBox` answers `true` while the focus really sits on the entry inside it. **On a `Form` it is whether the window is the one the user is in**: it turns `false` when another window is activated and `true` again when this one is -- measured under a window manager -- and stays `true` while the window is in front with no control focused (the one that had the focus disabled), which is what a program asks before deciding a notification is worth sending |
 | `SetFocus()` | gives it the keyboard focus |
 | `Remove()` | detaches it from its parent **without destroying it**, so it can be put somewhere else |
@@ -265,17 +265,17 @@ because a container refuses a widget that already has a parent.
 
 | | |
 |---|---|
-| `Style` | the CSS classes it wears, space separated: `"card title-3"`. **The first thing to reach for**: the theme draws `suggested-action`, `destructive-action`, `dim-label`, `title-1`…`title-4`, `heading`, `card`, `frame`, `boxed-list`, `toolbar`, `flat`, `linked`, `pill`, `monospace`; the runtime adds `shared-selection`, for a container whose tables are one grid: their selection is drawn as focused while any of them has the focus. A name that could not be a class is refused |
-| `Background` | any CSS colour — a value, not a reference: `"@view_bg_color"` is one too, and is refused. **For a ground, `Style` is what to reach for**: a theme paints a surface with a class, and a control that has to be on the same ground as another one wears the same class. `""` restores the theme's. The **exception** to `Style`, for when the colour is data — a status, a category, a swatch. It reads back as it was written (`"#e01b24"`, `"white"`), so a saved form keeps its spelling |
-| `Foreground` | likewise, for the text |
-| `Font` | a Pango description — `"Cantarell Bold 12"` — or a partial one: `"Bold"`, `"12"`. `""` restores the theme |
-| `FontScale` | a multiplier on whatever size is in force: `1.1` is 110%. `1` is "nothing said"; `0` is refused |
-| `Opacity` | `0`…`1`, where `1` is *nothing said* |
-| `Padding` | room **inside** it, one to four sizes. `"0"` asks for none, `""` takes the theme's |
-| `Radius` | rounded corners, one to four sizes in CSS order: `"8"`, `"8 8 0 0"`. `""` or all zeroes is square |
-| `Border` | width, style and colour in one string: `"2 dashed #3584e4"` |
-| `Shadow` | `"x y blur [spread] [colour]"`. One shadow, never inset. A colour alone or a bare number is refused |
-| `Cursor` | what the pointer looks like over it: `Auto` (nothing said) `Arrow` `Hand` `Grab` `Grabbing` `Text` `VerticalText` `Wait` `Progress` `Help` `Crosshair` `Cell` `ContextMenu` `Move` `Scroll` `Copy` `Link` `NoDrop` `NotAllowed` `ZoomIn` `ZoomOut` `None` `ResizeHorizontal` `ResizeVertical` `ResizeTopLeft` `ResizeTopRight` `ResizeColumn` `ResizeRow`. Reaches the parts a control is made of, so it is seen over an entry's text too — but a *child* control with one of its own wins, which is why `Form.Cursor = "Wait"` is not a busy pointer for the whole window |
+| `Style` → string | the CSS classes it wears, space separated: `"card title-3"`. **The first thing to reach for**: the theme draws `suggested-action`, `destructive-action`, `dim-label`, `title-1`…`title-4`, `heading`, `card`, `frame`, `boxed-list`, `toolbar`, `flat`, `linked`, `pill`, `monospace`; the runtime adds `shared-selection`, for a container whose tables are one grid: their selection is drawn as focused while any of them has the focus. A name that could not be a class is refused |
+| `Background` → string | any CSS colour — a value, not a reference: `"@view_bg_color"` is one too, and is refused. **For a ground, `Style` is what to reach for**: a theme paints a surface with a class, and a control that has to be on the same ground as another one wears the same class. `""` restores the theme's. The **exception** to `Style`, for when the colour is data — a status, a category, a swatch. It reads back as it was written (`"#e01b24"`, `"white"`), so a saved form keeps its spelling |
+| `Foreground` → string | likewise, for the text |
+| `Font` → string | a Pango description — `"Cantarell Bold 12"` — or a partial one: `"Bold"`, `"12"`. `""` restores the theme |
+| `FontScale` → number | a multiplier on whatever size is in force: `1.1` is 110%. `1` is "nothing said"; `0` is refused |
+| `Opacity` → number | `0`…`1`, where `1` is *nothing said* |
+| `Padding` → string\|number | room **inside** it, one to four sizes. `"0"` asks for none, `""` takes the theme's |
+| `Radius` → string | rounded corners, one to four sizes in CSS order: `"8"`, `"8 8 0 0"`. `""` or all zeroes is square |
+| `Border` → string | width, style and colour in one string: `"2 dashed #3584e4"` |
+| `Shadow` → string | `"x y blur [spread] [colour]"`. One shadow, never inset. A colour alone or a bare number is refused |
+| `Cursor` → string | what the pointer looks like over it: `Auto` (nothing said) `Arrow` `Hand` `Grab` `Grabbing` `Text` `VerticalText` `Wait` `Progress` `Help` `Crosshair` `Cell` `ContextMenu` `Move` `Scroll` `Copy` `Link` `NoDrop` `NotAllowed` `ZoomIn` `ZoomOut` `None` `ResizeHorizontal` `ResizeVertical` `ResizeTopLeft` `ResizeTopRight` `ResizeColumn` `ResizeRow`. Reaches the parts a control is made of, so it is seen over an entry's text too — but a *child* control with one of its own wins, which is why `Form.Cursor = "Wait"` is not a busy pointer for the whole window |
 | `Dark` (ro) | whether it is drawn on a dark ground, derived from the ink its text uses. The same answer `Painter.Dark` gives, and a `Form` raises `ThemeChange` when the desktop moves it. What a drawing chooses its palette by |
 
 **Reach for `Style` before the colour properties.** A class is a name the theme
@@ -292,7 +292,7 @@ property does is say which classes the control wears.
 
 | | |
 |---|---|
-| `Tooltip` | plain text, and `""` is none rather than an empty balloon. **Translated** |
+| `Tooltip` → string | plain text, and `""` is none rather than an empty balloon. **Translated** |
 | `TextProperties()` | which of this control's properties hold prose, which is what the catalogue collects and what a designer offers to translate |
 | `Fill(…args)` | fills the **declared** text as a template: a `Label` declared `"{0} files"` and filled with `12` reads *12 files*, and the number stays out of the catalogue |
 | `Declared(name)` | what the `.form` said, whatever has been assigned since — which is what makes `Fill` possible on a control that has already been filled once |
@@ -305,9 +305,9 @@ translated string can carry `{0}` at all.
 
 | | |
 |---|---|
-| `Action` | the **command** this control points at, or `""`. A control that has one takes its `Enabled` — and its `Text` and `Icon`, when it declared neither — from the command, and **refuses** to be told an `Enabled` of its own. Only a control that is pressed can have one; a name that is not one of the form's `actions` is refused. See [forms.md](../../llm/forms.md#actions-one-command-in-several-places) |
-| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
-| `Menu` | a context menu, as the same array of items a form's `menus` uses. Reassigning replaces it. The items name handlers on the form, so a control built in code is **added before** its `Menu` is assigned — before that it is refused with a sentence. **An item's name belongs to one menu**: a second menu declaring it, or a name already taken by a control or a member of the form, is refused — one command in several menus is a form `action` with an `{ "action": … }` item in each. Rebuilding the same menu is fine |
+| `Action` → string | the **command** this control points at, or `""`. A control that has one takes its `Enabled` — and its `Text` and `Icon`, when it declared neither — from the command, and **refuses** to be told an `Enabled` of its own. Only a control that is pressed can have one; a name that is not one of the form's `actions` is refused. See [forms.md](../../llm/forms.md#actions-one-command-in-several-places) |
+| `Shortcut` → string\|string[] | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
+| `Menu` → object[]\|undefined | a context menu, as the same array of items a form's `menus` uses. Reassigning replaces it. The items name handlers on the form, so a control built in code is **added before** its `Menu` is assigned — before that it is refused with a sentence. **An item's name belongs to one menu**: a second menu declaring it, or a name already taken by a control or a member of the form, is refused — one command in several menus is a form `action` with an `{ "action": … }` item in each. Rebuilding the same menu is fine |
 | `PopupMenu(x, y)` | opens that menu at a point in this control's own coordinates — how a button that drops a menu is built |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form. **What a component announces itself with** |
 | `On(event, fn)` | installs **this control's own** handler for an event, for a control built in code: no name, and nothing left on the form to delete. Installing again replaces; `On(event, null)` removes; it answers with the control, so it chains. The handler is called with `this` undefined; an event name that is not in `EventNames()` throws, and so does installing one the form already answers by name — a control has one handler for one event, refused at `On`, at a rename, and at the `Add` that brings the control to that form. It is also how a `Component` added from code is heard: its `Emit` finds this before the `<name>_<event>` road |
@@ -358,9 +358,9 @@ availability is computed once and every one of them follows. Three copies of
 
 | | |
 |---|---|
-| `DragData` | the string that travels when this control is dragged. Empty turns dragging off |
-| `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
-| `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)`. Independent of `AcceptDrop`: a control may take one, the other, or both |
+| `DragData` → string | the string that travels when this control is dragged. Empty turns dragging off |
+| `AcceptDrop` → boolean | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
+| `AcceptFiles` → boolean | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)`. Independent of `AcceptDrop`: a control may take one, the other, or both |
 | **event** `Drop(data, x, y)` | something with `DragData` was dropped on a widget with `AcceptDrop`. The point is in **this widget's** coordinates, and so is `Bounds(this widget)` asked of a child — so *which row a drop is over* is a comparison and not arithmetic, and on a scroller both numbers already carry the scroll (a child above the view reads a negative `Y`). A hidden child measures 0x0, so skip what is not `Visible`. Only arrives when the drop was not refused (see `DragOver`). **Undo here whatever `DragEnter` lit up**: no `DragLeave` follows a drop (see its row). Refused drops never arrive (see `DragOver`). |
 | **event** `FileDrop(paths, x, y)` | files were dropped from the file manager or the desktop on a widget with `AcceptFiles`. `paths` is an array of full paths — **only files that have one**: a file on a remote share has no local path and does not arrive, and a drop of nothing but those is refused rather than delivered empty |
 | **event** `DragEnter(data, x, y)` | the drag came over a widget with `AcceptDrop`, carrying the same point `Drop` will. What the target lights up with — a column, a highlight — goes here. **The refusal does not live here**: a `false` from this one is overwritten by the very next `DragOver`, which in any real drag is immediately, so a target that refuses says so in `DragOver` |
@@ -405,7 +405,7 @@ Every widget raises these, with coordinates **relative to itself**:
 | **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began. A touch or a pen's long press also opens the control's `PopupMenu` (the nearest one outward, as the secondary button does) and cancels the click that would follow; a mouse's does not open it -- it has a button for that -- so a program that wants one on a held mouse opens it here |
 | **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on. `phase` is `"Begin"`, `"Update"` or `"End"`; the rest are the change **since `Begin`** -- `dx`/`dy` how far the centre between the fingers moved, `scale` how much farther apart they are (`1` at the start, `2` twice as far), `angle` how far they turned in degrees (positive is clockwise) -- and `x`/`y` is that centre, in the control's own coordinates (on a touchpad the pointer does not move, so the centre starts at the pointer and follows the fingers' drift: the pivot to zoom about). The first finger's click ends in `MouseCancel`. **Only where the toolkit delivers a second finger**: Linux does; the Windows backend, measured, delivers one finger as a mouse |
 | **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan. A touchpad's three- and four-finger swipe is the same event, its velocity taken from the last 100 ms of the gesture; **there is no long press with fingers on a touchpad on X11**, which has no hold gesture |
-| `Gestures` | listens for two-finger gestures and flicks: `Transform` and `Swipe` are raised only while it is `true`. Off by default -- it adds six controllers -- and claims two fingers on this control so a scroller or a click above does not also take them |
+| `Gestures` → boolean | listens for two-finger gestures and flicks: `Transform` and `Swipe` are raised only while it is `true`. Off by default -- it adds six controllers -- and claims two fingers on this control so a scroller or a click above does not also take them |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it. `button` is `0` here |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
@@ -424,9 +424,9 @@ still clicks, and a `MouseDown` handler on it runs as well as, not instead of.
 
 | | |
 |---|---|
-| `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it. **A button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when this is empty, so the usual case is said once; this is what wins when it is set. `""` is nothing said. **Translated** |
-| `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name. `""` is none. **Translated** |
-| `AccessibleHidden` | decorative: **a screen reader skips it**, and what is inside it. A logo, a divider, a drawing that says nothing to be read. Not `Visible`, which takes it away from everyone. It is also what the IDE's accessibility check takes as *nothing is missing here*. Default `false` |
+| `AccessibleName` → string | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it. **A button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when this is empty, so the usual case is said once; this is what wins when it is set. `""` is nothing said. **Translated** |
+| `AccessibleDescription` → string | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name. `""` is none. **Translated** |
+| `AccessibleHidden` → boolean | decorative: **a screen reader skips it**, and what is inside it. A logo, a divider, a drawing that says nothing to be read. Not `Visible`, which takes it away from everyone. It is also what the IDE's accessibility check takes as *nothing is missing here*. Default `false` |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK**: `{ Role, Label, Description, LabelledBy, Hidden }` -- the role is GTK's name for the kind of control (`button`, `text-box`), `Label` and `Description` are what a screen reader says (an icon-only button's tooltip included, which no assignment shows), and `LabelledBy` is whether a caption's `For` points at it, and `Hidden` is whether a screen reader skips it -- `AccessibleHidden`, **or the control not being on screen yet**, which GTK marks the same way. Read off the control that takes the focus, which is what is read. Empty where the desktop has no accessibility at all (`GTK_A11Y=none`) |
 
 What a screen reader (Orca on Linux) says about a control. GTK names what it can: a

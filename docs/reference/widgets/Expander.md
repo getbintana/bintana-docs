@@ -14,16 +14,16 @@ follows is what is its own.
 
 | | | |
 |---|---|---|
-| `Expanded` | open or folded | [open and folded](#open-and-folded) |
-| `Text` | the caption beside the arrow | [open and folded](#open-and-folded) |
+| `Expanded` → boolean | open or folded | [open and folded](#open-and-folded) |
+| `Text` → string | the caption beside the arrow | [open and folded](#open-and-folded) |
 | **event** `Toggle()` | it was opened or folded — by the user or by an assignment | [open and folded](#open-and-folded) |
 
 ## Open and folded
 
 | | |
 |---|---|
-| `Text` | the caption beside the arrow. **Translated** |
-| `Expanded` | open or folded. Folding it takes its height back, which is why the window has to know. Assigning it opens or folds it, and **raises `Toggle`** |
+| `Text` → string | the caption beside the arrow. **Translated** |
+| `Expanded` → boolean | open or folded. Folding it takes its height back, which is why the window has to know. Assigning it opens or folds it, and **raises `Toggle`** |
 | **event** `Toggle()` | it was opened or folded — by the user or by an assignment |
 
 **Folding takes its height back, which is why the window has to know.** An

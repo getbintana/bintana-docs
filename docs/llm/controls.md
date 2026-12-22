@@ -17,13 +17,20 @@ documented with parameters the runtime does not declare.
 How to read it:
 
 - `Name(args)` is a method; `[args]` are optional; `→` says what it answers.
+- `Name → type` is a property and what it holds: `string`, `number`,
+  `boolean`, `string[]` a list of them, `a\|b` either, a class name an object
+  of it. `bintana check` holds a `.form`'s value to it, as an error: `"120"`
+  for a `number` or `"false"` for a `boolean` is refused there, where the run
+  would have taken the one and read the other as `true`.
 - **event** `Name(args)` is an event, handled by a method called
   `<Control>_<Name>` on the form. See
   [forms.md](forms.md#behaviour-one-class-methods-named-after-events).
 - `(ro)` is read-only: you may read it, the loader cannot assign it, and it never
   appears in a `.form`.
-- Enumerated values are **exactly** the strings listed; anything else is refused,
-  naming the value. So is a number that is not one.
+- Enumerated values are the strings listed; anything else is refused, naming
+  the value. So is a number that is not one. Another case of a listed word is
+  taken and reads back as listed, but `SourceEditor`'s `Theme` and `Language`
+  (GtkSourceView's ids); `bintana check` asks for the listed spelling.
 - **Translated** marks a property whose text goes through `po/`. `Tooltip` is one
   on every control.
 
@@ -164,54 +171,54 @@ Every control and every container has all of this.
 
 | Member | |
 |---|---|
-| `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
-| `Gestures` | listens for two-finger gestures and flicks: `Transform` and `Swipe` are raised only while it is `true`. Off by default -- it adds six controllers -- and claims two fingers on this control so a scroller or a click above does not also take them |
-| `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)`. Independent of `AcceptDrop`: a control may take one, the other, or both |
-| `Background` | any CSS colour — a value, not a reference: `"@view_bg_color"` is one too, and is refused. **For a ground, `Style` is what to reach for**: a theme paints a surface with a class, and a control that has to be on the same ground as another one wears the same class. `""` restores the theme's. The **exception** to `Style`, for when the colour is data — a status, a category, a swatch. It reads back as it was written (`"#e01b24"`, `"white"`), so a saved form keeps its spelling |
-| `Border` | width, style and colour in one string: `"2 dashed #3584e4"` |
-| `GridColumnSpan` | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
-| `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's. GTK carries it to every child, so a box mirrors its order and a label's `Start` moves to the right; a `Fixed` mirrors its coordinates here because those are ours |
-| `DragData` | the string that travels when this control is dragged. Empty turns dragging off |
-| `Cursor` | what the pointer looks like over it: `Auto` (nothing said) `Arrow` `Hand` `Grab` `Grabbing` `Text` `VerticalText` `Wait` `Progress` `Help` `Crosshair` `Cell` `ContextMenu` `Move` `Scroll` `Copy` `Link` `NoDrop` `NotAllowed` `ZoomIn` `ZoomOut` `None` `ResizeHorizontal` `ResizeVertical` `ResizeTopLeft` `ResizeTopRight` `ResizeColumn` `ResizeRow`. Reaches the parts a control is made of, so it is seen over an entry's text too — but a *child* control with one of its own wins, which is why `Form.Cursor = "Wait"` is not a busy pointer for the whole window |
-| `Action` | the **command** this control points at, or `""`. A control that has one takes its `Enabled` — and its `Text` and `Icon`, when it declared neither — from the command, and **refuses** to be told an `Enabled` of its own. Only a control that is pressed can have one; a name that is not one of the form's `actions` is refused. See [forms.md](forms.md#actions-one-command-in-several-places) |
-| `Enabled` | answers the mouse and the keyboard. `true` by default, and **read-only in effect while `Action` is set**: a control that points at a command takes the command's answer |
-| `Expand` | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
-| `Focusable` | can take the keyboard focus. Turn it on for a container that wants keys — a drawing surface, a board. The answer is the **control's** and not the outside widget's: a `TextBox` reads `true` while the entry GTK lays out is not focusable at all, its inner `GtkText` being where the focus really sits |
-| `Font` | a Pango description — `"Cantarell Bold 12"` — or a partial one: `"Bold"`, `"12"`. `""` restores the theme |
-| `FontScale` | a multiplier on whatever size is in force: `1.1` is 110%. `1` is "nothing said"; `0` is refused |
-| `Foreground` | likewise, for the text |
-| `GridColumn` | which column of a `Grid` it sits in; `-1` follows the order. There is no `Column` for it to take: `Editor` answers one |
-| `GridRow` | which row of a `Grid` it sits in; `-1` follows the order. `Row` is already a `TableView` method, so the grid's own word has the prefix |
-| `GridRowSpan` | how many rows of a `Grid` it runs down. `1` |
-| `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
-| `HExpand` | the horizontal half of it, when the two answers differ |
-| `Height` | the height, likewise |
-| `Margin` | room **around** it: one number for all four sides, never a list. On a `Form` it insets the contents, a window having no outside. Not a list. |
-| `Menu` | a context menu, as the same array of items a form's `menus` uses. Reassigning replaces it. The items name handlers on the form, so a control built in code is **added before** its `Menu` is assigned — before that it is refused with a sentence. **An item's name belongs to one menu**: a second menu declaring it, or a name already taken by a control or a member of the form, is refused — one command in several menus is a form `action` with an `{ "action": … }` item in each. Rebuilding the same menu is fine |
-| `MinHeight` | the same for `VAlign` |
-| `MinWidth` | the floor a stretched control may not be squeezed below. Only means something on an axis whose `HAlign` is `Fill` |
-| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
-| `Opacity` | `0`…`1`, where `1` is *nothing said* |
-| `Padding` | room **inside** it, one to four sizes. `"0"` asks for none, `""` takes the theme's |
-| `Radius` | rounded corners, one to four sizes in CSS order: `"8"`, `"8 8 0 0"`. `""` or all zeroes is square |
-| `Shadow` | `"x y blur [spread] [colour]"`. One shadow, never inset. A colour alone or a bare number is refused |
-| `Shortcut` | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
-| `Style` | the CSS classes it wears, space separated: `"card title-3"`. **The first thing to reach for**: the theme draws `suggested-action`, `destructive-action`, `dim-label`, `title-1`…`title-4`, `heading`, `card`, `frame`, `boxed-list`, `toolbar`, `flat`, `linked`, `pill`, `monospace`; the runtime adds `shared-selection`, for a container whose tables are one grid: their selection is drawn as focused while any of them has the focus. A name that could not be a class is refused |
-| `TabIndex` | where Tab reaches it on a surface laid out by coordinate. Sparse, never renumbered; `0` means *in drawn order*. The IDE edits it as a list — *Form > Tab order...* — which is the shape a relation needs |
-| `Tooltip` | plain text, and `""` is none rather than an empty balloon. **Translated** |
-| `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it. **A button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when this is empty, so the usual case is said once; this is what wins when it is set. `""` is nothing said. **Translated** |
-| `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name. `""` is none. **Translated** |
-| `AccessibleHidden` | decorative: **a screen reader skips it**, and what is inside it. A logo, a divider, a drawing that says nothing to be read. Not `Visible`, which takes it away from everyone. It is also what the IDE's accessibility check takes as *nothing is missing here*. Default `false` |
+| `AcceptDrop` → boolean | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
+| `Gestures` → boolean | listens for two-finger gestures and flicks: `Transform` and `Swipe` are raised only while it is `true`. Off by default -- it adds six controllers -- and claims two fingers on this control so a scroller or a click above does not also take them |
+| `AcceptFiles` → boolean | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)`. Independent of `AcceptDrop`: a control may take one, the other, or both |
+| `Background` → string | any CSS colour — a value, not a reference: `"@view_bg_color"` is one too, and is refused. **For a ground, `Style` is what to reach for**: a theme paints a surface with a class, and a control that has to be on the same ground as another one wears the same class. `""` restores the theme's. The **exception** to `Style`, for when the colour is data — a status, a category, a swatch. It reads back as it was written (`"#e01b24"`, `"white"`), so a saved form keeps its spelling |
+| `Border` → string | width, style and colour in one string: `"2 dashed #3584e4"` |
+| `GridColumnSpan` → number | how many columns of a `Grid` it runs under. `1`. Was `ColumnSpan`, beside a `GridRowSpan` and a `GridColumn` that had the prefix |
+| `Direction` → string | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's. GTK carries it to every child, so a box mirrors its order and a label's `Start` moves to the right; a `Fixed` mirrors its coordinates here because those are ours |
+| `DragData` → string | the string that travels when this control is dragged. Empty turns dragging off |
+| `Cursor` → string | what the pointer looks like over it: `Auto` (nothing said) `Arrow` `Hand` `Grab` `Grabbing` `Text` `VerticalText` `Wait` `Progress` `Help` `Crosshair` `Cell` `ContextMenu` `Move` `Scroll` `Copy` `Link` `NoDrop` `NotAllowed` `ZoomIn` `ZoomOut` `None` `ResizeHorizontal` `ResizeVertical` `ResizeTopLeft` `ResizeTopRight` `ResizeColumn` `ResizeRow`. Reaches the parts a control is made of, so it is seen over an entry's text too — but a *child* control with one of its own wins, which is why `Form.Cursor = "Wait"` is not a busy pointer for the whole window |
+| `Action` → string | the **command** this control points at, or `""`. A control that has one takes its `Enabled` — and its `Text` and `Icon`, when it declared neither — from the command, and **refuses** to be told an `Enabled` of its own. Only a control that is pressed can have one; a name that is not one of the form's `actions` is refused. See [forms.md](forms.md#actions-one-command-in-several-places) |
+| `Enabled` → boolean | answers the mouse and the keyboard. `true` by default, and **read-only in effect while `Action` is set**: a control that points at a command takes the command's answer |
+| `Expand` → boolean | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
+| `Focusable` → boolean | can take the keyboard focus. Turn it on for a container that wants keys — a drawing surface, a board. The answer is the **control's** and not the outside widget's: a `TextBox` reads `true` while the entry GTK lays out is not focusable at all, its inner `GtkText` being where the focus really sits |
+| `Font` → string | a Pango description — `"Cantarell Bold 12"` — or a partial one: `"Bold"`, `"12"`. `""` restores the theme |
+| `FontScale` → number | a multiplier on whatever size is in force: `1.1` is 110%. `1` is "nothing said"; `0` is refused |
+| `Foreground` → string | likewise, for the text |
+| `GridColumn` → number | which column of a `Grid` it sits in; `-1` follows the order. There is no `Column` for it to take: `Editor` answers one |
+| `GridRow` → number | which row of a `Grid` it sits in; `-1` follows the order. `Row` is already a `TableView` method, so the grid's own word has the prefix |
+| `GridRowSpan` → number | how many rows of a `Grid` it runs down. `1` |
+| `HAlign` → string | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
+| `HExpand` → boolean | the horizontal half of it, when the two answers differ |
+| `Height` → number | the height, likewise |
+| `Margin` → number | room **around** it: one number for all four sides, never a list. On a `Form` it insets the contents, a window having no outside. Not a list. |
+| `Menu` → object[]\|undefined | a context menu, as the same array of items a form's `menus` uses. Reassigning replaces it. The items name handlers on the form, so a control built in code is **added before** its `Menu` is assigned — before that it is refused with a sentence. **An item's name belongs to one menu**: a second menu declaring it, or a name already taken by a control or a member of the form, is refused — one command in several menus is a form `action` with an `{ "action": … }` item in each. Rebuilding the same menu is fine |
+| `MinHeight` → number | the same for `VAlign` |
+| `MinWidth` → number | the floor a stretched control may not be squeezed below. Only means something on an axis whose `HAlign` is `Fill` |
+| `Name` → string | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry: `BtnSave_Click`. A valid JavaScript identifier, unique on the form |
+| `Opacity` → number | `0`…`1`, where `1` is *nothing said* |
+| `Padding` → string\|number | room **inside** it, one to four sizes. `"0"` asks for none, `""` takes the theme's |
+| `Radius` → string | rounded corners, one to four sizes in CSS order: `"8"`, `"8 8 0 0"`. `""` or all zeroes is square |
+| `Shadow` → string | `"x y blur [spread] [colour]"`. One shadow, never inset. A colour alone or a bare number is refused |
+| `Shortcut` → string\|string[] | the key that activates it: `"F5"`, `"<Control>s"`, or a list `["7", "KP_7"]`. **`Return` and `space` never fire**: the window claims them, for its default button and for the control with the focus |
+| `Style` → string | the CSS classes it wears, space separated: `"card title-3"`. **The first thing to reach for**: the theme draws `suggested-action`, `destructive-action`, `dim-label`, `title-1`…`title-4`, `heading`, `card`, `frame`, `boxed-list`, `toolbar`, `flat`, `linked`, `pill`, `monospace`; the runtime adds `shared-selection`, for a container whose tables are one grid: their selection is drawn as focused while any of them has the focus. A name that could not be a class is refused |
+| `TabIndex` → number | where Tab reaches it on a surface laid out by coordinate. Sparse, never renumbered; `0` means *in drawn order*. The IDE edits it as a list — *Form > Tab order...* — which is the shape a relation needs |
+| `Tooltip` → string | plain text, and `""` is none rather than an empty balloon. **Translated** |
+| `AccessibleName` → string | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it. **A button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when this is empty, so the usual case is said once; this is what wins when it is set. `""` is nothing said. **Translated** |
+| `AccessibleDescription` → string | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name. `""` is none. **Translated** |
+| `AccessibleHidden` → boolean | decorative: **a screen reader skips it**, and what is inside it. A logo, a divider, a drawing that says nothing to be read. Not `Visible`, which takes it away from everyone. It is also what the IDE's accessibility check takes as *nothing is missing here*. Default `false` |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK**: `{ Role, Label, Description, LabelledBy, Hidden }` -- the role is GTK's name for the kind of control (`button`, `text-box`), `Label` and `Description` are what a screen reader says (an icon-only button's tooltip included, which no assignment shows), and `LabelledBy` is whether a caption's `For` points at it, and `Hidden` is whether a screen reader skips it -- `AccessibleHidden`, **or the control not being on screen yet**, which GTK marks the same way. Read off the control that takes the focus, which is what is read. Empty where the desktop has no accessibility at all (`GTK_A11Y=none`) |
 | `Dark` (ro) | whether it is drawn on a dark ground, derived from the ink its text uses. The same answer `Painter.Dark` gives, and a `Form` raises `ThemeChange` when the desktop moves it. What a drawing chooses its palette by |
-| `DataField` | the field this control shows, or `""` |
+| `DataField` → string | the field this control shows, or `""` |
 | `Error` (ro) | the sentence of the last refusal on this control, or `""`.  **Read-only**: the binding sets it and the program reads it -- what a person is told about it is the program's to decide -- and a setter would put a row for it in every property grid |
-| `VAlign` | the same, vertically |
-| `VExpand` | absorbs vertical slack |
-| `Visible` | shown or not. `true` by default; a `Form` starts `false` and `Show()` is what presents it |
-| `Width` | width **requested**: a minimum, not an exact size. Reads the allocation when nothing was declared. `0`..`32767` (or `-1`, *not asked*) — a display holds no more, and more was a `BadAlloc` that killed the process; the same for `Height`, `MinWidth`, `MinHeight` and `Resize`. Reading it gives what was asked for, falling back to what GTK allocated when nothing was |
-| `X` | the left edge, in the parent's coordinates. **It means something only inside a container laying out by coordinate**; in a row or a column the parent decides and this reports where it ended up. `-32767`..`32767`, like `Y` and `Move` |
-| `Y` | the top edge, likewise |
+| `VAlign` → string | the same, vertically |
+| `VExpand` → boolean | absorbs vertical slack |
+| `Visible` → boolean | shown or not. `true` by default; a `Form` starts `false` and `Show()` is what presents it |
+| `Width` → number | width **requested**: a minimum, not an exact size. Reads the allocation when nothing was declared. `0`..`32767` (or `-1`, *not asked*) — a display holds no more, and more was a `BadAlloc` that killed the process; the same for `Height`, `MinWidth`, `MinHeight` and `Resize`. Reading it gives what was asked for, falling back to what GTK allocated when nothing was |
+| `X` → number | the left edge, in the parent's coordinates. **It means something only inside a container laying out by coordinate**; in a row or a column the parent decides and this reports where it ended up. `-32767`..`32767`, like `Y` and `Move` |
+| `Y` → number | the top edge, likewise |
 | `Focused` (ro) | whether the focus is **within** it, which is why a `TextBox` answers `true` while the focus really sits on the entry inside it. **On a `Form` it is whether the window is the one the user is in**: it turns `false` when another window is activated and `true` again when this one is -- measured under a window manager -- and stays `true` while the window is in front with no control focused (the one that had the focus disabled), which is what a program asks before deciding a notification is worth sending |
 | `Bounds([container])` | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass. `{0, 0}` in size until the control has been laid out |
 | `ClientBounds([container])` | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in. For a control with no children, its face less border and padding |
@@ -293,12 +300,12 @@ Written in `rad.js` rather than in C, and on every widget just the same:
 
 | Member | |
 |---|---|
-| `Anchored` | with it off, children stay exactly where they were drawn however big the container gets — a drawing board rather than a window. Default `true` |
-| `Designing` | a drawing of a form rather than a form: the controls inside it, at any depth, run no `<name>_<event>` on the form they belong to, while a handler installed with `On` still answers. What a form designer sets on its canvas, so a drawn `Notebook` named like one of the designer's own does not run the designer's handler. Default `false` |
-| `Arrangement` | `Fixed` (the default) lays children out by `X`/`Y` and `Width`/`Height`; `Horizontal` is a row and `Vertical` a column, where coordinates mean nothing and `Spacing` and `Homogeneous` do. **Not on every container**; see the table above |
+| `Anchored` → boolean | with it off, children stay exactly where they were drawn however big the container gets — a drawing board rather than a window. Default `true` |
+| `Designing` → boolean | a drawing of a form rather than a form: the controls inside it, at any depth, run no `<name>_<event>` on the form they belong to, while a handler installed with `On` still answers. What a form designer sets on its canvas, so a drawn `Notebook` named like one of the designer's own does not run the designer's handler. Default `false` |
+| `Arrangement` → string | `Fixed` (the default) lays children out by `X`/`Y` and `Width`/`Height`; `Horizontal` is a row and `Vertical` a column, where coordinates mean nothing and `Spacing` and `Homogeneous` do. **Not on every container**; see the table above |
 | `Placement` (ro) | how this one places a child, which is the question an editor asks: `Coordinates` `Order` `Layers` `Pages` `Halves`. Every container answers, including the ones that refuse `Arrangement` |
-| `Homogeneous` | every child the same size along the axis — what a row of buttons that must all match wants |
-| `Spacing` | pixels between children, in a row or a column |
+| `Homogeneous` → boolean | every child the same size along the axis — what a row of buttons that must all match wants |
+| `Spacing` → number | pixels between children, in a row or a column |
 | `Children` (ro) | its real children, one level deep, in the order they are in |
 | `Add(widget)` | puts a widget in. A control already in another container is **moved** out of it; one that contains this container is refused, as is the container itself. A `Split` refuses a third |
 | `Clear()` | removes **and destroys** every child, and the container can be refilled afterwards |
@@ -374,14 +381,14 @@ Text that is not editable.
 
 | Member | |
 |---|---|
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
-| `Ellipsize` | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
-| `Lines` | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
-| `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
-| `Selectable` | the user may select the text with the pointer and copy it |
-| `For` | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name. A screen reader says it when the focus arrives on that control, which GTK cannot know from two widgets standing side by side. A name is resolved against the form, once it is built; one nothing answers stays unsettled and says nothing. `""` is none |
-| `Text` | what it says. **Translated**: a label declared in a `.form` goes through the catalogue, and what is filled in from code does not |
-| `Wrap` | wrap long text over as many lines as it takes. The label then wants a width to wrap *at* — in a box, that is what `HExpand` gives it |
+| `Alignment` → string | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words. Default `"Left"`; another word is refused (`HAlign` places the label itself) |
+| `Ellipsize` → boolean | keep one line and end it with `…` when it does not fit. What a file name in a row wants: it gives up its tail rather than the row's shape |
+| `Lines` → number | at most this many lines while wrapping; `0` is no limit. Beyond it the text is cut |
+| `Markup` → boolean | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
+| `Selectable` → boolean | the user may select the text with the pointer and copy it |
+| `For` → string | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name. A screen reader says it when the focus arrives on that control, which GTK cannot know from two widgets standing side by side. A name is resolved against the form, once it is built; one nothing answers stays unsettled and says nothing. `""` is none |
+| `Text` → string | what it says. **Translated**: a label declared in a `.form` goes through the catalogue, and what is filled in from code does not |
+| `Wrap` → boolean | wrap long text over as many lines as it takes. The label then wants a width to wrap *at* — in a box, that is what `HExpand` gives it |
 
 ## Button
 
@@ -389,10 +396,10 @@ A press. `Style: "flat"` is a toolbar button, `"suggested-action"` an accented o
 
 | Member | |
 |---|---|
-| `Cancel` | Escape on this form presses it. **Without one, Escape does nothing at all**: a dialog that cannot be dismissed with Escape is a dialog somebody will complain about |
-| `Default` | Enter on this form presses it. The keyboard only — `Style: "suggested-action"` is the looks |
-| `Icon` | an icon name from the theme. With `Text` it builds the box itself — icon, then caption; alone it gets the icon-button treatment, which is the square toolbar shape. **A name the theme cannot draw is dropped in silence**, so a button that came out bare is usually a misspelt icon |
-| `Text` | the caption. **Translated** — a button declared in a `.form` goes through the catalogue |
+| `Cancel` → boolean | Escape on this form presses it. **Without one, Escape does nothing at all**: a dialog that cannot be dismissed with Escape is a dialog somebody will complain about |
+| `Default` → boolean | Enter on this form presses it. The keyboard only — `Style: "suggested-action"` is the looks |
+| `Icon` → string | an icon name from the theme. With `Text` it builds the box itself — icon, then caption; alone it gets the icon-button treatment, which is the square toolbar shape. **A name the theme cannot draw is dropped in silence**, so a button that came out bare is usually a misspelt icon |
+| `Text` → string | the caption. **Translated** — a button declared in a `.form` goes through the catalogue |
 | `Click()` | presses it from code: the handler runs exactly as if the user had, once per call |
 | **event** `Click()` | it was pressed — by the mouse, by the keyboard, by its `Shortcut`, by an `Action`, or by `Click()` |
 
@@ -402,9 +409,9 @@ A button that stays in.
 
 | Member | |
 |---|---|
-| `Active` | whether it is in. Assigning it **raises `Click`** |
-| `Icon` | an icon from the theme. Alone it gets the icon-button treatment, which is the square toolbar shape; a name the theme cannot draw is dropped in silence |
-| `Text` | the caption. **Translated** |
+| `Active` → boolean | whether it is in. Assigning it **raises `Click`** |
+| `Icon` → string | an icon from the theme. Alone it gets the icon-button treatment, which is the square toolbar shape; a name the theme cannot draw is dropped in silence |
+| `Text` → string | the caption. **Translated** |
 | `Click()` | presses it from code: toggles `Active` and runs the handler |
 | **event** `Click()` | it was pressed — or assigned |
 
@@ -414,9 +421,9 @@ A box one ticks — or, with a `Group`, one of an exclusive set, which is what a
 
 | Member | |
 |---|---|
-| `Active` | whether it is ticked. Assigning it **raises `Click`**, the same as the user ticking it |
-| `Group` | empty is a check box. A name makes it one of that exclusive set: ticking one unticks the rest. **The container scopes the name**, so two groups called `kind` in two panels are two sets |
-| `Text` | the caption beside the box. **Translated** |
+| `Active` → boolean | whether it is ticked. Assigning it **raises `Click`**, the same as the user ticking it |
+| `Group` → string | empty is a check box. A name makes it one of that exclusive set: ticking one unticks the rest. **The container scopes the name**, so two groups called `kind` in two panels are two sets |
+| `Text` → string | the caption beside the box. **Translated** |
 | **event** `Click()` | it was pressed — or assigned |
 
 ## Switch
@@ -425,7 +432,7 @@ A setting that takes effect at once.
 
 | Member | |
 |---|---|
-| `Active` | whether it is on. Assigning it **raises `Click`**, the same as the user moving it. No caption: the words beside it are a `Label` |
+| `Active` → boolean | whether it is on. Assigning it **raises `Click`**, the same as the user moving it. No caption: the words beside it are a `Label` |
 | **event** `Click()` | it was moved — or assigned |
 
 ## Spinner
@@ -434,7 +441,7 @@ Work with no end in sight, which is most work.
 
 | Member | |
 |---|---|
-| `Active` | whether it spins. A spinner that is not spinning is invisible in most themes, so this is the whole of turning it on and off. Work with no end in sight |
+| `Active` → boolean | whether it spins. A spinner that is not spinning is invisible in most themes, so this is the whole of turning it on and off. Work with no end in sight |
 
 ## Separator
 
@@ -442,9 +449,9 @@ A rule.
 
 | Member | |
 |---|---|
-| `Orientation` | `Horizontal` `Vertical`. **Which axis the room is on**: the size across the rule, the other one being a minimum length. Default `"Horizontal"`. A `Horizontal` separator is a line across, between two rows of things; a `Vertical` one divides a toolbar |
-| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side. `1` (or less) is a rule with no room. **The container cannot stretch it into a band**: the axis across the rule is the one a size means room on, and the rule is one pixel there whatever the container gives. On a `Horizontal` separator this is the rule's length instead, and `Height` is the room |
-| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
+| `Orientation` → string | `Horizontal` `Vertical`. **Which axis the room is on**: the size across the rule, the other one being a minimum length. Default `"Horizontal"`. A `Horizontal` separator is a line across, between two rows of things; a `Vertical` one divides a toolbar |
+| `Width` → number | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side. `1` (or less) is a rule with no room. **The container cannot stretch it into a band**: the axis across the rule is the one a size means room on, and the rule is one pixel there whatever the container gives. On a `Horizontal` separator this is the rule's length instead, and `Height` is the room |
+| `Height` → number | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
 
 ## LinkButton
 
@@ -452,8 +459,8 @@ An address, handed to the desktop.
 
 | Member | |
 |---|---|
-| `Text` | what the user reads. **Translated**. With no `Text` the address itself is shown, which is right for a home page and wrong for everything else |
-| `Uri` | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
+| `Text` → string | what the user reads. **Translated**. With no `Text` the address itself is shown, which is right for a home page and wrong for everything else |
+| `Uri` → string | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
 | **event** `Click()` | it was pressed. The address is handed over **as well**: this event is for the application that wants to know, not for one that wants to decide |
 
 ## Image
@@ -462,10 +469,10 @@ An icon or a small picture, drawn at a size. `Icon` **or** `File`, one at a time
 
 | Member | |
 |---|---|
-| `File` | a path to an image, which is what a project's own artwork is. Setting it clears `Icon`, and setting `Icon` clears it: the control draws one thing |
-| `Icon` | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"`. **A name the theme lacks is not drawn and is kept**, so a form round-trips; `Application.HasIcon(name)` is how to ask first, and a list of candidates with a shipped one last is the pattern this tree uses. Setting it clears `File` |
+| `File` → string | a path to an image, which is what a project's own artwork is. Setting it clears `Icon`, and setting `Icon` clears it: the control draws one thing |
+| `Icon` → string | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"`. **A name the theme lacks is not drawn and is kept**, so a form round-trips; `Application.HasIcon(name)` is how to ask first, and a list of candidates with a shipped one last is the pattern this tree uses. Setting it clears `File` |
 | `LoadBytes(bytes)` | an image already in memory — what [`Http`](library.md#http) answers with and `File.LoadBytes` reads. Clears both names, since neither is what is drawn any more. **A verb and not a property**: a `.form` could not carry a megabyte of JPEG |
-| `Size` | the pixels it is drawn at; `-1` is the icon's natural size. Default `-1` |
+| `Size` → number | the pixels it is drawn at; `-1` is the icon's natural size. Default `-1` |
 
 ## Picture
 
@@ -473,11 +480,11 @@ A photograph, which is not an icon.
 
 | Member | |
 |---|---|
-| `File` | the path. What `GdkTexture` reads: PNG, JPEG, WebP, TIFF, BMP. **SVG is not among them** — a scalable icon is the pixbuf loaders' business, which is why an [`Image`](../reference/widgets/Image.md) draws one and this does not. Setting it clears `Source`; `""` or `null` takes the picture off |
+| `File` → string | the path. What `GdkTexture` reads: PNG, JPEG, WebP, TIFF, BMP. **SVG is not among them** — a scalable icon is the pixbuf loaders' business, which is why an [`Image`](../reference/widgets/Image.md) draws one and this does not. Setting it clears `Source`; `""` or `null` takes the picture off |
 | `LoadBytes(bytes)` | the photograph out of memory instead — a download shown without a temporary file. Clears `File` and `Source`; `SourceWidth` and `SourceHeight` measure it the same way |
-| `Source` | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer. Setting it clears `File`; `null` clears it. The getter answers the `Bitmap` it was given, or `null` for a file or bytes. **Not saved**: a Bitmap is runtime data, like `LoadBytes` |
-| `Fit` | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"`. Kept while a `Zoom` is on, and in force again when it is taken off |
-| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide*. Given more room than the zoom needs -- an `Expand`ing picture in an arranged `Scroller` -- it is drawn at its zoom in the middle of it |
+| `Source` → Bitmap\|null | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer. Setting it clears `File`; `null` clears it. The getter answers the `Bitmap` it was given, or `null` for a file or bytes. **Not saved**: a Bitmap is runtime data, like `LoadBytes` |
+| `Fit` → string | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"`. Kept while a `Zoom` is on, and in force again when it is taken off |
+| `Zoom` → number | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide*. Given more room than the zoom needs -- an `Expand`ing picture in an arranged `Scroller` -- it is drawn at its zoom in the middle of it |
 | `SourceWidth` (ro) | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows. `0` when nothing is loaded |
 | `SourceHeight` (ro) | the picture's own height, from the file or the Bitmap |
 
@@ -487,17 +494,17 @@ One line of editable text.
 
 | Member | |
 |---|---|
-| `ActivatesDefault` | Enter presses the form's **default button** *instead of* raising `Activate` |
-| `Alignment` | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
-| `Completion` | the words it offers while somebody types, an array of strings; `[]` offers none. It completes and **does not restrict**: what is typed is still `Text`, which is the difference from a `ComboBox` |
-| `Icon` | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
-| `Mask` | the shape of what may be typed: `0` a digit, `A` a letter, `?` any character, `*` a letter or digit, everything else a literal put in for the person. `""` is no mask. What does not fit is refused — dropped while typing, a `TypeError` when `Text` is assigned from code |
-| `MaxLength` | how many characters may be typed; `0` is no limit |
-| `Password` | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |
-| `Placeholder` | the grey words shown while it is empty. **Translated**. It is a hint, never a label: a field whose only label is its placeholder has no label once somebody types in it |
-| `Purpose` | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect. Default `"Text"`. On a phone it is which keyboard appears; on a desktop it is what the input method does. **It does not validate**: a field of `Purpose: "Number"` still takes letters, and what refuses them is a [`SpinBox`](../reference/widgets/SpinBox.md) or your own check |
-| `ReadOnly` | shown but not editable. **The program can still write to it** — which is what a field that reports something wants |
-| `Text` | what is in the field. **Translated**, so a starting value declared in a `.form` goes through the catalogue — which is why a value that is *data* is assigned from code |
+| `ActivatesDefault` → boolean | Enter presses the form's **default button** *instead of* raising `Activate` |
+| `Alignment` → string | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
+| `Completion` → string[] | the words it offers while somebody types, an array of strings; `[]` offers none. It completes and **does not restrict**: what is typed is still `Text`, which is the difference from a `ComboBox` |
+| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
+| `Mask` → string | the shape of what may be typed: `0` a digit, `A` a letter, `?` any character, `*` a letter or digit, everything else a literal put in for the person. `""` is no mask. What does not fit is refused — dropped while typing, a `TypeError` when `Text` is assigned from code |
+| `MaxLength` → number | how many characters may be typed; `0` is no limit |
+| `Password` → boolean | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |
+| `Placeholder` → string | the grey words shown while it is empty. **Translated**. It is a hint, never a label: a field whose only label is its placeholder has no label once somebody types in it |
+| `Purpose` → string | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect. Default `"Text"`. On a phone it is which keyboard appears; on a desktop it is what the input method does. **It does not validate**: a field of `Purpose: "Number"` still takes letters, and what refuses them is a [`SpinBox`](../reference/widgets/SpinBox.md) or your own check |
+| `ReadOnly` → boolean | shown but not editable. **The program can still write to it** — which is what a field that reports something wants |
+| `Text` → string | what is in the field. **Translated**, so a starting value declared in a `.form` goes through the catalogue — which is why a value that is *data* is assigned from code |
 | `Selection` (ro) | what is selected, `""` when nothing is. The same name, and the same question, as `Editor.Selection` |
 | `Offset` (ro) | the caret's position in characters, counting from `0` — `SelStart` |
 | `Insert(text)` | writes it at the caret and leaves the caret after it. Not `Text = ...`, which rebuilds the field and puts the caret at the end |
@@ -513,13 +520,13 @@ A number typed or stepped.
 
 | Member | |
 |---|---|
-| `Decimals` | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
-| `Max` | the ceiling, likewise. Default `1000000` |
-| `Min` | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
-| `Numeric` | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
-| `Step` | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
-| `Value` | the number in it |
-| `Wrap` | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
+| `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
+| `Max` → number | the ceiling, likewise. Default `1000000` |
+| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
+| `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
+| `Value` → number | the number in it |
+| `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 
@@ -530,18 +537,18 @@ double; this holds a `Decimal`, which is what money, a duration or a weight is.
 
 | Member | |
 |---|---|
-| `Currency` | the symbol. `""` is **this desktop's** currency, with the side and the places `localeconv` says; `"US$"` is another one, and where it goes is still this desktop's rule — `US$ 1.234,56` here, `$1,234.56` there, and the program says neither |
-| `Decimals` | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen. Default `2`, up to `9`. `0` is whole numbers, up to `9` |
-| `Format` | `Number` `Currency`. Default `"Number"` |
-| `Group` | thousands separators. **Off by default**, because a separator appearing while a number is typed is in the way. Default `false` |
-| `Max` | the ceiling, a `Decimal`. Default `1000000000000000` |
-| `Min` | the floor, as a `Decimal`. Default `-1000000000000000` |
-| `Prefix` | text outside the number — `"aprox. "` |
-| `Step` | what one press of an arrow moves, a `Decimal`. Default `1` |
-| `Suffix` | text outside it — `" kg"`, `" h"`, `" km/h"` |
+| `Currency` → string | the symbol. `""` is **this desktop's** currency, with the side and the places `localeconv` says; `"US$"` is another one, and where it goes is still this desktop's rule — `US$ 1.234,56` here, `$1,234.56` there, and the program says neither |
+| `Decimals` → number | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen. Default `2`, up to `9`. `0` is whole numbers, up to `9` |
+| `Format` → string | `Number` `Currency`. Default `"Number"` |
+| `Group` → boolean | thousands separators. **Off by default**, because a separator appearing while a number is typed is in the way. Default `false` |
+| `Max` → Decimal | the ceiling, a `Decimal`. Default `1000000000000000` |
+| `Min` → Decimal | the floor, as a `Decimal`. Default `-1000000000000000` |
+| `Prefix` → string | text outside the number — `"aprox. "` |
+| `Step` → Decimal | what one press of an arrow moves, a `Decimal`. Default `1` |
+| `Suffix` → string | text outside it — `" kg"`, `" h"`, `" km/h"` |
 | `Text` (ro) | what the field says, with the separators, the grouping and the unit |
-| `Value` | the number, a `Decimal`. Assigning a `Decimal`, a number or text; **machine text first** (`"1234.567"`, which is what a `.form` and `Decimal.toJSON()` carry) and this desktop's spelling second (`"1.234,56"`) |
-| `Wrap` | past `Max` comes back to `Min` |
+| `Value` → Decimal | the number, a `Decimal`. Assigning a `Decimal`, a number or text; **machine text first** (`"1234.567"`, which is what a `.form` and `Decimal.toJSON()` carry) and this desktop's spelling second (`"1.234,56"`) |
+| `Wrap` → boolean | past `Max` comes back to `Min` |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** |
 | **event** `Activate()` | Enter in the field |
 
@@ -568,15 +575,15 @@ The same four words a `SpinBox` uses, asked with the mouse.
 
 | Member | |
 |---|---|
-| `Decimals` | how many places the number it draws has — it does not change what `Value` holds |
-| `Inverted` | put the high end where the low one was |
-| `Max` | the ceiling. Default `100`, which is what a percentage wants |
-| `Min` | the floor. **Declare it before `Value`**, as in a `SpinBox` |
-| `Orientation` | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
-| `ShowValue` | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
-| `Step` | what an arrow key moves; Page moves ten of them. Default `1` |
-| `Value` | where it sits |
-| `ValuePosition` | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
+| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
+| `Inverted` → boolean | put the high end where the low one was |
+| `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
+| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
+| `Orientation` → string | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
+| `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
+| `Step` → number | what an arrow key moves; Page moves ten of them. Default `1` |
+| `Value` → number | where it sits |
+| `ValuePosition` → string | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
 | `ClearMarks()` | takes them all off |
 | `Mark(value, [text])` | a tick at that value, with an optional label under it |
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code**. It fires **while dragging**, once per step, which is what makes a live preview possible and what makes an expensive handler feel heavy |
@@ -587,10 +594,10 @@ Work with an end in sight.
 
 | Member | |
 |---|---|
-| `Orientation` | `Horizontal` `Vertical`. Default `"Horizontal"` |
-| `ShowText` | draw `Text` inside the bar |
-| `Text` | what it reads. **Translated** — and `Fill` is how the numbers stay out of the catalogue: declare `"{0} of {1} files"` and fill it |
-| `Value` | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
+| `Orientation` → string | `Horizontal` `Vertical`. Default `"Horizontal"` |
+| `ShowText` → boolean | draw `Text` inside the bar |
+| `Text` → string | what it reads. **Translated** — and `Fill` is how the numbers stay out of the catalogue: declare `"{0} of {1} files"` and fill it |
+| `Value` → number | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
 | `Pulse()` | one step of the indeterminate animation. For work with no measurable end, a `Spinner` says it better |
 
 ## LevelBar
@@ -599,11 +606,11 @@ A reading, not a progress.
 
 | Member | |
 |---|---|
-| `Max` | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic |
-| `Min` | the bottom of the scale |
-| `Mode` | `Continuous` is a bar that fills; `Discrete` is blocks — five bars of signal, four blocks of battery — which is what to use when the underlying reading has steps. Default `"Continuous"` |
-| `Orientation` | `Horizontal` `Vertical`. Default `"Horizontal"` |
-| `Value` | where the reading sits |
+| `Max` → number | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic |
+| `Min` → number | the bottom of the scale |
+| `Mode` → string | `Continuous` is a bar that fills; `Discrete` is blocks — five bars of signal, four blocks of battery — which is what to use when the underlying reading has steps. Default `"Continuous"` |
+| `Orientation` → string | `Horizontal` `Vertical`. Default `"Horizontal"` |
+| `Value` → number | where the reading sits |
 
 ## DatePicker
 
@@ -611,9 +618,9 @@ A date on one line, with a calendar in its popover.
 
 | Member | |
 |---|---|
-| `Format` | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows. It does not change `Value`, which is always ISO |
-| `Value` | the date as `"YYYY-MM-DD"` — the same text a [`Day`](library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
-| `Placeholder` | what the button reads while `Value` is `""`. Default `"—"`; `""` restores the dash. **Translated** |
+| `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows. It does not change `Value`, which is always ISO |
+| `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
+| `Placeholder` → string | what the button reads while `Value` is `""`. Default `"—"`; `""` restores the dash. **Translated** |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 **`Value = ""` is no date**, which is what an optional one needs: `Field.Date`
@@ -642,10 +649,10 @@ the same ISO text; this one has the room to mark days on it.
 | Member | |
 |---|---|
 | `Marks` (ro) | the dates marked, as `"YYYY-MM-DD"` strings, earliest first |
-| `ShowDayNames` | the row of weekday names. Default `true` |
-| `ShowHeading` | the month and year above the grid. Default `true` |
-| `ShowWeekNumbers` | the week number down the side. Default `false`, and worth turning on where people plan in weeks |
-| `Value` | the chosen day as `"YYYY-MM-DD"` — the same text a [`Day`](library.md#day) works in. Default is today |
+| `ShowDayNames` → boolean | the row of weekday names. Default `true` |
+| `ShowHeading` → boolean | the month and year above the grid. Default `true` |
+| `ShowWeekNumbers` → boolean | the week number down the side. Default `false`, and worth turning on where people plan in weeks |
+| `Value` → string | the chosen day as `"YYYY-MM-DD"` — the same text a [`Day`](library.md#day) works in. Default is today |
 | `ClearMarks()` | takes them all off |
 | `Mark(date)` | marks that date. Marking one twice marks it once |
 | `Unmark(date)` | takes that one off. One that was not marked is not an error |
@@ -674,7 +681,7 @@ A swatch that opens the desktop's chooser, with a clear beside it.
 
 | Member | |
 |---|---|
-| `Value` | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything. `""` is no colour, and the button shows the cleared state. What comes back is what `Background` takes |
+| `Value` → string | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything. `""` is no colour, and the button shows the cleared state. What comes back is what `Background` takes |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 ## FontButton
@@ -683,7 +690,7 @@ The font shown in itself, with a clear beside it.
 
 | Member | |
 |---|---|
-| `Value` | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](../reference/widgets/Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](library.md#text) measures with. `""` is no font, meaning *the theme's* |
+| `Value` → string | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](../reference/widgets/Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](library.md#text) measures with. `""` is no font, meaning *the theme's* |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 
 ## The four lists
@@ -749,16 +756,16 @@ A list of strings.
 
 | Member | |
 |---|---|
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
-| `Homogeneous` | every row the same height, the tallest one's. Rows keep their content and their own requests; this is the size group GTK has no list property for. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
+| `Homogeneous` → boolean | every row the same height, the tallest one's. Rows keep their content and their own requests; this is the size group GTK has no list property for. Default `false` |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
-| `Index` | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
-| `Items` | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
-| `MultiSelect` | more than one row at a time |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
+| `Items` → string[] | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
+| `MultiSelect` → boolean | more than one row at a time |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection |
 | `Count` (ro) | how many rows there are |
 | `Selection` (ro) | every selected row, as an array of indices in order |
-| `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
 | `KeyAt(index)` | that row's key, without selecting it. **`RangeError`** when there is no such row |
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants. `key` is the application's own name for it |
@@ -781,12 +788,12 @@ A drop-down.
 
 | Member | |
 |---|---|
-| `AllowEmpty` | `true` lets the drop-down show **nothing chosen**, for a field that is optional: `Index = -1`, `Text = ""` and `Key = ""` then clear the choice, `Items` and `Add` leave it empty, and removing the chosen row empties it. Default `false`, where a drop-down with rows always has one chosen. Set it before `Items`; a `.form` orders it already |
-| `Index` | which is chosen; `-1` when the list is empty or, with `AllowEmpty`, when nothing is chosen. Assigning chooses the row; **assigning `-1` moves nothing** unless `AllowEmpty` is on, because a drop-down with items always has one chosen (the first, until told otherwise) |
-| `Items` | the contents, as an array of strings. Assigning replaces every row at once **and chooses the first one** — a non-empty drop-down always has something chosen, unless `AllowEmpty` is on, which leaves nothing chosen. **Translated**: a list declared in a `.form` goes through the catalogue |
-| `Text` | the chosen row's words, `""` when nothing is. Reading it is reading the *translated* text. Assigning `""` clears the choice with `AllowEmpty` on, and is a `RangeError` on a list with rows otherwise |
+| `AllowEmpty` → boolean | `true` lets the drop-down show **nothing chosen**, for a field that is optional: `Index = -1`, `Text = ""` and `Key = ""` then clear the choice, `Items` and `Add` leave it empty, and removing the chosen row empties it. Default `false`, where a drop-down with rows always has one chosen. Set it before `Items`; a `.form` orders it already |
+| `Index` → number | which is chosen; `-1` when the list is empty or, with `AllowEmpty`, when nothing is chosen. Assigning chooses the row; **assigning `-1` moves nothing** unless `AllowEmpty` is on, because a drop-down with items always has one chosen (the first, until told otherwise) |
+| `Items` → string[] | the contents, as an array of strings. Assigning replaces every row at once **and chooses the first one** — a non-empty drop-down always has something chosen, unless `AllowEmpty` is on, which leaves nothing chosen. **Translated**: a list declared in a `.form` goes through the catalogue |
+| `Text` → string | the chosen row's words, `""` when nothing is. Reading it is reading the *translated* text. Assigning `""` clears the choice with `AllowEmpty` on, and is a `RangeError` on a list with rows otherwise |
 | `Count` (ro) | how many rows there are |
-| `Key` | the selected row's application key; assigning selects the row it belongs to, and a key nothing has is a `RangeError`. `""` moves nothing, as `Index = -1` does — a drop-down with items always has one chosen; with `AllowEmpty` it clears the choice |
+| `Key` → string | the selected row's application key; assigning selects the row it belongs to, and a key nothing has is a `RangeError`. `""` moves nothing, as `Index = -1` does — a drop-down with items always has one chosen; with `AllowEmpty` it clears the choice |
 | `KeyAt(index)` | that row's key, without selecting it. **`RangeError`** when there is no such row |
 | `Add(text, [key])` | one more, at the end. `key` is the application's own name for it |
 | `RemoveRow(index)` | takes that row out. **`RangeError`** when there is no such row |
@@ -822,9 +829,9 @@ Three things differ, and each for a reason worth knowing:
 
 | Member | |
 |---|---|
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
-| `AutoExpand` | open a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A node with nothing under it reads as open too, which hides nothing and is what turns the arrow off. `TableView`'s is the same mechanism and answers the same |
-| `Key` | the selected node's key, `""` for none. Assigning selects that node, **opening the way to it**, and raises `Select`. Keys are yours to choose — a path, an id |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
+| `AutoExpand` → boolean | open a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A node with nothing under it reads as open too, which hides nothing and is what turns the arrow off. `TableView`'s is the same mechanism and answers the same |
+| `Key` → string | the selected node's key, `""` for none. Assigning selects that node, **opening the way to it**, and raises `Select`. Keys are yours to choose — a path, an id |
 | `Text` (ro) | the words of the selected node, `""` when nothing is selected |
 | `Count` (ro) | how many nodes there are, **at every level**, open or closed |
 | `Add(key, text, [parentKey], [icon])` | a node. `key` is yours to choose and must be unique in this tree; an empty `parentKey` is a root; `icon` is a name from the theme, and one the theme lacks is dropped rather than drawn as a hole |
@@ -850,35 +857,35 @@ A list with columns, **and its rows may nest**. The control to reach for wheneve
 
 | Member | |
 |---|---|
-| `ColumnLines` | rules between the columns. Default `false` |
+| `ColumnLines` → boolean | rules between the columns. Default `false` |
 | `ColumnOrder` (ro) | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called. What a program keeps to give the person their order back: replay it with `MoveColumn(ColumnOrder[i], i)` from the first place to the last |
-| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }`. `Text` is **translated**; `Width: 0` sizes itself and the last column takes the slack. **`Visible: false` hides the column** -- and it keeps its place in the list, so the numbers the program uses (`Cell`, `SetCell`, `SortColumn`, `HeaderClick`) are the ones it declared, and a column that comes back does not shift the ones after it. **`Editor` makes the cells fields**, and is a kind's name or `{ Kind, ... }`: `"Text"`; `{ Kind: "Number", Min, Max, Step, Decimals }`, answering with a point and rounding a half away from zero; `"Date"`, a field with a calendar whose day is `YYYY-MM-DD` (the arrows move the day, Enter or Space picks it); `{ Kind: "Check", ActiveText, InactiveText }`, a tick holding one of the two (`"true"`/`"false"`); `{ Kind: "Combo", Items }`; and `"Custom"`, which opens nothing and raises `CellEditor`. The kinds are `Widget.PropertyOptions("TableView", "Columns.Editor")`. A click or F2 opens a cell, Enter or the focus leaving commits, Escape gives up, and `CellEdit` decides. **A cell is still text** -- every kind reads it and writes it back. `Editable: true` is `Editor: "Text"`. `Link: true` makes each cell a link -- underlined, a pointer over it, a focus stop, Enter -- whose address is the cell's text unless `SetUri` or `Data` says another, and a cell with no text is plain. **`Tree: true` puts a tree's expander** -- the arrow and the indent -- in that column instead of the first; only where it is drawn moves, every index stays the declared one. One column at most says it, a flat table keeps it for when it becomes a tree, and a marked column that is `Visible: false` hands the expander to the first column shown. **`Tree: false` on every column draws no outline at all**: the rows still nest and fold, with no arrow and no indent -- a tree beside another table that draws it for both. **A column is edited or a link, never both**, and a misspelt option is refused by name |
-| `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
-| `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes. Built for each click, and every item's handler is told the column, last: `MnuHide_Click(column)`. Like `Menu`, refused on a table that is not in a form yet |
-| `Index` | the selected row, `-1` for none. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
-| `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none. **Assigning moves it and selects the row**, opening the way to it and bringing the cell into view -- **a row already selected keeps the selection as it is**, so a cell moved along a row of a `MultiSelect` table leaves the other rows chosen; `null` clears it. A press on any cell makes it current, editable or not: a cell that is not editable is a cell all the same, and F2 is what opens it |
-| `MultiSelect` | more than one row at a time, in a flat table or a tree, set before the rows or after them. Ctrl+click adds or takes a row, Shift+click selects a range, and Shift+Up/Down grows or shrinks the range from the row the reader is on; a plain click or arrow goes back to one. A Ctrl or Shift click opens no editor. Default `false` |
-| `Reorderable` | lets the person drag a heading to another place. **Only where the column is drawn moves**: every index stays the declared one -- `Cell`, `Data(row, column)`, `CellEdit`, `HeaderClick`, `Sort` -- and `ColumnOrder` says the places. A drop raises `ColumnMove`; assigning `Columns` again puts the columns back in the declared order. Default `false` |
-| `RowLines` | rules between the rows. Default `true` |
+| `Columns` → object[] | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }`. `Text` is **translated**; `Width: 0` sizes itself and the last column takes the slack. **`Visible: false` hides the column** -- and it keeps its place in the list, so the numbers the program uses (`Cell`, `SetCell`, `SortColumn`, `HeaderClick`) are the ones it declared, and a column that comes back does not shift the ones after it. **`Editor` makes the cells fields**, and is a kind's name or `{ Kind, ... }`: `"Text"`; `{ Kind: "Number", Min, Max, Step, Decimals }`, answering with a point and rounding a half away from zero; `"Date"`, a field with a calendar whose day is `YYYY-MM-DD` (the arrows move the day, Enter or Space picks it); `{ Kind: "Check", ActiveText, InactiveText }`, a tick holding one of the two (`"true"`/`"false"`); `{ Kind: "Combo", Items }`; and `"Custom"`, which opens nothing and raises `CellEditor`. The kinds are `Widget.PropertyOptions("TableView", "Columns.Editor")`. A click or F2 opens a cell, Enter or the focus leaving commits, Escape gives up, and `CellEdit` decides. **A cell is still text** -- every kind reads it and writes it back. `Editable: true` is `Editor: "Text"`. `Link: true` makes each cell a link -- underlined, a pointer over it, a focus stop, Enter -- whose address is the cell's text unless `SetUri` or `Data` says another, and a cell with no text is plain. **`Tree: true` puts a tree's expander** -- the arrow and the indent -- in that column instead of the first; only where it is drawn moves, every index stays the declared one. One column at most says it, a flat table keeps it for when it becomes a tree, and a marked column that is `Visible: false` hands the expander to the first column shown. **`Tree: false` on every column draws no outline at all**: the rows still nest and fold, with no arrow and no indent -- a tree beside another table that draws it for both. **A column is edited or a link, never both**, and a misspelt option is refused by name |
+| `Count` → number | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
+| `HeaderMenu` → object[]\|undefined | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes. Built for each click, and every item's handler is told the column, last: `MnuHide_Click(column)`. Like `Menu`, refused on a table that is not in a form yet |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
+| `CurrentCell` → object\|null | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none. **Assigning moves it and selects the row**, opening the way to it and bringing the cell into view -- **a row already selected keeps the selection as it is**, so a cell moved along a row of a `MultiSelect` table leaves the other rows chosen; `null` clears it. A press on any cell makes it current, editable or not: a cell that is not editable is a cell all the same, and F2 is what opens it |
+| `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them. Ctrl+click adds or takes a row, Shift+click selects a range, and Shift+Up/Down grows or shrinks the range from the row the reader is on; a plain click or arrow goes back to one. A Ctrl or Shift click opens no editor. Default `false` |
+| `Reorderable` → boolean | lets the person drag a heading to another place. **Only where the column is drawn moves**: every index stays the declared one -- `Cell`, `Data(row, column)`, `CellEdit`, `HeaderClick`, `Sort` -- and `ColumnOrder` says the places. A drop raises `ColumnMove`; assigning `Columns` again puts the columns back in the declared order. Default `false` |
+| `RowLines` → boolean | rules between the rows. Default `true` |
 | `RowHeight` (ro) | how tall one row is, as GTK measured it. `0` while the table holds no row or has not been laid out |
 | `HeaderHeight` (ro) | how tall the row of column headings is. `0` before the first allocation |
-| `HeaderMinHeight` | a floor for the row of column headings, in pixels. **The heading does not follow the control's font** -- the theme sizes it -- so this is what makes a taller one. `0`, nothing said |
-| `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment. Assigning **clamps** to `[0, ScrollMaxY]`, so a number past the end means the end |
-| `ScrollX` | how far across the columns are scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`. What a row of totals under a wide table follows, from that table's `Scroll` |
+| `HeaderMinHeight` → number | a floor for the row of column headings, in pixels. **The heading does not follow the control's font** -- the theme sizes it -- so this is what makes a taller one. `0`, nothing said |
+| `ScrollY` → number | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment. Assigning **clamps** to `[0, ScrollMaxY]`, so a number past the end means the end |
+| `ScrollX` → number | how far across the columns are scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`. What a row of totals under a wide table follows, from that table's `Scroll` |
 | `ScrollMaxX` (ro) | the largest `ScrollX`: the columns' width less one view. `0` when they all fit |
 | `ColumnWidths` (ro) | how wide each declared column is drawn, in pixels, by declared index -- `0` for a hidden one. **Measured on the headings**, so a column that sized itself answers its real width; `Columns` keeps what was declared. With `Headers` off, the width a column was fixed at |
-| `Headers` | whether the row of column headings is shown. Default `true`; off for a table that is part of something larger -- a frozen half, a row of totals |
-| `HoverRow` | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row. The pointer's own row is the theme's and is not this |
+| `Headers` → boolean | whether the row of column headings is shown. Default `true`; off for a table that is part of something larger -- a frozen half, a row of totals |
+| `HoverRow` → number | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row. The pointer's own row is the theme's and is not this |
 | `ScrollMaxY` (ro) | the largest `ScrollY` that still shows a row: the rows' height less one view. `0` when there is nothing to scroll |
-| `Sortable` | makes the headers clickable. **The table does not reorder itself** — it raises `Sort`. Default `false` |
+| `Sortable` → boolean | makes the headers clickable. **The table does not reorder itself** — it raises `Sort`. Default `false` |
 | `Selection` (ro) | every selected row, as an array of indices in order. In a tree they are positions of the rows shown, which a fold moves -- `SelectedKeys` names the nodes |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument. Answers whether there was one. In both the flat and the tree shape, because a click lands on a position |
 | `Add(values, [options])` | one row, as an array of strings. A row shorter than there are columns reads `""` for the rest. Clears an on-demand `Count`. **`options` is `{ Key, Parent, Icon, Style }`, and a row with a `Key` is a node**: the first one makes this table a tree, `Parent` is the key of the node it goes under (absent is a root), `Icon` is the picture for its first column — the same one `TreeView.Add` takes — and `Style` the theme class on every cell of the row (`"heading"` for a group's), so a node need not be added and then decorated. **For many rows at once, `AddRows`**: one change to the list instead of one per row |
 | `AddRows(rows)` | many rows in one call, each the array `Add` takes. **The whole batch is one change to the list**, which is what makes filling a table from a query linear: `Add` appends one item and raises `items-changed` per call, so the ordinary loop was quadratic — 40 000 rows took 17 s (D3 of the October audit), and this is a `splice`. **`AddRows(rows, nodes)` is a tree's**: `nodes[i]` is the `{ Key, Parent, Icon, Style }` that `Add` takes for `rows[i]`, a parent may be earlier in the same batch, and the nodes enter with one change per parent -- grouping 20 000 rows node by node took 23 s. A key empty, taken or given twice, or a parent that is nowhere, refuses the whole batch before anything changes. Without `nodes` it is refused on a tree, and it clears an on-demand `Count` as one `Add` does |
-| `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A tree only. The same mechanism `TreeView` uses, answering the same |
-| `Key` | the selected node's key; assigning selects it alone, opening the way to it. `""` selects nothing. **With several selected it is the one the reader is on**: the `CurrentCell` row when that row is selected, otherwise the first selected node shown. A tree only |
-| `SelectedKeys` | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect`. Assigning selects exactly those, opening the way to each, and `[]` selects nothing; **it raises no `Select`**. A key that is not there is refused before anything changes, and so are several without `MultiSelect`. `[]` on a flat table, which refuses the assignment. A fold drops the selection of the rows it hides, as GTK does |
+| `AutoExpand` → boolean | opens a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A tree only. The same mechanism `TreeView` uses, answering the same |
+| `Key` → string | the selected node's key; assigning selects it alone, opening the way to it. `""` selects nothing. **With several selected it is the one the reader is on**: the `CurrentCell` row when that row is selected, otherwise the first selected node shown. A tree only |
+| `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect`. Assigning selects exactly those, opening the way to each, and `[]` selects nothing; **it raises no `Select`**. A key that is not there is refused before anything changes, and so are several without `MultiSelect`. `[]` on a flat table, which refuses the assignment. A fold drops the selection of the rows it hides, as GTK does |
 | `Exists(key)` | whether that node is there. `false` on a flat table rather than a refusal: it is the question you ask *before* you know |
 | `ExpandNode(key)`, `CollapseNode(key)` | opens or closes it. Opening opens the way to it too, since a row only exists once its ancestors are open. Not `Expand`, which is `Widget`'s layout property |
 | `ExpandAll()`, `CollapseAll()` | every node |
@@ -957,12 +964,12 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 
 | Member | |
 |---|---|
-| `Modified` | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
-| `ReadOnly` | shown but not editable. **The program can still write to it**, which is what a log pane needs |
-| `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
-| `Wrap` | wrap long lines. Default `true` on a [`TextEditor`](../reference/widgets/TextEditor.md), `false` on a [`SourceEditor`](../reference/widgets/SourceEditor.md), which is the right default for each |
-| `SpellCheck` | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
-| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
+| `Modified` → boolean | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
+| `ReadOnly` → boolean | shown but not editable. **The program can still write to it**, which is what a log pane needs |
+| `Text` → string | everything in the buffer. Assigning replaces it all and **raises `Change`** |
+| `Wrap` → boolean | wrap long lines. Default `true` on a [`TextEditor`](../reference/widgets/TextEditor.md), `false` on a [`SourceEditor`](../reference/widgets/SourceEditor.md), which is the right default for each |
+| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
+| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
 | `Line` (ro) | the line the cursor is on, **counting from 1** |
 | `Column` (ro) | the cursor's column |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one |
@@ -1015,7 +1022,7 @@ nothing to highlight.
 
 | Member | |
 |---|---|
-| `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
+| `Text` → string | everything in the buffer. Assigning replaces it all and **raises `Change`** |
 
 **`Text` is prose here and is not on a `SourceEditor`**, and that is the whole
 reason the two are siblings under an abstract class instead of one extending the
@@ -1029,21 +1036,21 @@ own. It is [`Editor`](#editor--inherited-by-both-editors) plus everything below.
 
 | Member | |
 |---|---|
-| `Completion` | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
-| `CompletionTitle` | the heading of the popup your own provider fills. **Translated** |
-| `Language` | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none. **`PropertyOptions("Language")` asks this machine what it has**, which is the honest list rather than one written down here |
-| `ShowLineNumbers` | the gutter's numbers. Default `true` |
-| `ShowMarks` | the gutter's marks — see `Mark` |
-| `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll. Default `false`. Built the first time it is turned on, so an editor that never shows one pays nothing |
-| `FoldRanges` | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole**. A closed fold shows `…` after the line it hangs from, and `Tail` -- text, `}` or `} else {` -- after the dots, so a block reads `function f() { … }`; a click on the dots opens it. **The program says** -- only whoever knows the language knows where a block ends -- and the editor draws a marker beside each `Start` (`▼` open, `▶` folded) that a click toggles. Assigning is all or nothing, and a row that is not `1 <= Start < End` is a `RangeError`. Keep it in step with the text |
+| `Completion` → boolean | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
+| `CompletionTitle` → string | the heading of the popup your own provider fills. **Translated** |
+| `Language` → string | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none. **`PropertyOptions("Language")` asks this machine what it has**, which is the honest list rather than one written down here |
+| `ShowLineNumbers` → boolean | the gutter's numbers. Default `true` |
+| `ShowMarks` → boolean | the gutter's marks — see `Mark` |
+| `ShowMap` → boolean | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll. Default `false`. Built the first time it is turned on, so an editor that never shows one pays nothing |
+| `FoldRanges` → object[] | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole**. A closed fold shows `…` after the line it hangs from, and `Tail` -- text, `}` or `} else {` -- after the dots, so a block reads `function f() { … }`; a click on the dots opens it. **The program says** -- only whoever knows the language knows where a block ends -- and the editor draws a marker beside each `Start` (`▼` open, `▶` folded) that a click toggles. Assigning is all or nothing, and a row that is not `1 <= Start < End` is a `RangeError`. Keep it in step with the text |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for. The line itself stays whole. A fold is text made invisible, so the cursor is moved out of it, and **an edit at or inside a fold opens it**. **`RangeError`** for a line that is not there or a range `FoldRanges` does not have |
 | `Unfold(line)` | opens the fold that starts on that line. `true` when there was one |
 | `Folded(line)` | whether a fold starts on that line |
 | `FoldAll()` | folds every range `FoldRanges` has. How many were closed |
 | `UnfoldAll()` | opens every fold. How many were open |
 | `Folds()` | what is folded now, in line order, as `[{ Start, End }]` -- `End` the last line hidden. Read off the text itself, so it is right after lines were added or taken away above |
-| `Text` | everything in the buffer. Assigning replaces it all and **raises `Change`** |
-| `Theme` | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango`. Default `"classic"` |
+| `Text` → string | everything in the buffer. Assigning replaces it all and **raises `Change`** |
+| `Theme` → string | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango`. Default `"classic"` |
 | `Matches` (ro) | how many matches of the last `Search` there are now, counted again on each read. **Counted in what can be seen**: reading a property opens no fold, so a block folded since the search leaves its matches out until `Search`, `FindNext` or `ReplaceAll` opens it |
 | `MatchIndex` (ro) | which one the cursor is standing on — the `3` in *3/12*. Counted the way `Matches` is, in what can be seen |
 | `ClearMarks([kind])` | takes them off every line |
@@ -1079,7 +1086,7 @@ else in this widget set puts ink on the screen.
 | Member | |
 |---|---|
 | `Dump()` | the last frame as text, one call per line — empty until something has been drawn |
-| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit`. **A key that becomes text is then not a `KeyPress`** — letters, digits, punctuation and Space go to `TextInput`; Return, Tab, BackSpace, the arrows and anything with Ctrl stay keys. Off by default. For a drawing that edits text of its own; a `TextBox` has all of this already |
+| `InputMethod` → boolean | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit`. **A key that becomes text is then not a `KeyPress`** — letters, digits, punctuation and Space go to `TextInput`; Return, Tab, BackSpace, the arrows and anything with Ctrl stay keys. Off by default. For a drawing that edits text of its own; a `TextBox` has all of this already |
 | `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it. Does nothing while `InputMethod` is off |
 | **event** `TextInput(text)` | what the input method composed — a letter, an accented letter from a dead key, a compose sequence's result or an input method's whole answer. Raised only with `InputMethod` on; the text is to be inserted at the caret, replacing any selection |
 | **event** `Preedit(text, cursor)` | what the input method is **still composing**, to be drawn at the caret and not inserted: the text so far and the cursor inside it, in string indices. An empty `text` ends it — the next `TextInput` is the result, or nothing if it was cancelled |
@@ -1223,9 +1230,9 @@ A real pty, so colours, prompts and interactive input all work: VTE on Linux, Co
 | Member | |
 |---|---|
 | `Available` (ro) | whether this build can run a child. `Widget.Available("Terminal")` is [the same question asked of the class](#what-there-is-and-what-this-build-can-run), which is what a palette wants. `false` on a runtime built without a terminal backend, where the three verbs refuse |
-| `FontScale` | a multiplier on the terminal's own font. Default `1` — the Ctrl+`+` of a terminal, which is a property here rather than a gesture |
-| `LinkPattern` | a regex; clicking text that matches raises `Link(text)`. What the text *means* is yours |
-| `ScrollbackLines` | how much history it keeps. Default `10000` |
+| `FontScale` → number | a multiplier on the terminal's own font. Default `1` — the Ctrl+`+` of a terminal, which is a property here rather than a gesture |
+| `LinkPattern` → string | a regex; clicking text that matches raises `Link(text)`. What the text *means* is yours |
+| `ScrollbackLines` → number | how much history it keeps. Default `10000` |
 | `Text` (ro) | everything on screen and in the scrollback — what a *copy all* or a bug report wants |
 | `Running` (ro) | whether a child is alive |
 | `Clear()` | resets it |
@@ -1244,14 +1251,14 @@ paintable sink in a `GtkPicture` — which is why it styles as one (see
 
 | Member | |
 |---|---|
-| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one. One property for both, so there is nothing to disagree. Setting it stops whatever was playing |
-| `User` | RTSP digest identity, applied to the source the playbin builds. `""` for none |
-| `Password` | the secret beside it. **Write-only**: it reads back `""` and is never serialised, so no `.form` carries it in clear text |
-| `Latency` | ms the RTSP jitterbuffer may hold. Default `2000`, the source's own. Read when the source is built, so a change lands on the next `Play` from a stopped player |
-| `Volume` | `0`…`1`. Default `1` |
-| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was |
-| `Loop` | reseek instead of ending. A live stream cannot seek, so it ends anyway |
-| `Fit` | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](../reference/widgets/Picture.md)'s. Default `"Contain"` |
+| `Uri` → string | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one. One property for both, so there is nothing to disagree. Setting it stops whatever was playing |
+| `User` → string | RTSP digest identity, applied to the source the playbin builds. `""` for none |
+| `Password` → string | the secret beside it. **Write-only**: it reads back `""` and is never serialised, so no `.form` carries it in clear text |
+| `Latency` → number | ms the RTSP jitterbuffer may hold. Default `2000`, the source's own. Read when the source is built, so a change lands on the next `Play` from a stopped player |
+| `Volume` → number | `0`…`1`. Default `1` |
+| `Muted` → boolean | silence without touching `Volume`, so unmuting comes back to where it was |
+| `Loop` → boolean | reseek instead of ending. A live stream cannot seek, so it ends anyway |
+| `Fit` → string | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](../reference/widgets/Picture.md)'s. Default `"Contain"` |
 | `Available` (ro) | whether **this machine** could play a clip: GStreamer's base plugins **and** the `gtk4paintablesink` element that puts frames in a `GtkPicture`. `Widget.Available("Video")` is the same answer asked of the class, and it is the one a palette asks before offering the control. `false` also on a runtime built without GStreamer |
 | `Buffering` (ro) | how full the buffer is, `0`…`100`. `100` is nothing to wait for — a local file never says otherwise — and less is a stream refilling, which **holds the picture while `Playing` stays true**. It is [`ProgressBar.Value`](../reference/widgets/ProgressBar.md)'s range, since that is where a form puts it |
 | `Position` (ro) | seconds in, `0` when unknown — which includes playing live |
@@ -1321,7 +1328,7 @@ A `Panel` with a title.
 
 | Member | |
 |---|---|
-| `Text` | the caption drawn in the frame's own border. **Translated** — a group's name is prose |
+| `Text` → string | the caption drawn in the frame's own border. **Translated** — a group's name is prose |
 
 ## Expander
 
@@ -1329,8 +1336,8 @@ A `Frame` that folds.
 
 | Member | |
 |---|---|
-| `Expanded` | open or folded. Folding it takes its height back, which is why the window has to know. Assigning it opens or folds it, and **raises `Toggle`** |
-| `Text` | the caption beside the arrow. **Translated** |
+| `Expanded` → boolean | open or folded. Folding it takes its height back, which is why the window has to know. Assigning it opens or folds it, and **raises `Toggle`** |
+| `Text` → string | the caption beside the arrow. **Translated** |
 | **event** `Toggle()` | it was opened or folded — by the user or by an assignment |
 
 ## Grid
@@ -1339,10 +1346,10 @@ Rows and columns whose sizes come from what is in them. Children flow in order, 
 
 | Member | |
 |---|---|
-| `ColumnSpacing` | pixels between the columns |
-| `Columns` | how many columns children wrap at; a column is as wide as its widest child. Default `2`. Default `2`, which is a grid of labels and fields |
-| `Homogeneous` | every cell the same size, which is what a keypad wants and a form of fields does not |
-| `RowSpacing` | pixels between the rows |
+| `ColumnSpacing` → number | pixels between the columns |
+| `Columns` → number | how many columns children wrap at; a column is as wide as its widest child. Default `2`. Default `2`, which is a grid of labels and fields |
+| `Homogeneous` → boolean | every cell the same size, which is what a keypad wants and a form of fields does not |
+| `RowSpacing` → number | pixels between the rows |
 
 ## Flow
 
@@ -1350,11 +1357,11 @@ A gallery: children wrap into as many columns as fit, and it scrolls itself.
 
 | Member | |
 |---|---|
-| `ColumnSpacing` | pixels between children on a line |
-| `Homogeneous` | every child the same size, which is what a grid of thumbnails wants |
-| `MaxPerLine` | at most this many, even when there is room for more. Default `100`, which is *as many as fit* in practice |
-| `MinPerLine` | at least this many, even when they have to be squeezed |
-| `RowSpacing` | pixels between lines |
+| `ColumnSpacing` → number | pixels between children on a line |
+| `Homogeneous` → boolean | every child the same size, which is what a grid of thumbnails wants |
+| `MaxPerLine` → number | at most this many, even when there is room for more. Default `100`, which is *as many as fit* in practice |
+| `MinPerLine` → number | at least this many, even when they have to be squeezed |
+| `RowSpacing` → number | pixels between lines |
 
 ## Scroller
 
@@ -1362,10 +1369,10 @@ Content whose size is not its parent's business: the view is as big as the room 
 
 | Member | |
 |---|---|
-| `Scrollbars` | `Both` `Horizontal` `Vertical` `None`. Default `"Both"` |
-| `FollowFocus` | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view. **A focused control larger than the view is scrolled to its far edge**, which is GTK's answer and rarely the wanted one: turn it off for a surface that takes the focus as a whole, a canvas or a board. Default `true` |
-| `ScrollX` | how far across it is scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`, so a number past the end means the end |
-| `ScrollY` | the same downwards |
+| `Scrollbars` → string | `Both` `Horizontal` `Vertical` `None`. Default `"Both"` |
+| `FollowFocus` → boolean | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view. **A focused control larger than the view is scrolled to its far edge**, which is GTK's answer and rarely the wanted one: turn it off for a surface that takes the focus as a whole, a canvas or a board. Default `true` |
+| `ScrollX` → number | how far across it is scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`, so a number past the end means the end |
+| `ScrollY` → number | the same downwards |
 | `ScrollMaxX` (ro) | the largest `ScrollX` that still shows content: the content's width minus one view. `0` when there is nothing to scroll |
 | `ScrollMaxY` (ro) | the same downwards |
 | **event** `Scroll(x, y)` | the position moved — by the user, the wheel, the keyboard, or an assignment. **Both axes are reported together**, so a diagonal move is one event |
@@ -1423,12 +1430,12 @@ One row per child, each row **a widget of its own**, with scrolling and selectio
 
 | Member | |
 |---|---|
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
-| `Homogeneous` | every row the same height, the tallest one's. The rows are the widgets you put there, each in its own GTK row; this is the size group GTK has no list property for. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
+| `Homogeneous` → boolean | every row the same height, the tallest one's. The rows are the widgets you put there, each in its own GTK row; this is the size group GTK has no list property for. Default `false` |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
-| `Index` | the selected row, `-1` for none. Assigning selects it and **raises `Select`**. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it and **raises `Select`**. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
 | `Count` (ro) | how many rows there are, **hidden ones included** |
-| `MultiSelect` | more than one row at a time |
+| `MultiSelect` → boolean | more than one row at a time |
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument. Answers whether there was one |
 | `Deselect(index)` | unselects it |
@@ -1483,7 +1490,7 @@ A rectangle of a given proportion, centred in the room there is. One child, and 
 
 | Member | |
 |---|---|
-| `Ratio` | the proportion to keep, as `"16:9"` (or `"16/9"`, or a number). **`0` or `""` is the child's own**, which is the default. Kept as written, so the `.form` and the grid answer with `"16:9"` and not with `1.7778`. Settable while the program runs, which is when a stream's shape arrives |
+| `Ratio` → string\|number | the proportion to keep, as `"16:9"` (or `"16/9"`, or a number). **`0` or `""` is the child's own**, which is the default. Kept as written, so the `.form` and the grid answer with `"16:9"` and not with `1.7778`. Settable while the program runs, which is when a stream's shape arrives |
 
 **What it is for is not the picture but the rectangle the picture occupies.**
 `Picture` and `Video` already letterbox inside themselves with
@@ -1516,10 +1523,10 @@ Two children with a draggable divider.
 
 | Member | |
 |---|---|
-| `Arrangement` | `Horizontal` puts them side by side, `Vertical` one over the other. **There is no `Fixed`**: two halves have an axis and nowhere to put a coordinate, which is why this property shadows [`Container`](../reference/widgets/Container.md#the-two-layout-models)'s. Default `"Horizontal"` |
-| `Grows` | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
-| `Position` | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
-| `WideHandle` | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
+| `Arrangement` → string | `Horizontal` puts them side by side, `Vertical` one over the other. **There is no `Fixed`**: two halves have an axis and nowhere to put a coordinate, which is why this property shadows [`Container`](../reference/widgets/Container.md#the-two-layout-models)'s. Default `"Horizontal"` |
+| `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
+| `Position` → number | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
+| `WideHandle` → boolean | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
 
 ## Notebook
 
@@ -1527,9 +1534,9 @@ Pages in tabs. Its `children` **are** its pages.
 
 | Member | |
 |---|---|
-| `Current` | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
-| `Strip` | where the tabs are: `Top` `Bottom` `Start` `End`, or `None` for no strip at all — which is a notebook only code switches, and a [`Switcher`](../reference/widgets/Switcher.md) is usually the better answer. Default `"Top"` |
-| `Tabs` | the labels, as an array of strings. **Translated** |
+| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| `Strip` → string | where the tabs are: `Top` `Bottom` `Start` `End`, or `None` for no strip at all — which is a notebook only code switches, and a [`Switcher`](../reference/widgets/Switcher.md) is usually the better answer. Default `"Top"` |
+| `Tabs` → string[] | the labels, as an array of strings. **Translated** |
 | `Count` (ro) | how many pages there are. **An action widget in the strip is not one** |
 | `Append(child, [label])` | one more page, at the end. The child **is** the page — usually a [`Panel`](../reference/widgets/Panel.md), which is then an ordinary container. **`label` is a widget too** (a [`Label`](../reference/widgets/Label.md)), not text: a tab has room for one, where a [`Switcher`](../reference/widgets/Switcher.md)'s page name is a string. A tab label that has to change is a `Label` you keep and mutate |
 | `GetAction(where)` | the widget in that end of the strip, or `null` |
@@ -1546,9 +1553,9 @@ Pages picked from a strip of linked buttons.
 
 | Member | |
 |---|---|
-| `Current` | which page is showing. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
-| `Strip` | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches. Default `"Top"` |
-| `Tabs` | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it |
+| `Current` → number | which page is showing. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| `Strip` → string | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches. Default `"Top"` |
+| `Tabs` → string[] | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it |
 | `Count` (ro) | how many there are |
 | `Append(child, [name])` | one more page. The child is the page, and `name` is a **string** — a segmented control has nowhere for a widget, where a [`Notebook`](../reference/widgets/Notebook.md)'s tab label is one |
 | `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip: "None"`. What a form designer asks to turn a click on the strip into a page, since it keeps the pointer for itself and the strip never sees the press |
@@ -1565,16 +1572,16 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 
 | Member | |
 |---|---|
-| `Decorated` | whether the desktop draws a title bar and a frame. `false` is a window of only its contents — a clock, a splash, a palette — which **cannot be moved by the user** unless it also says `DragToMove`. With a `Background` of `"rgba(0,0,0,0)"` the desktop shows through wherever nothing is drawn, on a compositing desktop. Default `true` |
-| `DragToMove` | a press dragged anywhere on the form that **no control claims** moves the window, as a header bar does. A press that does not move past the desktop's threshold is still a click — `MouseDown`, `DblClick` and a `Button`'s `Click` arrive — and a `TextBox` claims its drag and still selects; a drag that starts on a `Button` moves the window, the same as in GTK's own header bars. What a window with `Decorated` `false` needs to be movable at all. Default `false` |
-| `FullScreen` | the same, for the whole screen |
-| `HideOnClose` | put away instead of taken apart. **A closed form's window is destroyed**, so `Show()` on it is not a window either — it stays 0×0. Declare this, or construct the form again |
-| `Icon` | the window's icon, for a task list or a dock. A name the theme lacks is not shown but **is kept**, so a `.form` round-trips |
-| `Maximized` | a **state**: reads `false` until there is a window; set before `Show()` it applies when the window appears. **Keep it out of the `.form`** |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
-| `Remember` | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>`. Restored before `Form_Open`, so a handler that sizes the window itself still wins; written when the window closes or `Application.Quit` runs. **There is no position**: GTK4 cannot place its own window. Default `false` |
-| `Resizable` | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider. Default `true` |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
+| `Decorated` → boolean | whether the desktop draws a title bar and a frame. `false` is a window of only its contents — a clock, a splash, a palette — which **cannot be moved by the user** unless it also says `DragToMove`. With a `Background` of `"rgba(0,0,0,0)"` the desktop shows through wherever nothing is drawn, on a compositing desktop. Default `true` |
+| `DragToMove` → boolean | a press dragged anywhere on the form that **no control claims** moves the window, as a header bar does. A press that does not move past the desktop's threshold is still a click — `MouseDown`, `DblClick` and a `Button`'s `Click` arrive — and a `TextBox` claims its drag and still selects; a drag that starts on a `Button` moves the window, the same as in GTK's own header bars. What a window with `Decorated` `false` needs to be movable at all. Default `false` |
+| `FullScreen` → boolean | the same, for the whole screen |
+| `HideOnClose` → boolean | put away instead of taken apart. **A closed form's window is destroyed**, so `Show()` on it is not a window either — it stays 0×0. Declare this, or construct the form again |
+| `Icon` → string | the window's icon, for a task list or a dock. A name the theme lacks is not shown but **is kept**, so a `.form` round-trips |
+| `Maximized` → boolean | a **state**: reads `false` until there is a window; set before `Show()` it applies when the window appears. **Keep it out of the `.form`** |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
+| `Remember` → boolean | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>`. Restored before `Form_Open`, so a handler that sizes the window itself still wins; written when the window closes or `Application.Quit` runs. **There is no position**: GTK4 cannot place its own window. Default `false` |
+| `Resizable` → boolean | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider. Default `true` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
 | `DefaultButton` (ro) | the button Enter presses, resolved from whichever declared `Default`. **`null` inside `Form_Open`** — it is settled after that handler |
 | `CancelButton` (ro) | the button Escape presses, likewise |
 | `Center()` | **a no-op on Wayland**: the compositor places windows. [`Screen`](library.md#screen) answers how big the desktop is, which is a different question from where a window goes |
@@ -1604,8 +1611,8 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 | `ClearParts()` | removes every part the form has, stopping them |
 | `StopParts()` | stops every part that can be stopped; a closed form leaves no timer behind |
 | `SerializeParts()` | the parts as `.form` nodes, for the serialiser and the designer |
-| `Record` | the shape this form edits -- the name of a record class -- or `""` |
-| `Source` | the file the form's records come from, or `""` |
+| `Record` → string | the shape this form edits -- the name of a record class -- or `""` |
+| `Source` → string | the file the form's records come from, or `""` |
 | `Serialize()` | the whole file, keyed by class |
 | `SaveForm(path)` | `Serialize()` plus `File.Save`, pretty-printed |
 | `Bind(record)` | shows a record on this form: every control that names a field is filled with it, and from then on the control gives its value back when the person is done with it |

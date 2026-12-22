@@ -14,18 +14,18 @@ follows is what is its own.
 
 | | | |
 |---|---|---|
-| `ColumnSpacing` | pixels between children on a line | [spacing](#spacing) |
-| `Homogeneous` | every child the same size, which is what a grid of thumbnails wants | [spacing](#spacing) |
-| `MaxPerLine` | at most this many, even when there is room for more | [how many fit](#how-many-fit) |
-| `MinPerLine` | at least this many, even when they have to be squeezed | [how many fit](#how-many-fit) |
-| `RowSpacing` | pixels between lines | [spacing](#spacing) |
+| `ColumnSpacing` → number | pixels between children on a line | [spacing](#spacing) |
+| `Homogeneous` → boolean | every child the same size, which is what a grid of thumbnails wants | [spacing](#spacing) |
+| `MaxPerLine` → number | at most this many, even when there is room for more | [how many fit](#how-many-fit) |
+| `MinPerLine` → number | at least this many, even when they have to be squeezed | [how many fit](#how-many-fit) |
+| `RowSpacing` → number | pixels between lines | [spacing](#spacing) |
 
 ## How many fit
 
 | | |
 |---|---|
-| `MinPerLine` | at least this many, even when they have to be squeezed |
-| `MaxPerLine` | at most this many, even when there is room for more. Default `100`, which is *as many as fit* in practice |
+| `MinPerLine` → number | at least this many, even when they have to be squeezed |
+| `MaxPerLine` → number | at most this many, even when there is room for more. Default `100`, which is *as many as fit* in practice |
 
 The pair is how a gallery is kept sensible at both ends: `MinPerLine: 2` stops a
 narrow window from showing one enormous thumbnail per line, and a `MaxPerLine` of
@@ -35,9 +35,9 @@ narrow window from showing one enormous thumbnail per line, and a `MaxPerLine` o
 
 | | |
 |---|---|
-| `RowSpacing` | pixels between lines |
-| `ColumnSpacing` | pixels between children on a line |
-| `Homogeneous` | every child the same size, which is what a grid of thumbnails wants |
+| `RowSpacing` → number | pixels between lines |
+| `ColumnSpacing` → number | pixels between children on a line |
+| `Homogeneous` → boolean | every child the same size, which is what a grid of thumbnails wants |
 
 ## Which container is this one
 

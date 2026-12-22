@@ -66,8 +66,8 @@ handler to forget. Three dialogs in this tree used to check for `"Escape"` in
 | Member | |
 |---|---|
 | `Ask(message, onConfirm, [options])` | builds the dialog, shows it, focuses the cancel button, and answers the shown window. **Returning it is what lets a caller keep a handle** — to move it, or to close it from somewhere else — and almost no caller needs to. `message` is the question; the callback takes no argument, because the only thing it can mean is yes |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 
 | Option | |
 |---|---|
@@ -85,8 +85,8 @@ handler to forget. Three dialogs in this tree used to check for `"Escape"` in
 | Member | |
 |---|---|
 | `Prompt(label, onAccept, [options])` | the whole dialog. The callback takes the trimmed text (as typed, for a `Password`) and, when a checkbox was asked for, whether it was ticked |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 
 | Option | |
 |---|---|
@@ -120,8 +120,8 @@ MnuAbout_Click() {
 | Member | |
 |---|---|
 | `Show([options])` | builds the about box, shows it modal, and answers the shown window. The name, version and icon come out of `project.btp` unless given; the summary, copyright and website are shown only when given, and the path of the runtime binary only when `Executable` is true. There is no callback: nothing is asked |
-| `Text` | the window title. **Translated**. `Caption` is an alias |
-| `Modal` | blocks its parent. Made transient for the active window on `Show()` |
+| `Text` → string | the window title. **Translated**. `Caption` is an alias |
+| `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 
 ## Options of `AboutBox.Show`
 

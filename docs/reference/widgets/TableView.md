@@ -24,34 +24,34 @@ not repeated here.
 
 | | | |
 |---|---|---|
-| `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand | [a tree](#a-tree) |
-| `ColumnLines` | rules between the columns | [the columns](#the-columns) |
+| `AutoExpand` → boolean | opens a node as it arrives, and again when it gains a child after being closed by hand | [a tree](#a-tree) |
+| `ColumnLines` → boolean | rules between the columns | [the columns](#the-columns) |
 | `ColumnOrder` (ro) | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called | [moving a column](#moving-a-column) |
-| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` | [the columns](#the-columns) |
-| `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws | [the rows](#the-rows-it-holds), [on demand](#on-demand-a-table-that-holds-nothing) |
-| `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none | [the current cell](#the-current-cell) |
+| `Columns` → object[] | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` | [the columns](#the-columns) |
+| `Count` → number | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws | [the rows](#the-rows-it-holds), [on demand](#on-demand-a-table-that-holds-nothing) |
+| `CurrentCell` → object\|null | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none | [the current cell](#the-current-cell) |
 | `EditCell(row, column)` | the click, from code: opens that cell's editor, turns a `Check`, or raises a `Custom` cell's `CellEditor` | [editing a cell](#editing-a-cell) |
 | `EndEdit([commit])` | ends the open edit: committed as Enter would, or with `false` given up as Escape would | [editing a cell](#editing-a-cell) |
 | `HeaderHeight` (ro) | how tall the row of column headings is | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes | [the heading's menu](#the-headings-menu) |
-| `HeaderMinHeight` | a floor for the row of column headings, in pixels | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `Index` | the selected row, `-1` for none | [the selection](#the-selection) |
-| `Key` | the selected node's key; assigning selects it alone, opening the way to it | [a tree](#a-tree) |
-| `MultiSelect` | more than one row at a time, in a flat table or a tree, set before the rows or after them | [the selection](#the-selection) |
-| `SelectedKeys` | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect` | [a tree](#a-tree) |
-| `Reorderable` | lets the person drag a heading to another place | [moving a column](#moving-a-column) |
+| `HeaderMenu` → object[]\|undefined | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes | [the heading's menu](#the-headings-menu) |
+| `HeaderMinHeight` → number | a floor for the row of column headings, in pixels | [beside something else](#beside-something-else-the-geometry-it-can-say) |
+| `Index` → number | the selected row, `-1` for none | [the selection](#the-selection) |
+| `Key` → string | the selected node's key; assigning selects it alone, opening the way to it | [a tree](#a-tree) |
+| `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them | [the selection](#the-selection) |
+| `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect` | [a tree](#a-tree) |
+| `Reorderable` → boolean | lets the person drag a heading to another place | [moving a column](#moving-a-column) |
 | `RowHeight` (ro) | how tall one row is, as GTK measured it | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `RowLines` | rules between the rows | [the columns](#the-columns) |
+| `RowLines` → boolean | rules between the rows | [the columns](#the-columns) |
 | `ColumnWidths` (ro) | how wide each declared column is drawn, in pixels, by declared index -- `0` for a hidden one | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `Headers` | whether the row of column headings is shown | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `HoverRow` | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row | [beside something else](#beside-something-else-the-geometry-it-can-say) |
+| `Headers` → boolean | whether the row of column headings is shown | [beside something else](#beside-something-else-the-geometry-it-can-say) |
+| `HoverRow` → number | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row | [beside something else](#beside-something-else-the-geometry-it-can-say) |
 | `ScrollMaxX` (ro) | the largest `ScrollX`: the columns' width less one view | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `ScrollX` | how far across the columns are scrolled, in pixels | [beside something else](#beside-something-else-the-geometry-it-can-say) |
+| `ScrollX` → number | how far across the columns are scrolled, in pixels | [beside something else](#beside-something-else-the-geometry-it-can-say) |
 | `ScrollMaxY` (ro) | the largest `ScrollY` that still shows a row: the rows' height less one view | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment | [beside something else](#beside-something-else-the-geometry-it-can-say) |
+| `ScrollY` → number | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment | [beside something else](#beside-something-else-the-geometry-it-can-say) |
 | `Selection` (ro) | every selected row, as an array of indices in order | [the selection](#the-selection) |
 | `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` | [editing a cell](#editing-a-cell) |
-| `Sortable` | makes the headers clickable | [sorting](#sorting) |
+| `Sortable` → boolean | makes the headers clickable | [sorting](#sorting) |
 
 **Methods**
 
@@ -66,7 +66,7 @@ not repeated here.
 | `Deselect(index)` | unselects it | [the selection](#the-selection) |
 | `DeselectAll()` | selects nothing | [the selection](#the-selection) |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument | [the selection](#the-selection) |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Exists(key)` | whether that node is there | [a tree](#a-tree) |
 | `ExpandAll()` | opens every node | [a tree](#a-tree) |
 | `ExpandNode(key)` | opens or closes it | [a tree](#a-tree) |
@@ -198,9 +198,9 @@ scrollbar away from the rows, which is the opposite of what was wanted.
 
 | | |
 |---|---|
-| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }`. `Text` is **translated**; `Width: 0` sizes itself and the last column takes the slack. **`Visible: false` hides the column** -- and it keeps its place in the list, so the numbers the program uses (`Cell`, `SetCell`, `SortColumn`, `HeaderClick`) are the ones it declared, and a column that comes back does not shift the ones after it. **`Editor` makes the cells fields**, and is a kind's name or `{ Kind, ... }`: `"Text"`; `{ Kind: "Number", Min, Max, Step, Decimals }`, answering with a point and rounding a half away from zero; `"Date"`, a field with a calendar whose day is `YYYY-MM-DD` (the arrows move the day, Enter or Space picks it); `{ Kind: "Check", ActiveText, InactiveText }`, a tick holding one of the two (`"true"`/`"false"`); `{ Kind: "Combo", Items }`; and `"Custom"`, which opens nothing and raises `CellEditor`. The kinds are `Widget.PropertyOptions("TableView", "Columns.Editor")`. A click or F2 opens a cell, Enter or the focus leaving commits, Escape gives up, and `CellEdit` decides. **A cell is still text** -- every kind reads it and writes it back. `Editable: true` is `Editor: "Text"`. `Link: true` makes each cell a link -- underlined, a pointer over it, a focus stop, Enter -- whose address is the cell's text unless `SetUri` or `Data` says another, and a cell with no text is plain. **`Tree: true` puts a tree's expander** -- the arrow and the indent -- in that column instead of the first; only where it is drawn moves, every index stays the declared one. One column at most says it, a flat table keeps it for when it becomes a tree, and a marked column that is `Visible: false` hands the expander to the first column shown. **`Tree: false` on every column draws no outline at all**: the rows still nest and fold, with no arrow and no indent -- a tree beside another table that draws it for both. **A column is edited or a link, never both**, and a misspelt option is refused by name |
-| `ColumnLines` | rules between the columns. Default `false` |
-| `RowLines` | rules between the rows. Default `true` |
+| `Columns` → object[] | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }`. `Text` is **translated**; `Width: 0` sizes itself and the last column takes the slack. **`Visible: false` hides the column** -- and it keeps its place in the list, so the numbers the program uses (`Cell`, `SetCell`, `SortColumn`, `HeaderClick`) are the ones it declared, and a column that comes back does not shift the ones after it. **`Editor` makes the cells fields**, and is a kind's name or `{ Kind, ... }`: `"Text"`; `{ Kind: "Number", Min, Max, Step, Decimals }`, answering with a point and rounding a half away from zero; `"Date"`, a field with a calendar whose day is `YYYY-MM-DD` (the arrows move the day, Enter or Space picks it); `{ Kind: "Check", ActiveText, InactiveText }`, a tick holding one of the two (`"true"`/`"false"`); `{ Kind: "Combo", Items }`; and `"Custom"`, which opens nothing and raises `CellEditor`. The kinds are `Widget.PropertyOptions("TableView", "Columns.Editor")`. A click or F2 opens a cell, Enter or the focus leaving commits, Escape gives up, and `CellEdit` decides. **A cell is still text** -- every kind reads it and writes it back. `Editable: true` is `Editor: "Text"`. `Link: true` makes each cell a link -- underlined, a pointer over it, a focus stop, Enter -- whose address is the cell's text unless `SetUri` or `Data` says another, and a cell with no text is plain. **`Tree: true` puts a tree's expander** -- the arrow and the indent -- in that column instead of the first; only where it is drawn moves, every index stays the declared one. One column at most says it, a flat table keeps it for when it becomes a tree, and a marked column that is `Visible: false` hands the expander to the first column shown. **`Tree: false` on every column draws no outline at all**: the rows still nest and fold, with no arrow and no indent -- a tree beside another table that draws it for both. **A column is edited or a link, never both**, and a misspelt option is refused by name |
+| `ColumnLines` → boolean | rules between the columns. Default `false` |
+| `RowLines` → boolean | rules between the rows. Default `true` |
 
 Only `Text` is required, and `Width: 0` — the default — means *size yourself to
 what is in you*. **The last column takes the slack**, whatever its width says, so
@@ -216,7 +216,7 @@ place ([moving a column](#moving-a-column)).
 
 | | |
 |---|---|
-| `Reorderable` | lets the person drag a heading to another place. **Only where the column is drawn moves**: every index stays the declared one -- `Cell`, `Data(row, column)`, `CellEdit`, `HeaderClick`, `Sort` -- and `ColumnOrder` says the places. A drop raises `ColumnMove`; assigning `Columns` again puts the columns back in the declared order. Default `false` |
+| `Reorderable` → boolean | lets the person drag a heading to another place. **Only where the column is drawn moves**: every index stays the declared one -- `Cell`, `Data(row, column)`, `CellEdit`, `HeaderClick`, `Sort` -- and `ColumnOrder` says the places. A drop raises `ColumnMove`; assigning `Columns` again puts the columns back in the declared order. Default `false` |
 | `ColumnOrder` (ro) | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called. What a program keeps to give the person their order back: replay it with `MoveColumn(ColumnOrder[i], i)` from the first place to the last |
 | `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing. The indices stay the declared ones |
 | **event** `ColumnMove(column, position)` | the person dragged a heading to another place: `column` is its declared index and `position` its place in the view now. Raised with `Reorderable`, after the move; `ColumnOrder` is the whole order. Not raised by `MoveColumn` |
@@ -260,7 +260,7 @@ row shorter than there are columns simply reads blank in the rest.
 |---|---|
 | `Add(values, [options])` | one row, as an array of strings. A row shorter than there are columns reads `""` for the rest. Clears an on-demand `Count`. **`options` is `{ Key, Parent, Icon, Style }`, and a row with a `Key` is a node**: the first one makes this table a tree, `Parent` is the key of the node it goes under (absent is a root), `Icon` is the picture for its first column — the same one `TreeView.Add` takes — and `Style` the theme class on every cell of the row (`"heading"` for a group's), so a node need not be added and then decorated. **For many rows at once, `AddRows`**: one change to the list instead of one per row |
 | `AddRows(rows)` | many rows in one call, each the array `Add` takes. **The whole batch is one change to the list**, which is what makes filling a table from a query linear: `Add` appends one item and raises `items-changed` per call, so the ordinary loop was quadratic — 40 000 rows took 17 s (D3 of the October audit), and this is a `splice`. **`AddRows(rows, nodes)` is a tree's**: `nodes[i]` is the `{ Key, Parent, Icon, Style }` that `Add` takes for `rows[i]`, a parent may be earlier in the same batch, and the nodes enter with one change per parent -- grouping 20 000 rows node by node took 23 s. A key empty, taken or given twice, or a parent that is nowhere, refuses the whole batch before anything changes. Without `nodes` it is refused on a tree, and it clears an on-demand `Count` as one `Add` does |
-| `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
+| `Count` → number | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
 | `Cell(row, column)` | one value. Refused on an on-demand table, which has no cells to answer about |
 | `Row(index)` | that row's values, as the array it was given — including any it was given beyond the columns declared. Refused on an on-demand table |
 | `SetCell(row, column, value)` | one cell, in place. The selection stays where it is. `column` is a declared one, a cell the row already holds, or the one right after its last, which adds it; anything further is a `RangeError` |
@@ -292,15 +292,15 @@ perfectly until somebody selects two.
 
 | | |
 |---|---|
-| `Index` | the selected row, `-1` for none. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
 | `Selection` (ro) | every selected row, as an array of indices in order. In a tree they are positions of the rows shown, which a fold moves -- `SelectedKeys` names the nodes |
-| `MultiSelect` | more than one row at a time, in a flat table or a tree, set before the rows or after them. Ctrl+click adds or takes a row, Shift+click selects a range, and Shift+Up/Down grows or shrinks the range from the row the reader is on; a plain click or arrow goes back to one. A Ctrl or Shift click opens no editor. Default `false` |
+| `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them. Ctrl+click adds or takes a row, Shift+click selects a range, and Shift+Up/Down grows or shrinks the range from the row the reader is on; a plain click or arrow goes back to one. A Ctrl or Shift click opens no editor. Default `false` |
 | `Select(index)` | move the selection from code. `Select` leaves the others alone where several are allowed. In a tree the index is a position of the rows shown, as `Index` is |
 | `Deselect(index)` | unselects it |
 | `SelectAll()` | with `MultiSelect`. In a tree, every row shown: a node under a closed parent has no row to select |
 | `DeselectAll()` | selects nothing |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument. Answers whether there was one. In both the flat and the tree shape, because a click lands on a position |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`). Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
 | **event** `Activate()` | a double click on a row, or Enter on it. The gesture for *open this one* |
 
@@ -334,7 +334,7 @@ Ask `Selection` whenever `MultiSelect` is on.
 
 | | |
 |---|---|
-| `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none. **Assigning moves it and selects the row**, opening the way to it and bringing the cell into view -- **a row already selected keeps the selection as it is**, so a cell moved along a row of a `MultiSelect` table leaves the other rows chosen; `null` clears it. A press on any cell makes it current, editable or not: a cell that is not editable is a cell all the same, and F2 is what opens it |
+| `CurrentCell` → object\|null | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none. **Assigning moves it and selects the row**, opening the way to it and bringing the cell into view -- **a row already selected keeps the selection as it is**, so a cell moved along a row of a `MultiSelect` table leaves the other rows chosen; `null` clears it. A press on any cell makes it current, editable or not: a cell that is not editable is a cell all the same, and F2 is what opens it |
 | **event** `CellChange(row, column)` | the current cell moved — a press, `EditCell`, F2, or an assignment to `CurrentCell`. `row` is an index in a flat table and a key in a tree; **`null` and `-1` say it was cleared**. `CurrentCell` is where it is now |
 
 **A row is selected; a cell inside it is current**, and that finer cursor is the
@@ -404,7 +404,7 @@ changes nothing. A tree and a table answering `Data` are not filtered, and
 
 | | |
 |---|---|
-| `Sortable` | makes the headers clickable. **The table does not reorder itself** — it raises `Sort`. Default `false` |
+| `Sortable` → boolean | makes the headers clickable. **The table does not reorder itself** — it raises `Sort`. Default `false` |
 | **event** `Sort(column, ascending)` | a sortable header was clicked. **The handler decides** — `SortBy` is what actually reorders |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date. **Stable**: equal cells keep the order they had, so sorting by one column and then another nests them. A comparator that throws leaves the rows as they were |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
@@ -462,7 +462,7 @@ menu builder translates; one that lives only in code is wrapped in
 
 | | |
 |---|---|
-| `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes. Built for each click, and every item's handler is told the column, last: `MnuHide_Click(column)`. Like `Menu`, refused on a table that is not in a form yet |
+| `HeaderMenu` → object[]\|undefined | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes. Built for each click, and every item's handler is told the column, last: `MnuHide_Click(column)`. Like `Menu`, refused on a table that is not in a form yet |
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase. `button` is `1` primary, `2` middle, `3` secondary. **The return value is the menu of the secondary click**: an array replaces `HeaderMenu` for that click, anything else falls back to it. A primary click also raises `Sort` when `Sortable`, on the release |
 
 **Every item is told which column it was opened over**, last and after whatever
@@ -499,7 +499,7 @@ Set `Count` and answer `Data`:
 
 | | |
 |---|---|
-| `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
+| `Count` → number | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
 | **event** `Data(row, column)` | the table needs a cell. **The return value is the answer**: a string, or `{ Text, Icon, Uri, Style, Editable }` for a cell with a picture, an address or a theme class of its own, or one that does not edit in a column that does (`Editable: false`). In a `Link` column an absent `Uri` means the text is the address and `""` means this cell is not a link |
 | **event** `CellEdit(row, column, text, how)` | an edit ended. **`how` says what ended it**: `"enter"`, `"tab"` and `"shift-tab"` are the grid's move-on keys, and an edit that ends with one is reported even when nothing changed, because the program reads the reason and moves; `"pick"` is a day, an item or a tick chosen; `"focus"` is the keyboard leaving; `"code"` is `EndEdit`; `"left"` is the row unbound, scrolled away. Every other reason reports a text that changed. `row` is an index in a flat table and a key in a tree. **Returning `false` refuses it** and the cell goes back to what it said; **a string is kept instead of the text** -- the program's own spelling of what was typed; anything else keeps the text. A handler that throws refuses. An on-demand table holds no cells, so there the handler stores it. **A held flat row the program removed while the edit was open is not raised at all**: its index went with it, and `-1` names no row; a tree keeps its key |
 | **event** `CellLink(row, column, uri)` | a `Link` cell was activated — a click, or Enter on it. `row` is an index in a flat table and a key in a tree. **Returning `false` refuses it** and nothing is opened, as in `CellEdit`; anything else lets the desktop open `uri` |
@@ -671,10 +671,10 @@ Give a row a `Key` and the table becomes a hierarchy with headings over it.
 | | |
 |---|---|
 | `Add(values, { Key, Parent, Icon })` | one row, as an array of strings. A row shorter than there are columns reads `""` for the rest. Clears an on-demand `Count`. **`options` is `{ Key, Parent, Icon, Style }`, and a row with a `Key` is a node**: the first one makes this table a tree, `Parent` is the key of the node it goes under (absent is a root), `Icon` is the picture for its first column — the same one `TreeView.Add` takes — and `Style` the theme class on every cell of the row (`"heading"` for a group's), so a node need not be added and then decorated. **For many rows at once, `AddRows`**: one change to the list instead of one per row |
-| `Key` | the selected node's key; assigning selects it alone, opening the way to it. `""` selects nothing. **With several selected it is the one the reader is on**: the `CurrentCell` row when that row is selected, otherwise the first selected node shown. A tree only |
-| `SelectedKeys` | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect`. Assigning selects exactly those, opening the way to each, and `[]` selects nothing; **it raises no `Select`**. A key that is not there is refused before anything changes, and so are several without `MultiSelect`. `[]` on a flat table, which refuses the assignment. A fold drops the selection of the rows it hides, as GTK does |
+| `Key` → string | the selected node's key; assigning selects it alone, opening the way to it. `""` selects nothing. **With several selected it is the one the reader is on**: the `CurrentCell` row when that row is selected, otherwise the first selected node shown. A tree only |
+| `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect`. Assigning selects exactly those, opening the way to each, and `[]` selects nothing; **it raises no `Select`**. A key that is not there is refused before anything changes, and so are several without `MultiSelect`. `[]` on a flat table, which refuses the assignment. A fold drops the selection of the rows it hides, as GTK does |
 | `Exists(key)` | whether that node is there. `false` on a flat table rather than a refusal: it is the question you ask *before* you know |
-| `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A tree only. The same mechanism `TreeView` uses, answering the same |
+| `AutoExpand` → boolean | opens a node as it arrives, and again when it gains a child after being closed by hand. Default `true`. A tree only. The same mechanism `TreeView` uses, answering the same |
 | `ExpandNode(key)` | opens or closes it. Opening opens the way to it too, since a row only exists once its ancestors are open. Not `Expand`, which is `Widget`'s layout property |
 | `CollapseNode(key)` | closes it |
 | `ExpandAll()` | opens every node |
@@ -682,7 +682,7 @@ Give a row a `Key` and the table becomes a hierarchy with headings over it.
 | `Expanded(key)` | whether it is open |
 | `AddRows(rows, nodes)` | many rows in one call, each the array `Add` takes. **The whole batch is one change to the list**, which is what makes filling a table from a query linear: `Add` appends one item and raises `items-changed` per call, so the ordinary loop was quadratic — 40 000 rows took 17 s (D3 of the October audit), and this is a `splice`. **`AddRows(rows, nodes)` is a tree's**: `nodes[i]` is the `{ Key, Parent, Icon, Style }` that `Add` takes for `rows[i]`, a parent may be earlier in the same batch, and the nodes enter with one change per parent -- grouping 20 000 rows node by node took 23 s. A key empty, taken or given twice, or a parent that is nowhere, refuses the whole batch before anything changes. Without `nodes` it is refused on a tree, and it clears an on-demand `Count` as one `Add` does |
 | **event** `NodeToggle(key, open)` | the person opened or closed a node -- its arrow, or Right, Left, `+`, `-`, `*` on its row: `key` is the node's and `open` whether it is open now. Raised just after, not inside the fold, and not for the children a closing parent hides. Not raised by `ExpandNode`, `CollapseNode`, `ExpandAll`, `CollapseAll` or `AutoExpand` |
-| `Count` (ro here) | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
+| `Count` → number (ro here) | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws. **Settable**, and setting it is the on-demand shape. Assigning it puts the table in this shape and clears any rows it held |
 
 **A parent goes in before its children**: `Parent` names a key, and a key that
 nothing has added yet is not there to go under.
@@ -776,15 +776,15 @@ GTK *does* publish, and each has a trap.
 |---|---|
 | `RowHeight` (ro) | how tall one row is, as GTK measured it. `0` while the table holds no row or has not been laid out |
 | `HeaderHeight` (ro) | how tall the row of column headings is. `0` before the first allocation |
-| `HeaderMinHeight` | a floor for the row of column headings, in pixels. **The heading does not follow the control's font** -- the theme sizes it -- so this is what makes a taller one. `0`, nothing said |
-| `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment. Assigning **clamps** to `[0, ScrollMaxY]`, so a number past the end means the end |
+| `HeaderMinHeight` → number | a floor for the row of column headings, in pixels. **The heading does not follow the control's font** -- the theme sizes it -- so this is what makes a taller one. `0`, nothing said |
+| `ScrollY` → number | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment. Assigning **clamps** to `[0, ScrollMaxY]`, so a number past the end means the end |
 | `ScrollMaxY` (ro) | the largest `ScrollY` that still shows a row: the rows' height less one view. `0` when there is nothing to scroll |
-| `ScrollX` | how far across the columns are scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`. What a row of totals under a wide table follows, from that table's `Scroll` |
+| `ScrollX` → number | how far across the columns are scrolled, in pixels. Assigning **clamps** to `[0, ScrollMaxX]`. What a row of totals under a wide table follows, from that table's `Scroll` |
 | `ScrollMaxX` (ro) | the largest `ScrollX`: the columns' width less one view. `0` when they all fit |
 | `ColumnWidths` (ro) | how wide each declared column is drawn, in pixels, by declared index -- `0` for a hidden one. **Measured on the headings**, so a column that sized itself answers its real width; `Columns` keeps what was declared. With `Headers` off, the width a column was fixed at |
-| `Headers` | whether the row of column headings is shown. Default `true`; off for a table that is part of something larger -- a frozen half, a row of totals |
+| `Headers` → boolean | whether the row of column headings is shown. Default `true`; off for a table that is part of something larger -- a frozen half, a row of totals |
 | **event** `ColumnResize(column, width)` | the person dragged a heading's edge: `column` is the declared index and `width` the pixels it has now. Raised while the drag moves. Not raised by assigning `Columns` |
-| `HoverRow` | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row. The pointer's own row is the theme's and is not this |
+| `HoverRow` → number | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row. The pointer's own row is the theme's and is not this |
 | **event** `Hover(row)` | the pointer moved onto another row: its position as shown, or `-1` when it left the rows. Once per row, not per motion |
 
 **Two tables that are one grid also share a selection's look and a hover.** The

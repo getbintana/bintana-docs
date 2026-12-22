@@ -17,21 +17,21 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `File` | the path | [what it shows](#what-it-shows) |
-| `Fit` | what to do with the room there is | [fit and zoom](#fit-and-zoom) |
+| `File` → string | the path | [what it shows](#what-it-shows) |
+| `Fit` → string | what to do with the room there is | [fit and zoom](#fit-and-zoom) |
 | `SourceHeight` (ro) | the picture's own height, from the file or the Bitmap | [fit and zoom](#fit-and-zoom) |
 | `SourceWidth` (ro) | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows | [fit and zoom](#fit-and-zoom) |
-| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel | [fit and zoom](#fit-and-zoom) |
+| `Zoom` → number | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel | [fit and zoom](#fit-and-zoom) |
 | `LoadBytes(bytes)` | the photograph out of memory instead — a download shown without a temporary file | [what it shows](#what-it-shows) |
-| `Source` | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer | [what it shows](#what-it-shows) |
+| `Source` → Bitmap\|null | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer | [what it shows](#what-it-shows) |
 
 ## What it shows
 
 | | |
 |---|---|
-| `File` | the path. What `GdkTexture` reads: PNG, JPEG, WebP, TIFF, BMP. **SVG is not among them** — a scalable icon is the pixbuf loaders' business, which is why an [`Image`](Image.md) draws one and this does not. Setting it clears `Source`; `""` or `null` takes the picture off |
+| `File` → string | the path. What `GdkTexture` reads: PNG, JPEG, WebP, TIFF, BMP. **SVG is not among them** — a scalable icon is the pixbuf loaders' business, which is why an [`Image`](Image.md) draws one and this does not. Setting it clears `Source`; `""` or `null` takes the picture off |
 | `LoadBytes(bytes)` | the photograph out of memory instead — a download shown without a temporary file. Clears `File` and `Source`; `SourceWidth` and `SourceHeight` measure it the same way |
-| `Source` | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer. Setting it clears `File`; `null` clears it. The getter answers the `Bitmap` it was given, or `null` for a file or bytes. **Not saved**: a Bitmap is runtime data, like `LoadBytes` |
+| `Source` → Bitmap\|null | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer. Setting it clears `File`; `null` clears it. The getter answers the `Bitmap` it was given, or `null` for a file or bytes. **Not saved**: a Bitmap is runtime data, like `LoadBytes` |
 
 **The three sources are one**: `File`, `LoadBytes` and `Source` are the same
 question answered three ways, and the last one set wins. A photograph that
@@ -43,8 +43,8 @@ that did it. `SourceWidth` and `SourceHeight` measure whichever is in force.
 
 | | |
 |---|---|
-| `Fit` | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"`. Kept while a `Zoom` is on, and in force again when it is taken off |
-| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide*. Given more room than the zoom needs -- an `Expand`ing picture in an arranged `Scroller` -- it is drawn at its zoom in the middle of it |
+| `Fit` → string | what to do with the room there is: `Contain` (the whole picture, letterboxed), `Cover` (fill the room, cropping), `Fill` (stretch, distorting) or `ScaleDown` (never enlarge). Default `"Contain"`. Kept while a `Zoom` is on, and in force again when it is taken off |
+| `Zoom` → number | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel. `0` means *let `Fit` decide*. Given more room than the zoom needs -- an `Expand`ing picture in an arranged `Scroller` -- it is drawn at its zoom in the middle of it |
 | `SourceWidth` (ro) | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows. `0` when nothing is loaded |
 | `SourceHeight` (ro) | the picture's own height, from the file or the Bitmap |
 

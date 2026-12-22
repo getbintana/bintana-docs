@@ -21,12 +21,12 @@ matters is in the section.
 
 | | | |
 |---|---|---|
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two | [the selection](#the-selection) |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Count` (ro) | how many rows there are | [the rows](#the-rows) |
-| `Homogeneous` | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
-| `Index` | the selected row, `-1` for none | [the selection](#the-selection) |
-| `Items` | the whole list, as an array of strings | [the rows](#the-rows) |
-| `MultiSelect` | more than one row at a time | [the selection](#the-selection) |
+| `Homogeneous` → boolean | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
+| `Index` → number | the selected row, `-1` for none | [the selection](#the-selection) |
+| `Items` → string[] | the whole list, as an array of strings | [the rows](#the-rows) |
+| `MultiSelect` → boolean | more than one row at a time | [the selection](#the-selection) |
 | `Selection` (ro) | every selected row, as an array of indices in order | [the selection](#the-selection) |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection | [the selection](#the-selection) |
 
@@ -37,7 +37,7 @@ matters is in the section.
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one | [the selection](#the-selection) |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants | [the rows](#the-rows) |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
-| `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` | [the rows](#the-rows) |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` | [the rows](#the-rows) |
 | `KeyAt(index)` | that row's key, without selecting it | [the rows](#the-rows) |
 | `Clear()` | empties it | [the rows](#the-rows) |
 | `Deselect(index)` | unselects it | [the selection](#the-selection) |
@@ -98,9 +98,9 @@ why the rows go in in the array's order and stay in it.
 
 | | |
 |---|---|
-| `Items` | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
+| `Items` → string[] | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants. `key` is the application's own name for it |
-| `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
 | `KeyAt(index)` | that row's key, without selecting it. **`RangeError`** when there is no such row |
 | `RemoveRow(index)` | takes that row out. **`RangeError`** when there is no such row |
 | `SetText(index, text)` | renames one in place, leaving the selection and the scroll where they are. **Translated**; **`RangeError`** when there is no such row |
@@ -129,7 +129,7 @@ A header belongs to its row and goes when the row does.
 | | |
 |---|---|
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
-| `Homogeneous` | every row the same height, the tallest one's. Rows keep their content and their own requests; this is the size group GTK has no list property for. Default `false` |
+| `Homogeneous` → boolean | every row the same height, the tallest one's. Rows keep their content and their own requests; this is the size group GTK has no list property for. Default `false` |
 
 `Homogeneous = true` makes every row as tall as the tallest one, through a
 `GtkSizeGroup` the runtime keeps and never exposes. The rows keep their text
@@ -139,16 +139,16 @@ and their own requests; only their heights are equal.
 
 | | |
 |---|---|
-| `Index` | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection |
 | `Selection` (ro) | every selected row, as an array of indices in order |
-| `MultiSelect` | more than one row at a time |
+| `MultiSelect` → boolean | more than one row at a time |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `Deselect(index)` | unselects it |
 | `SelectAll()` | with `MultiSelect` |
 | `DeselectAll()` | selects nothing |
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two. Default `false` |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one* |
 

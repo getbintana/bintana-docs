@@ -16,11 +16,11 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Cancel` | Escape on this form presses it | [Enter and Escape](#enter-and-escape) |
-| `Default` | Enter on this form presses it | [Enter and Escape](#enter-and-escape) |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as | [what it says](#what-it-says) |
-| `Icon` | an icon name from the theme | [what it says](#what-it-says) |
-| `Text` | the caption | [what it says](#what-it-says) |
+| `Cancel` → boolean | Escape on this form presses it | [Enter and Escape](#enter-and-escape) |
+| `Default` → boolean | Enter on this form presses it | [Enter and Escape](#enter-and-escape) |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as | [what it says](#what-it-says) |
+| `Icon` → string | an icon name from the theme | [what it says](#what-it-says) |
+| `Text` → string | the caption | [what it says](#what-it-says) |
 | `Click()` | presses it from code: the handler runs exactly as if the user had, once per call | [pressing it](#pressing-it) |
 | **event** `Click()` | it was pressed — by the mouse, by the keyboard, by its `Shortcut`, by an `Action`, or by `Click()` | [pressing it](#pressing-it) |
 
@@ -61,9 +61,9 @@ handler.
 
 | | |
 |---|---|
-| `Text` | the caption. **Translated** — a button declared in a `.form` goes through the catalogue |
-| `Icon` | an icon name from the theme. With `Text` it builds the box itself — icon, then caption; alone it gets the icon-button treatment, which is the square toolbar shape. **A name the theme cannot draw is dropped in silence**, so a button that came out bare is usually a misspelt icon |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
+| `Text` → string | the caption. **Translated** — a button declared in a `.form` goes through the catalogue |
+| `Icon` → string | an icon name from the theme. With `Text` it builds the box itself — icon, then caption; alone it gets the icon-button treatment, which is the square toolbar shape. **A name the theme cannot draw is dropped in silence**, so a button that came out bare is usually a misspelt icon |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
 
 `Application.HasIcon(name)` is how to ask before trusting a name, and the pattern
 this tree uses everywhere is a list of candidates, the desktop's own first and a
@@ -80,8 +80,8 @@ also have to make.
 
 | | |
 |---|---|
-| `Default` | Enter on this form presses it. The keyboard only — `Style: "suggested-action"` is the looks |
-| `Cancel` | Escape on this form presses it. **Without one, Escape does nothing at all**: a dialog that cannot be dismissed with Escape is a dialog somebody will complain about |
+| `Default` → boolean | Enter on this form presses it. The keyboard only — `Style: "suggested-action"` is the looks |
+| `Cancel` → boolean | Escape on this form presses it. **Without one, Escape does nothing at all**: a dialog that cannot be dismissed with Escape is a dialog somebody will complain about |
 
 A form has one of each. **Declaring two is one claim**: the form settles on a
 single button and the other reads its `Default` back as `false` — measured with

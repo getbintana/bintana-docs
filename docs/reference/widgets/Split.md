@@ -15,10 +15,10 @@ follows is what is its own.
 
 | | | |
 |---|---|---|
-| `Arrangement` | `Horizontal` puts them side by side, `Vertical` one over the other | [the two halves](#the-two-halves) |
-| `Grows` | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks | [what happens when it is resized](#what-happens-when-it-is-resized) |
-| `Position` | where it sits, in pixels from the start of the axis | [the divider](#the-divider) |
-| `WideHandle` | a fat divider | [the divider](#the-divider) |
+| `Arrangement` → string | `Horizontal` puts them side by side, `Vertical` one over the other | [the two halves](#the-two-halves) |
+| `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks | [what happens when it is resized](#what-happens-when-it-is-resized) |
+| `Position` → number | where it sits, in pixels from the start of the axis | [the divider](#the-divider) |
+| `WideHandle` → boolean | a fat divider | [the divider](#the-divider) |
 
 No methods and no events of its own. The halves go in with
 [`Add`](Container.md#putting-children-in), in order.
@@ -27,7 +27,7 @@ No methods and no events of its own. The halves go in with
 
 | | |
 |---|---|
-| `Arrangement` | `Horizontal` puts them side by side, `Vertical` one over the other. **There is no `Fixed`**: two halves have an axis and nowhere to put a coordinate, which is why this property shadows [`Container`](Container.md#the-two-layout-models)'s. Default `"Horizontal"` |
+| `Arrangement` → string | `Horizontal` puts them side by side, `Vertical` one over the other. **There is no `Fixed`**: two halves have an axis and nowhere to put a coordinate, which is why this property shadows [`Container`](Container.md#the-two-layout-models)'s. Default `"Horizontal"` |
 
 The first child added is the start half — left or top — and the second is the
 end. A third `Add` throws; to change what is in a split, `Clear()` it and add
@@ -42,8 +42,8 @@ remembers its own divider.
 
 | | |
 |---|---|
-| `Position` | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
-| `WideHandle` | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
+| `Position` → number | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
+| `WideHandle` → boolean | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
 
 **`Position` is worth saving and putting back.** Where somebody dragged the
 divider is a fact about their screen and their eyes, and it belongs in the
@@ -54,7 +54,7 @@ in `Settings` for exactly that reason, and puts them back when the window opens.
 
 | | |
 |---|---|
-| `Grows` | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
+| `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
 
 `Start` keeps the end half at its size, which is what a detail pane beside a
 fixed-width list wants; `End` does the opposite, which is the shape of a sidebar

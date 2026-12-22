@@ -14,7 +14,7 @@ thread do it.
 
 | | | |
 |---|---|---|
-| `CurrentDirectory` | where the process is | [where it is running](#where-it-is-running) |
+| `CurrentDirectory` → string | where the process is | [where it is running](#where-it-is-running) |
 | `Get(name)` | the variable, or `null` — which is the difference between *empty* and *not set*, and both happen | [the variables](#the-variables) |
 | `HasDisplay` | whether there is a screen at all — what a tool that may run over ssh asks before opening a window | [the machine](#the-machine) |
 | `HomeDirectory` | the user's home | [where it is running](#where-it-is-running) |
@@ -45,7 +45,7 @@ this process's.
 
 | | |
 |---|---|
-| `CurrentDirectory` | where the process is. **Assigning enters it, and throws if there is no such directory** — a failure worth hearing about, since everything relative afterwards would otherwise be wrong |
+| `CurrentDirectory` → string | where the process is. **Assigning enters it, and throws if there is no such directory** — a failure worth hearing about, since everything relative afterwards would otherwise be wrong |
 | `HomeDirectory` | the user's home |
 | `TempDirectory` | where a temporary file belongs |
 

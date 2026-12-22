@@ -19,7 +19,7 @@ It is a `Widget` and a control like any other, so everything on
 | | | |
 |---|---|---|
 | `Dump()` | the last frame as text, one call per line — empty until something has been drawn | [testing a drawing](#testing-a-drawing) |
-| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` | [the input method](#the-input-method) |
+| `InputMethod` → boolean | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` | [the input method](#the-input-method) |
 | `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it | [the input method](#the-input-method) |
 | `Redraw()` | the drawing may have changed: ask again | [when it draws](#when-it-draws) |
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG | [off the screen](#off-the-screen) |
@@ -36,7 +36,7 @@ It is a `Widget` and a control like any other, so everything on
 
 | | |
 |---|---|
-| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit`. **A key that becomes text is then not a `KeyPress`** — letters, digits, punctuation and Space go to `TextInput`; Return, Tab, BackSpace, the arrows and anything with Ctrl stay keys. Off by default. For a drawing that edits text of its own; a `TextBox` has all of this already |
+| `InputMethod` → boolean | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit`. **A key that becomes text is then not a `KeyPress`** — letters, digits, punctuation and Space go to `TextInput`; Return, Tab, BackSpace, the arrows and anything with Ctrl stay keys. Off by default. For a drawing that edits text of its own; a `TextBox` has all of this already |
 | `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it. Does nothing while `InputMethod` is off |
 | **event** `TextInput(text)` | what the input method composed — a letter, an accented letter from a dead key, a compose sequence's result or an input method's whole answer. Raised only with `InputMethod` on; the text is to be inserted at the caret, replacing any selection |
 | **event** `Preedit(text, cursor)` | what the input method is **still composing**, to be drawn at the caret and not inserted: the text so far and the cursor inside it, in string indices. An empty `text` ends it — the next `TextInput` is the result, or nothing if it was cancelled |
