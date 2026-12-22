@@ -35,6 +35,13 @@ the library beside itself under `share/bintana/`; the source tree finds
   `"center"`), since some setters take another case and some refuse it, and
   the message names it. A list the host cannot answer -- `SourceEditor`'s
   languages and themes where GtkSourceView is not linked -- is not checked;
+- a `.form` value of the wrong type for its property -- `"false"` or `1` for a
+  boolean, `"120"` or `true` for a number, `5` or `null` for text, a word for a
+  list -- an error, with what to write: a boolean setter takes any value by
+  its truth, so `"false"` loads as `true`, and number and text setters refuse
+  what they cannot read, so the form does not load. Each property declares
+  what it holds, as its member's `Returns` (`Width -> number`, `Padding ->
+  string|number`, `Items -> string[]`); `Widget.Members` and the IDE show it;
 - a `.js` that does not compile, whether or not a `.form` sits beside it;
 - a `.js` on disk that `sources` does not list, so it is never loaded;
 - a key in `project.btp` that nothing reads;
