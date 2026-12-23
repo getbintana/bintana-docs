@@ -69,6 +69,7 @@ no options is the same thing.
 | text | a string, with its spaces kept. **`01234` is still the postal code** |
 | number, money | a `number` — a spreadsheet keeps one as a double, so `1234.50` arrives `1234.5` |
 | date, time | a `string`: `YYYY-MM-DD`, `YYYY-MM-DD HH:MM[:SS]` or `HH:MM`, in both the 1900 and 1904 epochs |
+| a length of time (`[h]:mm`) | a `string` with its hours, however many: `36:00`, `36:00:05`, `-01:30` |
 | boolean | `true` or `false` |
 | error | its own text, `#DIV/0!` and the like |
 | empty | `""` inside a row; a row ends at its last cell, so the cells after it are absent. `Width` is how many columns the widest row has |

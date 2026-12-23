@@ -936,7 +936,7 @@ callbacks. See [`Tray`](reference/globals/Tray.md).
 | | |
 |---|---|
 | `Load(path, [cancellable])` | the whole file as a string; throws if unreadable |
-| `Save(path, text)` | writes it — **atomically**: a temporary beside it, renamed over |
+| `Save(path, text)` | writes it — **atomically**: a temporary beside it, renamed over. A symbolic link is followed: what it points at is written |
 | `Append(path, text)` | adds to the end, creating the file if it is not there |
 | `Exists(path)`, `IsDir(path)` | |
 | `Delete(path)` | `g_remove`: a file, or an **empty** directory. Throws if it fails |
@@ -1135,7 +1135,7 @@ the second audit of the language (2026-12-01), and `File.Join` refuses with
 | `Files(path, pattern-or-options?, cancellable?)` | the **full paths** of the files, sorted |
 | `Folders(path, pattern-or-options?, cancellable?)` | the same for directories |
 | `Make(path)` | creates it and any missing parent |
-| `Copy(from, to, options?, cancellable?)`, `Delete(path)`, `DeleteTree(path, cancellable?)` | |
+| `Copy(from, to, options?, cancellable?)`, `Delete(path)`, `DeleteTree(path, cancellable?)` | `Copy` refuses a `to` that exists, or that is inside `from` |
 
 The blocking verbs of both pages take a [`Cancellable`](reference/globals/Cancellable.md)
 as their **last argument** and stop when it is raised: in a `Task`, the one to

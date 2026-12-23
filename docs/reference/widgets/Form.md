@@ -44,7 +44,7 @@ by name, in creation order — `Menus` (ro), `Serialize()` for the whole file, a
 | | |
 |---|---|
 | `Show()` | presents the window, and fires `Open` **before returning** the first time. **The runtime holds the form while its window is open**, so `new AskForm().Show()` needs no reference kept anywhere |
-| `Close()` | closes it, through `Form_Close`, which may refuse. The runtime's claim on the form ends here, and on `HideOnClose` when it is put away |
+| `Close()` | closes it, through `Form_Close`, which may refuse. The runtime's claim on the form ends here, and on `HideOnClose` when it is put away. Called in `Form_Open`, the form is closed when that returns and is never on screen |
 | `Modal` → boolean | blocks its parent. Made transient for the active window on `Show()` |
 | `HideOnClose` → boolean | put away instead of taken apart. **A closed form's window is destroyed**, so `Show()` on it is not a window either — it stays 0×0. Declare this, or construct the form again |
 | **event** `Open()` | the first time it is shown, **before `Show()` returns**. Where a form fills itself in |

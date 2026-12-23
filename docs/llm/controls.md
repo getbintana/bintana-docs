@@ -521,8 +521,8 @@ A number typed or stepped.
 | Member | |
 |---|---|
 | `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
-| `Max` → number | the ceiling, likewise. Default `1000000` |
-| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
+| `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along. Default `1000000` |
+| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Above `Max` it takes `Max` along. Default `-1000000` |
 | `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
 | `Value` → number | the number in it |
@@ -575,13 +575,13 @@ The same four words a `SpinBox` uses, asked with the mouse.
 
 | Member | |
 |---|---|
-| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
+| `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more. Default `0` |
 | `Inverted` → boolean | put the high end where the low one was |
 | `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
 | `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
 | `Orientation` → string | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
 | `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
-| `Step` → number | what an arrow key moves; Page moves ten of them. Default `1` |
+| `Step` → number | what an arrow key moves; Page moves ten of them. `Value` has at least the decimals this needs. Default `1` |
 | `Value` → number | where it sits |
 | `ValuePosition` → string | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
 | `ClearMarks()` | takes them all off |
@@ -1585,7 +1585,7 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 | `DefaultButton` (ro) | the button Enter presses, resolved from whichever declared `Default`. **`null` inside `Form_Open`** — it is settled after that handler |
 | `CancelButton` (ro) | the button Escape presses, likewise |
 | `Center()` | **a no-op on Wayland**: the compositor places windows. [`Screen`](library.md#screen) answers how big the desktop is, which is a different question from where a window goes |
-| `Close()` | closes it, through `Form_Close`, which may refuse. The runtime's claim on the form ends here, and on `HideOnClose` when it is put away |
+| `Close()` | closes it, through `Form_Close`, which may refuse. The runtime's claim on the form ends here, and on `HideOnClose` when it is put away. Called in `Form_Open`, the form is closed when that returns and is never on screen |
 | `Minimize()` | a verb because there is nothing to read back — GTK reports nothing about a minimised window |
 | `Show()` | presents the window, and fires `Open` **before returning** the first time. **The runtime holds the form while its window is open**, so `new AskForm().Show()` needs no reference kept anywhere |
 | **event** `Open()` | the first time it is shown, **before `Show()` returns**. Where a form fills itself in |

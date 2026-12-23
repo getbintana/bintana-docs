@@ -16,7 +16,7 @@ It is a `Widget` and a control like any other, so everything on
 | | | |
 |---|---|---|
 | `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise | [the number](#the-number) |
-| `Max` → number | the ceiling, likewise | [the range](#the-range) |
+| `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along | [the range](#the-range) |
 | `Min` → number | the floor | [the range](#the-range) |
 | `Numeric` → boolean | refuse anything that is not a number | [the number](#the-number) |
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves | [the range](#the-range) |
@@ -54,8 +54,8 @@ form that fills its fields in raises its own handlers, which is what the
 
 | | |
 |---|---|
-| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Default `-1000000` |
-| `Max` → number | the ceiling, likewise. Default `1000000` |
+| `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Above `Max` it takes `Max` along. Default `-1000000` |
+| `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along. Default `1000000` |
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 

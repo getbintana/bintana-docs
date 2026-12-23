@@ -14,7 +14,7 @@ It is a `Widget` and a control like any other, so everything on
 
 | | | |
 |---|---|---|
-| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds | [the number](#the-number) |
+| `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more | [the number](#the-number) |
 | `Inverted` → boolean | put the high end where the low one was | [how it is drawn](#how-it-is-drawn) |
 | `Max` → number | the ceiling | [the range](#the-range) |
 | `Min` → number | the floor | [the range](#the-range) |
@@ -32,7 +32,7 @@ It is a `Widget` and a control like any other, so everything on
 | | |
 |---|---|
 | `Value` → number | where it sits |
-| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
+| `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more. Default `0` |
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code**. It fires **while dragging**, once per step, which is what makes a live preview possible and what makes an expensive handler feel heavy |
 
 **A handler that costs something wants a guard.** Redrawing a chart on every step
@@ -46,7 +46,7 @@ restarts.
 |---|---|
 | `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
 | `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
-| `Step` → number | what an arrow key moves; Page moves ten of them. Default `1` |
+| `Step` → number | what an arrow key moves; Page moves ten of them. `Value` has at least the decimals this needs. Default `1` |
 
 ## How it is drawn
 
