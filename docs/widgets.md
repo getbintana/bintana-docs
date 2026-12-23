@@ -1762,6 +1762,12 @@ Doubling the nodes used to roughly quadruple the time; now it about doubles.
 `TableView`'s flat column is the one that does not move, and that is the clue to
 the other half: **it never had the second bug.**
 
+**And the roots added in one go reach the view in one change** — that table is
+the first fill, and a tree refreshed, cleared and filled again, was slower: GTK
+walks every row for each change, and a branch of 8000 nodes took 37 s. It takes
+21 ms. Nothing about `Add` changes: the nodes count and can be chosen, renamed or
+removed at once.
+
 **How a tree opens is the model's job, and `TreeView` was doing it by hand.**
 `TableView` passes `autoexpand` to `gtk_tree_list_model_new` and lets GTK open
 each row as it arrives; `TreeView` passed `FALSE` and opened every node itself on
