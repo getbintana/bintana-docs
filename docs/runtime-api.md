@@ -3856,7 +3856,8 @@ thread and the events are the runtime's, and the surface is the same.
 `EndOfLine`. `Write` queues and never blocks; `OnWritable` says the queue is
 empty. `Tls` on `Socket` is `true` for the system's store or `{ Ca, Cert }`
 for a named CA and/or a pinned certificate; `ServerSocket.Tls` is
-`{ Cert, Key }`. A `Task` worker has no loop and refuses these names.
+`{ Cert, Key }`, and `ServerSocket.Timeout` how long a client has for its
+handshake (30 seconds). A `Task` worker has no loop and refuses these names.
 
 A WebSocket client is the same shape, with `OnMessage(bytes, isText)` and a
 close handshake:
