@@ -968,8 +968,9 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 | `ReadOnly` → boolean | shown but not editable. **The program can still write to it**, which is what a log pane needs |
 | `Text` → string | everything in the buffer. Assigning replaces it all and **raises `Change`** |
 | `Wrap` → boolean | wrap long lines. Default `true` on a [`TextEditor`](../reference/widgets/TextEditor.md), `false` on a [`SourceEditor`](../reference/widgets/SourceEditor.md), which is the right default for each |
-| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
-| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
+| `SpellCheck` → boolean | underline in red the words `Spell` says are misspelt, as you type, with their corrections on a right-click. Default `false`; the scan waits for a 300 ms pause, and it draws nothing where `Spell.Available` is false. The language is `SpellLanguage`, or `Spell.Language` when that is empty |
+| `GrammarCheck` → boolean | underline in blue what `Spell.Grammar` finds in the sentences, with the reason and the corrections on a right-click. Default `false`; it is read in the background after a pause of a second, and a language that is only a dictionary has none (`Grammar` in `Spell.Languages`) |
+| `SpellLanguage` → string | the language this editor checks with, such as `es_AR`, for both underlines. **Empty follows `Spell.Language`**, which is what a normal application wants; one that is not on the machine leaves the editor unchecked rather than refusing, so a form stays portable |
 | `Line` (ro) | the line the cursor is on, **counting from 1** |
 | `Column` (ro) | the cursor's column |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one |

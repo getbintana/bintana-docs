@@ -16,6 +16,7 @@ everything here works the same in both.
 | `CanRedo` (ro) | the same, forwards | [undo](#undo) |
 | `CanUndo` (ro) | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from | [undo](#undo) |
 | `Column` (ro) | the cursor's column | [the cursor](#the-cursor) |
+| `GrammarCheck` → boolean | underline in blue what `Spell.Grammar` finds in the sentences, with the reason and the corrections on a right-click | [spell check](#spell-check) |
 | `Line` (ro) | the line the cursor is on, **counting from 1** | [the cursor](#the-cursor) |
 | `Modified` → boolean | the editing flag | [what is in it](#what-is-in-it) |
 | `Offset` (ro) | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one | [the cursor](#the-cursor) |
@@ -25,8 +26,8 @@ everything here works the same in both.
 | `ScrollX` → number | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `ScrollY` → number | the same downwards, which is the one a diff view keeps in step | [where it is scrolled to](#where-it-is-scrolled-to) |
 | `Selection` (ro) | the selected text, `""` for none | [the cursor](#the-cursor) |
-| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type | [spell check](#spell-check) |
-| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR` | [spell check](#spell-check) |
+| `SpellCheck` → boolean | underline in red the words `Spell` says are misspelt, as you type, with their corrections on a right-click | [spell check](#spell-check) |
+| `SpellLanguage` → string | the language this editor checks with, such as `es_AR`, for both underlines | [spell check](#spell-check) |
 | `Text` → string | everything in the buffer | [what is in it](#what-is-in-it) |
 | `Wrap` → boolean | wrap long lines | [what is in it](#what-is-in-it) |
 | `Append(text)` | at the end, **scrolling there**, whatever the cursor was doing — which is what a log pane wants and what makes a read-only editor the right control for one | [what is in it](#what-is-in-it) |
@@ -63,27 +64,39 @@ everything here works the same in both.
 
 | | |
 |---|---|
-| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type. Default `false`; the scan waits for a 300 ms pause, and without libspelling it draws nothing (ask `Spell.Available`). The language is `SpellLanguage`, or `Spell.Language` when that is empty |
-| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR`. **Empty follows `Spell.Language`**, which is what a normal application wants; a code with no installed dictionary leaves the editor unchecked rather than refusing, so a form stays portable |
+| `SpellCheck` → boolean | underline in red the words `Spell` says are misspelt, as you type, with their corrections on a right-click | [spell check](#spell-check) |
+| `GrammarCheck` → boolean | underline in blue what `Spell.Grammar` finds in the sentences, with the reason and the corrections on a right-click | [spell check](#spell-check) |
+| `SpellLanguage` → string | the language this editor checks with, such as `es_AR`, for both underlines | [spell check](#spell-check) |
 
-**It is the same scanner as [`Spell.Scan`](../globals/Spell.md).** The words
-are the ones the global names in the same ranges, and the underline is one
-`GtkTextTag` (`PANGO_UNDERLINE_ERROR_LINE`) over either editor's buffer --
-`TextEditor`'s plain `GtkTextView` and `SourceEditor`'s `GtkSourceView` alike.
-The scan runs after a pause, not on every keystroke; a program that wants the
-words itself calls `Spell.Scan` and draws them where it likes.
+**The two underlines are [`Spell.Scan`](../globals/Spell.md) and
+[`Spell.Grammar`](../globals/Spell.md) drawn over the editor's buffer.** The
+words are read after a 300 ms pause, and the sentences after a second in a
+background job; either cancels when the text changes. Each is a
+`GtkTextTag` (`PANGO_UNDERLINE_ERROR_LINE`) over `TextEditor`'s plain
+`GtkTextView` or `SourceEditor`'s `GtkSourceView`, red for a misspelt word and
+blue for a sentence. Both load the language in the background and wait for it
+rather than freezing the window.
+
+`SpellLanguage` is empty by default and follows `Spell.Language`; a code that
+is not on the machine leaves the editor unchecked rather than refusing, so a
+form stays portable. `GrammarCheck` draws nothing for a language that is only
+a dictionary (`Grammar` in [`Spell.Languages`](../globals/Spell.md)).
 
 ```js
 function Editor_Open() {
     this.Ed.SpellCheck = true;          // Spell.Language, usually the desktop's
-    this.Ed.SpellLanguage = "es_AR";    // or a dictionary this document chose
+    this.Ed.GrammarCheck = true;        // the sentences, underlined in blue
+    this.Ed.SpellLanguage = "es_AR";    // or a language this document chose
 }
 ```
 
-**Right-clicking a misspelt word opens the correction menu**: the dictionary's
+**Right-clicking a misspelt word opens the correction menu**: the
 suggestions, `Add to dictionary` (which stays in the person's word list) and
-`Ignore` (this session only). A surface that draws its own text reads the same
-answers from `Spell.WordAt` and [`Corrections`](../globals/Spell.md).
+`Ignore` (this session only). A sentence mark opens its message and
+corrections, with `Ignore this rule` for the program's run. A surface that
+draws its own text reads the same answers from `Spell.WordAt`,
+[`Corrections`](../globals/Spell.md) and
+[`Grammar`](../globals/Spell.md).
 
 ## Formatting
 

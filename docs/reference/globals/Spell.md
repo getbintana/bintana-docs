@@ -1,76 +1,90 @@
 # Spell
 
-The dictionary behind the wavy underline, and the checker a surface that draws
-its own text calls.
+The words and sentences behind the wavy underlines, and the checker a surface
+that draws its own text calls.
 
-`Spell` is [libspelling](https://gitlab.gnome.org/GNOME/libspelling) and the
-dictionaries Enchant finds on the machine. The two halves are separate on
-purpose: `Scan` answers the misspelt ranges of a string, which is all a
-[`DrawingArea`](../widgets/DrawingArea.md) needs, and `SpellCheck` on an
-[`Editor`](../widgets/Editor.md) uses the same ranges to apply a `GtkTextTag`
-and to open the correction menu on a right-click. The checker itself needs no
-widget.
+`Spell` is [liblanguage](https://github.com/liblanguage/liblanguage) and the
+language packs or Hunspell dictionaries installed on the machine. One engine
+answers both halves: `Scan` is the misspelt words of a text, which is all a
+[`DrawingArea`](../widgets/DrawingArea.md) needs while the person types, and
+`Grammar` is what is wrong with its sentences -- agreement, tense, punctuation
+-- for after a pause or for a `Task`. `SpellCheck` and `GrammarCheck` on an
+[`Editor`](../widgets/Editor.md) draw those same ranges and open the menu on a
+right-click. The engine has no widget in it, so the console host and a `Task`
+have it too.
 
 ```js
-Spell.Available                    // true with a dictionary loaded
+Spell.Available                    // true with a language loaded
 Spell.Language                     // "es_AR", the desktop's own
-Spell.Languages                    // [{ Code: "es_AR", Name: "español (Argentina)", Group: "español" }, …]
+Spell.Languages                    // [{ Code: "es_AR", Name: "Español (Argentina)", Group: "Español", Grammar: true }, …]
 Spell.Scan("una frse con errres")  // [{ Word: "frse", Start: 4, End: 8 }, …]
+Spell.Grammar("Las rectas es paralela.")
+                              // [{ Start: 11, End: 13, Message: …, Corrections: ["son"], Rule: …, Category: … }, …]
 ```
 
-**A language is an exact dictionary code.** `es` is not a dictionary even when
-`es_AR` is; the codes and their names are `Languages`. The runtime does not
-guess a variant, because a region's spelling is the person's choice and not a
-prefix match.
+**A language is one code, and a region needs no dictionary of its own.** `es_MX`
+is checked with the Spanish pack, and `Languages` lists every code and what it
+brings: `Grammar` is `false` when only a Hunspell dictionary is installed, and
+then `Scan` works and `Grammar` answers `[]`. The codes and their names are
+`Languages`.
 
-**It is optional at build time.** Without libspelling the name is still there:
-`Available` is `false`, `Languages` is empty, `Scan` answers `[]`, `Check`
-answers `true` and assigning `Language` says which package is missing. That is
+**It is optional at build time.** Without liblanguage the name is still there:
+`Available` is `false`, `Languages` is empty, `Scan` and `Grammar` answer `[]`,
+`Check` answers `true` and assigning `Language` says what is missing. That is
 the same bargain [`Cipher`](Cipher.md) makes with GnuTLS.
 
 ## Every member
 
 | | | |
 |---|---|---|
-| `Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs | [adding and ignoring](#adding-and-ignoring) |
-| `Available` | `true` when this build has libspelling and the current language has a dictionary | [the dictionary](#the-dictionary) |
-| `Check(word, [language])` | whether the dictionary has the word | [checking words](#checking-words) |
-| `Corrections(word, [language])` | the dictionary's suggestions, best first, at most ten | [checking words](#checking-words) |
-| `Ignore(word, [language])` | stops marking the word until the program ends | [adding and ignoring](#adding-and-ignoring) |
-| `Language` | the dictionary code in use, such as `es_AR` or `en_US` | [the dictionary](#the-dictionary) |
-| `Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take | [the dictionary](#the-dictionary) |
-| `Scan(text, [language])` | the misspelt words of a text as `{ Word, Start, End }`, in order | [checking words](#checking-words) |
-| `Supports(language)` | whether that exact dictionary code is installed | [the dictionary](#the-dictionary) |
-| `WordAt(text, at, [language])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one | [checking words](#checking-words) |
+| `Add(word, [language])` | adds the word to the person's **own dictionary**, where it stays across runs and counts in every language and every program that uses it | [adding and ignoring](#adding-and-ignoring) |
+| `Available` | `true` when this build has liblanguage and the language in use is on the machine | [the language](#the-language) |
+| `Check(word, [language])` | whether the word is right | [checking words](#checking-words) |
+| `Corrections(word, [language])` | the suggestions for a word, best first, at most ten | [checking words](#checking-words) |
+| `Grammar(text, [options])` | what is wrong with the sentences of a text rather than its words: agreement, tense, punctuation | [checking sentences](#checking-sentences) |
+| `Ignore(word, [language])` | stops marking the word, in that language, until the program ends | [adding and ignoring](#adding-and-ignoring) |
+| `Language` | the language in use, such as `es_AR` or `en`: the desktop's own until one is assigned, and `""` goes back to it | [the language](#the-language) |
+| `Languages()` | the languages on this machine as `{ Code, Name, Group, Grammar }`, sorted by `Name`, which is what the language calls itself | [the language](#the-language) |
+| `Scan(text, [options])` | the misspelt words of a text as `{ Word, Start, End }`, in order | [checking words](#checking-words) |
+| `Supports([language])` | whether that language can be used here, also when `Languages` lists it under another region; with none or `""`, the one in use | [the language](#the-language) |
+| `WordAt(text, at, [options])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one | [checking words](#checking-words) |
 
-## The dictionary
+## The language
 
 | | |
 |---|---|
-| `Available` | `true` when this build has libspelling and the current language has a dictionary. When it is false nothing is underlined and `Scan` is empty; assigning `Language` says what is missing |
-| `Language` | the dictionary code in use, such as `es_AR` or `en_US`. It is an **exact code from `Languages`**, not a bare language: `es` is not a dictionary even when `es_AR` is. Assigning a code with no installed dictionary throws; assigning `""` asks for the desktop's own |
-| `Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take. What a language menu is built from; the order is the provider's. **The one in use is always there when `Available` is true**: libspelling below 0.4.5 lists none under `LANGUAGE=C`, and then that one is the list, named by its code |
-| `Supports(language)` | whether that exact dictionary code is installed. `false` for `es` on a machine that only has `es_AR`; `""` asks about the current one |
+| `Available` | `true` when this build has liblanguage and the language in use is on the machine. When it is false nothing is underlined and `Scan` and `Grammar` are empty; assigning `Language` says what is missing |
+| `Language` | the language in use, such as `es_AR` or `en`: the desktop's own until one is assigned, and `""` goes back to it. **A region needs no dictionary of its own** when its language is here: `es_MX` is checked with `es`. Assigning one that is not on the machine throws |
+| `Languages()` | the languages on this machine as `{ Code, Name, Group, Grammar }`, sorted by `Name`, which is what the language calls itself. `Code` is what every `language` here takes, `Group` the name without the region, and `Grammar` is `false` when there is only a dictionary: then `Scan` works and `Grammar` finds nothing. The one in use is always there |
+| `Supports([language])` | whether that language can be used here, also when `Languages` lists it under another region; with none or `""`, the one in use |
 
-The default language is the one the desktop asks for, resolved against the
-dictionaries that are actually installed. On a machine with no dictionary at
-all `Available` is false and nothing is marked, rather than every word being
-marked by a checker that has nothing to compare against.
+The default language is the desktop's own, or `en_US` when the desktop asks for
+none and English is installed. It is resolved against the languages that are
+actually here. On a machine with no language at all `Available` is false and
+nothing is marked, rather than every word being marked by a checker that has
+nothing to compare against. A region of a language that is here is the same
+language: `es_MX` is Spanish, with whatever Spanish dictionary is installed.
 
 ## Checking words
 
 | | |
 |---|---|
-| `Check(word, [language])` | whether the dictionary has the word. **No dictionary means `true`**, so a missing language marks nothing rather than everything; ask `Available` first. `language` is one `Code` from `Languages` |
-| `Corrections(word, [language])` | the dictionary's suggestions, best first, at most ten. Empty when there are none rather than `null` |
-| `Scan(text, [language])` | the misspelt words of a text as `{ Word, Start, End }`, in order. **`Start` and `End` are JavaScript string indices** -- UTF-16 units, the ones `String.indexOf` and `slice` use -- and the range is `[Start, End)`. This is the call a surface that draws its own text uses: Math Paper maps the ranges through `Pdf.textSelection` and draws the wavy line itself. The last word of a text is included |
-| `WordAt(text, at, [language])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one. What a right-click asks before `Corrections` |
+| `Check(word, [language])` | whether the word is right. **No language means `true`**, so a missing one marks nothing rather than everything; ask `Available` first |
+| `Corrections(word, [language])` | the suggestions for a word, best first, at most ten. Empty when there are none rather than `null` |
+| `Scan(text, [options])` | the misspelt words of a text as `{ Word, Start, End }`, in order. **`Start` and `End` are JavaScript string indices** -- UTF-16 units, the ones `String.indexOf` and `slice` use -- and the range is `[Start, End)`. This is the call a surface that draws its own text uses, and it is quick enough to make while the person types. One letter alone and a word with a digit in it are never marked. `Skip` is what is not prose, as `Grammar` takes it, and a string instead of the options is the `Language`. **The first call loads the language**, up to a second or two; from a `Task` it does not stop the window, and the whole program shares what it loads |
+| `WordAt(text, at, [options])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one. What a right-click asks before `Corrections`. The options are `Scan`'s |
 
-`Scan` is the one member that is not a straight libspelling call: the checker
-answers about one word, and the runtime walks the text with Pango's log
-attributes to find the words, including the last one when the text ends without
-whitespace. It is what Math Paper uses to draw its own squiggles, and what the
-editors use to place their tag.
+The scanner is the runtime's own, not a call into the dictionary: it walks the
+UTF-8 once, treats an apostrophe or `·` as a joiner between letters (`don't`,
+`l’école`, `col·legi`), and accepts a compound the speller does not know when
+its pieces are right. A single letter, a word with a digit in it and scripts
+that write no space between words are left alone. `Skip` is what is not prose,
+as `Grammar` takes it, and it cuts a word it touches.
+
+The words of a language are loaded by the first call that needs them, in about
+a tenth of a second for Spanish; its grammar rules wait for the first
+`Grammar`. Both stay loaded for the rest of the program and are shared with
+the editors and every `Task`.
 
 ```js
 const bad = Spell.Scan(paragraph);
@@ -78,14 +92,47 @@ for (const word of bad)
     canvas.Underline(paragraph, word.Start, word.End);
 ```
 
+## Checking sentences
+
+| | |
+|---|---|
+| `Grammar(text, [options])` | what is wrong with the sentences of a text rather than its words: agreement, tense, punctuation. In order, with `Start` and `End` as `Scan` answers them, a `Message` for the person and up to ten `Corrections` for the range. Spelling is left to `Scan`. **`Skip` is what is not prose**, a list of `{ Start, End }` in order and apart: a formula or a piece of code keeps its place in the sentence, nothing inside it is reported and no correction rewrites it; with `Hidden: true` the sentence reads as if it were not there, as for a footnote mark. `IgnoreRules` is a list of `Rule` names to leave out, and a name without its `[2]` is every rule of the group. A string instead of the options is the `Language`. Empty when the language has no grammar here. **It costs far more than `Scan`**, about a quarter of a second for a page: call it after a pause, or from a `Task` |
+
+`Grammar` reads whole sentences: agreement, tense and punctuation. Each match
+carries `Start` and `End` in JavaScript's own indices, a `Message` for the
+person, up to ten `Corrections` for the range, and the `Rule` and `Category`
+that named it. Spelling is left to `Scan`.
+
+`Skip` marks what is not prose: a formula or a piece of code keeps its place in
+the sentence, nothing inside it is reported and no correction rewrites it.
+With `Hidden: true` the sentence reads as if the span were not there, as for a
+footnote mark. `IgnoreRules` is a list of `Rule` names to leave out; a name
+without its `[2]` is every rule of the group.
+
+**It costs far more than `Scan`** — about a quarter of a second for a page in
+Spanish — so call it after a pause, or from a `Task`. The first call that needs
+the grammar of a language loads its rules in place: its speller, the words
+already added and the personal dictionary stay, and a language that is only a
+dictionary answers `[]`.
+
+```js
+const issues = Spell.Grammar(note, {
+    Skip: [{ Start: formulaAt, End: formulaEnd }],
+});
+for (const issue of issues)
+    canvas.Underline(note, issue.Start, issue.End);
+```
+
 ## Adding and ignoring
 
 | | |
 |---|---|
-| `Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs. The explicit "add to dictionary" of a correction menu; use `Ignore` for this session only |
-| `Ignore(word, [language])` | stops marking the word until the program ends. It is not written to the personal dictionary; `Add` is what survives a restart |
+| `Add(word, [language])` | adds the word to the person's **own dictionary**, where it stays across runs and counts in every language and every program that uses it. The explicit "add to dictionary" of a correction menu; use `Ignore` for this session only. Throws when it cannot be saved |
+| `Ignore(word, [language])` | stops marking the word, in that language, until the program ends |
 
-Both are for a correction menu: `Get the suggestions, replace the range, and
-offer the two words that make the next suggestion unnecessary`. `Add` writes
-through Enchant to the user's own word list; `Ignore` is in memory and gone
-when the program exits.
+Both are for a correction menu: *replace*, or make the next suggestion
+unnecessary. `Add` writes the word to the person's one personal dictionary
+(`liblanguage/personal.dic` under the user's data directory) through
+liblanguage, so it survives restarts and counts in every language. The words
+Enchant kept before are taken over the first time. `Ignore` is in memory, in
+that language's speller, and is gone when the program exits.

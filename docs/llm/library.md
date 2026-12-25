@@ -2073,35 +2073,41 @@ resolution — which is how `ReportDocument` writes a PDF from a `main` project.
 
 ## Spell
 
-The dictionary behind the wavy underline, and the checker a surface that draws
-its own text calls. libspelling and the Enchant dictionaries on the machine;
-optional at build time, so `Spell.Available` is the first question.
+The words and sentences behind the wavy underlines, and the checker a surface
+that draws its own text calls. liblanguage and the language packs or Hunspell
+dictionaries on the machine; optional at build time, so `Spell.Available` is
+the first question. `Scan` is quick enough while the person types; `Grammar`
+reads whole sentences and costs more, for after a pause or from a `Task`.
 
 ```js
-Spell.Available                    // true with a dictionary loaded
+Spell.Available                    // true with a language loaded
 Spell.Language                     // "es_AR", the desktop's own
-Spell.Languages                    // [{ Code, Name, Group }, …]
+Spell.Languages                    // [{ Code, Name, Group, Grammar }, …]
 Spell.Scan("una frse con errres")  // [{ Word: "frse", Start: 4, End: 8 }, …]
+Spell.Grammar("Las rectas es paralela.") // [{ Start, End, Message, Corrections, Rule, Category }, …]
 ```
 
 | | |
 |---|---|
-| `Spell.Available` | `true` when this build has libspelling and the current language has a dictionary. When it is false nothing is underlined and `Scan` is empty; assigning `Language` says what is missing |
-| `Spell.Language` | the dictionary code in use, such as `es_AR` or `en_US`. It is an **exact code from `Languages`**, not a bare language: `es` is not a dictionary even when `es_AR` is. Assigning a code with no installed dictionary throws; assigning `""` asks for the desktop's own |
-| `Spell.Languages()` | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take. What a language menu is built from; the order is the provider's. **The one in use is always there when `Available` is true**: libspelling below 0.4.5 lists none under `LANGUAGE=C`, and then that one is the list, named by its code |
-| `Spell.Supports(language)` | whether that exact dictionary code is installed. `false` for `es` on a machine that only has `es_AR`; `""` asks about the current one |
-| `Spell.Check(word, [language])` | whether the dictionary has the word. **No dictionary means `true`**, so a missing language marks nothing rather than everything; ask `Available` first. `language` is one `Code` from `Languages` |
-| `Spell.Corrections(word, [language])` | the dictionary's suggestions, best first, at most ten. Empty when there are none rather than `null` |
-| `Spell.Scan(text, [language])` | the misspelt words of a text as `{ Word, Start, End }`, in order. **`Start` and `End` are JavaScript string indices** -- UTF-16 units, the ones `String.indexOf` and `slice` use -- and the range is `[Start, End)`. This is the call a surface that draws its own text uses: Math Paper maps the ranges through `Pdf.textSelection` and draws the wavy line itself. The last word of a text is included |
-| `Spell.WordAt(text, at, [language])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one. What a right-click asks before `Corrections` |
-| `Spell.Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs. The explicit "add to dictionary" of a correction menu; use `Ignore` for this session only |
-| `Spell.Ignore(word, [language])` | stops marking the word until the program ends. It is not written to the personal dictionary; `Add` is what survives a restart |
+| `Spell.Available` | `true` when this build has liblanguage and the language in use is on the machine. When it is false nothing is underlined and `Scan` and `Grammar` are empty; assigning `Language` says what is missing |
+| `Spell.Language` | the language in use, such as `es_AR` or `en`: the desktop's own until one is assigned, and `""` goes back to it. **A region needs no dictionary of its own** when its language is here: `es_MX` is checked with `es`. Assigning one that is not on the machine throws |
+| `Spell.Languages()` | the languages on this machine as `{ Code, Name, Group, Grammar }`, sorted by `Name`, which is what the language calls itself. `Code` is what every `language` here takes, `Group` the name without the region, and `Grammar` is `false` when there is only a dictionary: then `Scan` works and `Grammar` finds nothing. The one in use is always there |
+| `Spell.Supports([language])` | whether that language can be used here, also when `Languages` lists it under another region; with none or `""`, the one in use |
+| `Spell.Check(word, [language])` | whether the word is right. **No language means `true`**, so a missing one marks nothing rather than everything; ask `Available` first |
+| `Spell.Corrections(word, [language])` | the suggestions for a word, best first, at most ten. Empty when there are none rather than `null` |
+| `Spell.Scan(text, [options])` | the misspelt words of a text as `{ Word, Start, End }`, in order. **`Start` and `End` are JavaScript string indices** -- UTF-16 units, the ones `String.indexOf` and `slice` use -- and the range is `[Start, End)`. This is the call a surface that draws its own text uses, and it is quick enough to make while the person types. One letter alone and a word with a digit in it are never marked. `Skip` is what is not prose, as `Grammar` takes it, and a string instead of the options is the `Language`. **The first call loads the language**, up to a second or two; from a `Task` it does not stop the window, and the whole program shares what it loads |
+| `Spell.WordAt(text, at, [options])` | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one. What a right-click asks before `Corrections`. The options are `Scan`'s |
+| `Spell.Grammar(text, [options])` | what is wrong with the sentences of a text rather than its words: agreement, tense, punctuation. In order, with `Start` and `End` as `Scan` answers them, a `Message` for the person and up to ten `Corrections` for the range. Spelling is left to `Scan`. **`Skip` is what is not prose**, a list of `{ Start, End }` in order and apart: a formula or a piece of code keeps its place in the sentence, nothing inside it is reported and no correction rewrites it; with `Hidden: true` the sentence reads as if it were not there, as for a footnote mark. `IgnoreRules` is a list of `Rule` names to leave out, and a name without its `[2]` is every rule of the group. A string instead of the options is the `Language`. Empty when the language has no grammar here. **It costs far more than `Scan`**, about a quarter of a second for a page: call it after a pause, or from a `Task` |
+| `Spell.Add(word, [language])` | adds the word to the person's **own dictionary**, where it stays across runs and counts in every language and every program that uses it. The explicit "add to dictionary" of a correction menu; use `Ignore` for this session only. Throws when it cannot be saved |
+| `Spell.Ignore(word, [language])` | stops marking the word, in that language, until the program ends |
 
-**A language is an exact code.** `es` is not a dictionary even when `es_AR`
-is; `Languages` is the list. **`Scan` is the call for a surface that draws its
-own text** — Math Paper maps its ranges through `Pdf.textSelection`; the
-editors use the same ranges for their `SpellCheck` tag, and right-clicking a
-misspelt word there offers the corrections, `Add` and `Ignore`.
+**A language is one code, and a region needs no file of its own.** `es_MX` is
+checked with the Spanish pack, and `Languages` says which languages have
+`Grammar`: `false` when only a Hunspell dictionary is installed, and then
+`Scan` works and `Grammar` answers `[]`. **`Scan` is the call for a surface
+that draws its own text** — Math Paper maps its ranges through
+`Pdf.textSelection`; the editors draw both underlines and right-clicking opens
+the corrections, `Add`, `Ignore` or `Ignore this rule`.
 
 ## Screen
 
