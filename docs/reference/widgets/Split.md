@@ -19,8 +19,9 @@ follows is what is its own.
 | `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks | [what happens when it is resized](#what-happens-when-it-is-resized) |
 | `Position` → number | where it sits, in pixels from the start of the axis | [the divider](#the-divider) |
 | `WideHandle` → boolean | a fat divider | [the divider](#the-divider) |
+| **event** `Moved(position)` | the divider moved, by dragging it or assigning `Position` | [the divider](#the-divider) |
 
-No methods and no events of its own. The halves go in with
+No methods of its own. The halves go in with
 [`Add`](Container.md#putting-children-in), in order.
 
 ## The two halves
@@ -44,11 +45,20 @@ remembers its own divider.
 |---|---|
 | `Position` → number | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
 | `WideHandle` → boolean | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
+| **event** `Moved(position)` | the divider moved, by dragging it or assigning `Position`. The number is the new value in pixels from the start of the axis, the same `Position` reads afterwards; after a drag the last `Moved` is where the divider was left |
+
+**`Moved(position)` fires as the divider moves** — while the person drags it,
+and when `Position` is assigned from code — with the new position in pixels from
+the start of the axis, the number `Position` reads back. Assigning the value it
+already has raises nothing. A drag raises it along the way; the last one is
+where the divider was left.
 
 **`Position` is worth saving and putting back.** Where somebody dragged the
 divider is a fact about their screen and their eyes, and it belongs in the
 application's settings rather than in the form — the IDE keeps its four dividers
 in `Settings` for exactly that reason, and puts them back when the window opens.
+`Form.Remember` keeps the named ones too, and reads `Moved` if the program wants
+to keep them itself.
 
 ## What happens when it is resized
 

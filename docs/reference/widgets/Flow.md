@@ -52,6 +52,11 @@ narrow window from showing one enormous thumbnail per line, and a `MaxPerLine` o
 put it in a [`Scroller`](Scroller.md) explicitly; a `Flow` inside a page that
 already scrolls uses that one scroll, as the IDE palette does.
 
+**Inside an `Expander` or `Frame` it asks for the height it wraps into at the
+width it is given**, and the container takes that height with it as the width
+changes or the caption folds. A `Flow` without a width of its own keeps its
+minimum on a `Fixed`, like any control.
+
 ## What goes wrong
 
 - **Everything is on one line.** The flow has no width to wrap at: it needs

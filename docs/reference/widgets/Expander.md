@@ -31,6 +31,12 @@ expander inside a column makes the window shorter when it folds and taller when
 it opens; that is the point of it, and it is also why an expander at the *bottom*
 of a form behaves better than one in the middle, where everything under it moves.
 
+**An `Expander` holding a wrapping [`Flow`](Flow.md) takes the height the flow
+wraps into at the width it is given**, so a palette of folding groups sizes
+itself when the sidebar widens, narrows or folds — no `Bounds()` pass and no
+caption constant. A `Flow` given no width at all still has only its floor, as
+any control on a `Fixed`.
+
 A form that remembers whether it was open saves `Expanded` with the rest of its
 settings — the value is a fact about one person's habits, not about the form.
 

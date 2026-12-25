@@ -1333,7 +1333,9 @@ A `Panel` with a title.
 
 ## Expander
 
-A `Frame` that folds.
+A `Frame` that folds. A wrapping `Flow` (or a `Frame` around one) takes the
+height it wraps into at the width it is given, and folding takes that height
+back.
 
 | Member | |
 |---|---|
@@ -1354,7 +1356,10 @@ Rows and columns whose sizes come from what is in them. Children flow in order, 
 
 ## Flow
 
-A gallery: children wrap into as many columns as fit, and it scrolls itself.
+A gallery: children wrap into as many columns as fit. **It does not scroll
+itself**; put it in a `Scroller` when its rows can be taller than the room. Inside
+an `Expander` or `Frame` it takes the height it wraps into at the width it is
+given.
 
 | Member | |
 |---|---|
@@ -1528,6 +1533,7 @@ Two children with a draggable divider.
 | `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
 | `Position` → number | where it sits, in pixels from the start of the axis. Assigning moves it; reading gives where it is now, including after the user has dragged it |
 | `WideHandle` → boolean | a fat divider. Easier to grab, and the right answer when the two halves have no visible edge of their own |
+| **event** `Moved(position)` | the divider moved, by dragging it or assigning `Position`. The number is the new value in pixels from the start of the axis, the same `Position` reads afterwards; after a drag the last `Moved` is where the divider was left |
 
 ## Notebook
 
