@@ -83,9 +83,9 @@ an API stopped while a webhook beside it streams an answer is stopped when
 
 | | |
 |---|---|
-| `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open). A refused remote gets `403` before the handler runs. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1`; `127.0.0.0/8` matches any IPv4 loopback address |
+| `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open). A refused remote gets `403` before the handler runs, and before `Auth` asks it for a password. Exact means exact: on a dual-stack `"any"` server, `::1` is not `127.0.0.1`; `127.0.0.0/8` matches any IPv4 loopback address |
 | `Auth` | `{ Realm, Users }`: Basic over the whole server, `401` with the realm until the right password. Nothing set is open, and it reads back `null`. Like `Allow`, it takes effect at once |
-| `MaxBody` | bytes of request body accepted. **1 MiB when nothing is said**, `0` for no limit; a declared `Content-Length` past it is answered `413` **with the body never read**, and a body that arrives without one (chunked) stops being kept once it passes the number and is refused the same way. The handler runs for neither |
+| `MaxBody` | bytes of request body accepted. **1 MiB when nothing is said**, `0` for no limit; a declared `Content-Length` past it is answered `413` **with the body never read**, and a body that arrives without one (chunked) stops being kept once it passes the number and is refused the same way. The handler runs for neither. With `Auth`, a request without the password gets its `401` whatever its size, and its body is not kept |
 
 A CIDR entry in `Allow` is matched against `Remote` with a `GInetAddressMask`,
 and an invalid one is refused where `Allow` is assigned. `::1` and `127.0.0.1`
