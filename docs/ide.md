@@ -1017,11 +1017,23 @@ is worse than one that refused:
 | `Class.Make()`, a `static` | **refused**: a member of its class, and the receiver is not something this attributes |
 | `{ greet: 1 }`, `greet:` as a label, `cond ? greet : other` | **refused**: a key, a label or a ternary, and not a use this can attribute |
 | a name already declared, or a class of a library the project `uses` | **refused**: the two would collide at load |
-| a local variable or a parameter of the same name | **refused**: a scope is not something this can see |
+| a local variable or a parameter of the same name as a class, a function or a method | **refused**: a bare use could be either |
+| a local variable or a parameter, with the caret on it | renamed in its function, and only there: see below |
 | `<control>_<event>` | **refused**: rename the control, which carries its handlers along |
 | a form class | **refused**: F2 renames it, and moves its `.form` and `project.btp` with it |
 | a control | **refused**: the designer's rename is the one that carries its handlers |
 | a class a `.form` places as a control | renamed too: the form's `type` is rewritten through the same `retypeForms` F2 uses |
+
+**A local is renamed by asking the compiler and not by matching words.** `this.name`,
+`row.name` and `{ name: 1 }` stay as they are, `{ size }` becomes `{ size: len }`, in
+an object and in a destructuring alike, and a function inside that declares the name
+again keeps its own. Then the result is compiled and what it leaves undeclared is
+compared with what was undeclared before: a missed use or a captured name shows there.
+It is **refused**, with the file untouched, when the name is declared twice in the
+function (two loops with the same variable), when a use shares its line with another
+declaration of the name, when the new name already means something in the function,
+when a top-level name is exported or another file mentions it, and in a file that
+does not compile.
 
 A class whose file is named after it **moves with it**, because the file is where
 a project's class is looked for; one that shares its file with others stays where
