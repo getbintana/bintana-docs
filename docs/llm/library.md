@@ -2705,7 +2705,8 @@ clients.Save(c);                                      // UPDATE, by the key
 - **Write `balance TEXT` for a decimal column.** Never
   `NUMERIC`/`DECIMAL(12,2)`/`INTEGER`: those are *affinities* and sqlite turns
   `'19.90'` into the double `19.9`, losing the scale and the exactness. `Table`
-  refuses a decimal field over any column whose affinity is not TEXT.
+  refuses a decimal field over any column whose affinity is not TEXT, on every
+  statement until the table is put right.
 - **sqlite cannot then order or total that column, and that is sqlite's
   limitation — do it in the program.** `ORDER BY balance` compares bytes
   (`'9.00'` after `'10.00'`) and `SUM(balance)` goes through a double. Load the

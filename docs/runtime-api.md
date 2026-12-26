@@ -3451,7 +3451,8 @@ held as **TEXT**, because that is the standard type that keeps it exactly:
 `NUMERIC` and `DECIMAL(12,2)` are *affinities* and turn `'19.90'` into the REAL
 `19.9`, the scale gone and the value binary — which is what most ORMs declaring a
 `decimal` column actually get. `Table` refuses a decimal field over any column
-whose affinity is not TEXT.
+whose affinity is not TEXT, on every statement and not only on the first; the same
+`Table` works once the column is right.
 
 **The consequence is that sqlite cannot order or total such a column**: text
 compares byte by byte, so `'9.00'` follows `'10.00'`, and `SUM` goes through a
