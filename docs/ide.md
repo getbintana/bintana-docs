@@ -2542,6 +2542,13 @@ Renaming a form (`F2`) moves **both** files, rewrites the class name inside the
 `.js`, and updates `sources` and `startup` in `project.btp`. Moving only the
 `.form` would leave the runtime looking for a `<Class>.form` that no longer exists.
 
+**It is the class that is renamed and not the word.** A form is often called what its
+table is, so `"SELECT * FROM Cust"`, a label, `row.Cust` and the key of `{ Cust: id }`
+stay as they are: [the compiler says](#shiftf12-and-the-rename) which uses are the
+class. The lines where a string or a comment still says the old name are listed in the
+output, since one of them may mean the form. A `.js` that does not compile, or that
+uses the new name for something else, refuses the rename before anything is written.
+
 **A handler is the control's name and one of its events, and nothing longer.**
 Renaming `Btn` carries `Btn_Click` and leaves `Btn_Ok_Click` -- the handler of a
 control called `Btn_Ok` -- where it is; the pattern used to be `Btn_(\w+)`, and
