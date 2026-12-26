@@ -173,7 +173,11 @@ written leaves the writer usable; one that comes after part of an entry is in th
 broken, and the next call says so — `Abort()` it.
 
 **Not written: zip64.** An archive past 65,534 entries (65,535 is the number that means *look in
-the zip64 record*) or 4 GiB is refused with a sentence, as reading one is.
+the zip64 record*) or 4 GiB is refused with a sentence, as reading one is. With `Store`,
+`AddFile` refuses a file that does not fit before writing any of it, and the writer is still good
+for another; compressed, how much it takes is only known by writing it, so the refusal comes on
+reaching the limit and leaves the writer broken. Nothing is put at the path either way until
+`Finish()`.
 
 ```js
 const out = Zip.Create(path);
