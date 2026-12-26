@@ -18,7 +18,7 @@ holds the digits somebody wrote and does arithmetic on them.
 | `new Decimal(value, [decimals])` | from text, a number or another decimal | [making one](#making-one) |
 | `Abs()` | its magnitude | [asking about one](#asking-about-one) |
 | `Equals(other)` | whether the two are the same number | [asking about one](#asking-about-one) |
-| `IsExact` | whether the value is exactly what its digits say, which a division may make false | [asking about one](#asking-about-one) |
+| `IsExact` | whether the value is exactly what its digits say | [asking about one](#asking-about-one) |
 | `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money | [leaving the type](#leaving-the-type) |
 | `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` | [rounding](#rounding) |
 | `Scale` | how many decimal places it carries — `2` for money that came from `"19.99"` | [asking about one](#asking-about-one) |
@@ -38,8 +38,8 @@ holds the digits somebody wrote and does arithmetic on them.
 through the shortest text that is the same double -- which is what its literal
 says -- so `new Decimal(0.1)` is a tenth and `price + 0.2` works. What cannot be
 recovered is a double that is already wrong: `0.1 + 0.2` worked out as numbers is
-0.30000000000000004 before the decimal ever sees it, and is refused for having
-more than nine places. Everything that arrives as text — a field, a JSON file, a
+0.30000000000000004 before the decimal ever sees it, and a **number** with more
+than nine places is refused. A **text** may have up to eighteen. Everything that arrives as text — a field, a JSON file, a
 database column — should stay text until it is a `Decimal`.
 
 ## The operators
@@ -67,15 +67,31 @@ the next time it is added up.
 | `Scale` | how many decimal places it carries — `2` for money that came from `"19.99"` |
 | `Sign` | `-1`, `0` or `1` |
 | `Abs()` | its magnitude |
-| `IsExact` | whether the value is exactly what its digits say, which a division may make false |
+| `IsExact` | whether the value is exactly what its digits say. `false` for a third, written at nine places, and for one that needs more than eighteen places or more digits than fit: its text, its JSON and what a database stores are rounded, and the value in memory is not |
 | `Equals(other)` | whether the two are the same number. **`===` compares two objects by identity** — `new Decimal("1") === new Decimal("1.0")` is `false`, while `<=` and `>=` answer true because those are operators this type implements (`==` is `===` here) — so **this is the comparison**. It reads a number or machine text as the operators do, at any scale; a third is never equal to the nine-place text it rounds to. What is not a number (`null`, `""`, `"abc"`) is **refused**, as the operators refuse it, and not answered `false` |
+
+### What its text can hold
+
+The value is a fraction and stays exact; its **text** has room for eighteen
+decimal places and for about nineteen digits in all (a whole count up to
+9223372036854775807 in the last place). So a value is written:
+
+| | |
+|---|---|
+| whole, when it ends within that | `1234.567891 * 1.2345` is `1524.0740614395` |
+| at nine places, when it never ends | `10 / 3` is `3.333333333` |
+| at the places that fit, when it is large | `50000000000 / 3` is `16666666666.66666667` |
+
+`IsExact` is `true` for the first and `false` for the other two. **Writing one of
+those down rounds it, and nothing says so**: in a label, in JSON and in a database
+column alike. `Round` before storing decides the places yourself.
 
 ## Leaving the type
 
 | | |
 |---|---|
 | `toString()` | its own text — which is why `${d}` in a template is exact and never a double's spelling |
-| `toJSON()` | the same, so `JSON.stringify` writes the digits and **a decimal in a file reads back as itself**. A JSON *number* would be a double again |
+| `toJSON()` | the same, so `JSON.stringify` writes the digits and **a decimal in a file reads back as itself** whenever [`IsExact`](#what-its-text-can-hold) is `true`. A JSON *number* would be a double again |
 | `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money. Was `Number()`; a conversion is `To…`, as `Bytes.ToText()` and `ToHex()` are |
 
 The naming is the safety: nothing turns a decimal into a double by accident, and

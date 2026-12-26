@@ -2388,8 +2388,9 @@ new Decimal("10.00") / new Decimal("4")         // 2.50  — the column it had
 new Decimal("10") / new Decimal("4")            // 2.5
 ```
 
-A value with **no** exact decimal is written at nine places, rounded — and that
-rounding is in the text and never in the value, which is why multiplying it back
+A value with **no** exact decimal is written at nine places, rounded, or at fewer
+when its whole part leaves no room for nine; one that ends is written whole, up to
+eighteen. That rounding is in the text and never in the value, which is why multiplying it back
 still gives a whole ten. `IsExact` is the question, and `Trim()` drops places a
 value is not using.
 
@@ -2426,7 +2427,8 @@ new Decimal("1.5") * new Decimal("1.5")      // 2.25
 **Division is exact too**, which is the whole point of a fraction: `10 / 3` is
 ten thirds and not an approximation of it. What *cannot* be exact is writing one
 down — a third has no decimal form at any length — so a non-terminating value is
-shown at nine places and stays exact underneath.
+shown at nine places and stays exact underneath. Saving it saves the text, so
+`Round` first when the places matter.
 
 `Round(n, how)` is the one operation that deliberately **loses** something, which
 is why it is asked for by name: a third rounded to two places is 3.33 and is no

@@ -1903,11 +1903,12 @@ const total = price * qty + tax;             // exact, to the cent
 | `new Decimal(value, [decimals])` | from text, a number or another decimal; `decimals` fixes the scale |
 | `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
 | `Trim()` | drops trailing zeros: `2.50` → `2.5` |
-| `Abs()`, `Scale`, `Sign`, `IsExact` | |
+| `Abs()`, `Scale`, `Sign` | |
+| `IsExact` | whether the value is exactly what its digits say. `false` for a third, written at nine places, and for one that needs more than eighteen places or more digits than fit: its text, its JSON and what a database stores are rounded, and the value in memory is not |
 | `Equals(other)` | whether the two are the same number. **`===` compares two objects by identity** — `new Decimal("1") === new Decimal("1.0")` is `false`, while `<=` and `>=` answer true because those are operators this type implements (`==` is `===` here) — so **this is the comparison**. It reads a number or machine text as the operators do, at any scale; a third is never equal to the nine-place text it rounds to. What is not a number (`null`, `""`, `"abc"`) is **refused**, as the operators refuse it, and not answered `false` |
 | `ToNumber()` | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money. Was `Number()`; a conversion is `To…`, as `Bytes.ToText()` and `ToHex()` are |
 | `Decimal.Split(total, parts)` | pieces that add back up to the total, **exactly** |
-| `toString()`, `toJSON()` | its own text. Which is why `${d}` and `JSON.stringify(d)` are both exact, and why a decimal in a file reads back as itself |
+| `toString()`, `toJSON()` | its own text. Which is why `${d}` and `JSON.stringify(d)` are both exact while `IsExact` is `true`, and why a decimal in a file reads back as itself |
 
 `+ - * /`, `< > <= >=` and unary `-` all work, and mix with ordinary numbers and
 strings: `price * 3`, `price - "0.99"`.
