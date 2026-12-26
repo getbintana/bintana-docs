@@ -3320,6 +3320,11 @@ the machine has an ODBC driver for, through unixODBC on Linux and macOS and
 `LIMIT`/`OFFSET`, and a `Model` table only where the column types are known.
 See [`OdbcConnection`](reference/globals/OdbcConnection.md).
 
+**A text is stored and read whole, a NUL character (`\u0000`) included**, though
+sqlite's own `length()` counts only up to the first one and an ODBC driver may cut
+the text before it arrives. A statement or a table's name with one is refused, since
+only what comes before it would run.
+
 ### A cursor: many rows, a window at a time
 
 | | |

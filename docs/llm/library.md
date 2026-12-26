@@ -2679,6 +2679,9 @@ clients.Save(c);                                      // UPDATE, by the key
   detail is its own table.
 - **Values are bound, never interpolated.** There is no way to ask for anything
   else. Write `Where("name = ?", typed)`, never string concatenation.
+- **A text is stored and read whole, a NUL character included.** SQL's own text
+  functions stop at it: `length(note)` counts up to the first one, and
+  `length(CAST(note AS BLOB))` counts the bytes. In a *statement* a NUL is refused.
 - **A row is a file.** `Load` reads a row and `Serialize` writes one, so nothing
   converts values: a `Decimal` is stored as **text** (exact — a REAL would lose
   the cent), a boolean as sqlite's `0`/`1`, a date as `"YYYY-MM-DD"`.
