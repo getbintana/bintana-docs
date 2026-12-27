@@ -1150,7 +1150,7 @@ measures with.
 | `Font` | a Pango description (`"Cantarell Bold 10"`), or a partial one said over the widget's: `"Bold 11"` is the widget's family in bold at 11. Every frame starts at the widget's, so a drawing follows the desktop's font and text scale |
 | `Foreground` (ro) | the colour this widget's text is drawn in, resolved — the theme's, or the control's own `Foreground` if a form set one. The one fact a drawing cannot work out for itself. A *change* to it reaches the painter a turn later |
 | `LineCap` | `Butt` `Round` `Square` |
-| `LineDash` | an array of lengths, `[]` for solid |
+| `LineDash` | an array of lengths, `[]` for solid. Lengths that are all 0 are refused |
 | `LineJoin` | `Miter` `Round` `Bevel` |
 | `LineWidth` | in pixels. Default `1` |
 | `Arc(x, y, radius, from, to)` | **angles in degrees**, clockwise, zero at three o'clock. Appends to the path, so a pie slice is `MoveTo` the centre, `Arc`, `ClosePath`, `Fill` |
@@ -1165,12 +1165,12 @@ measures with.
 | `MoveTo(x, y)` | start somewhere |
 | `Polygon(points)` | the same, closed |
 | `Polyline(points)` | a flat array — `[x, y, x, y, …]` — as one call. Worth about 2× over a loop of `LineTo`, measured, because filling the array costs what the calls would |
-| `Pop()` | back to the last `Push` |
+| `Pop()` | back to the last `Push`, and `Color` reads what it was then. Throws with none to go back to |
 | `Push()` | remember the colour, the pen, the transform and the clip |
 | `Rectangle(x, y, width, height)` | into the path |
 | `Render(area, page, width, height)` | another control's page drawn here, at `width` by `height`, through its own `DrawPage` -- or `Draw` for page 0, or for a control that declares none -- as `Printer` would draw it. Under this painter's transform, so `Scale` first makes a preview or a thumbnail |
 | `Rotate(degrees)` | degrees, like `Arc` |
-| `Scale(x, [y])` | one argument scales both |
+| `Scale(x, [y])` | one argument scales both. By 0, nothing is drawn until the `Pop` that undoes it |
 | `Stroke()` | stroke the path, and clear it |
 | `Text(text, x, y, [options])` | the text with its top-left corner there, in `Font`. Leaves no path behind. `options` is `{ Width, Markup, Align }` — see below |
 | `TextHeight(text, [options])` | how tall it would be. A chart asking for a line's height passes `"0"`; the same options, so a wrapped or styled run measures as what it will be |
