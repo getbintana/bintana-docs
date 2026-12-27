@@ -228,6 +228,8 @@ feature, and a file that shows one is what reopens it.
   folder, or it is over the ceiling. Nothing was written.
 - **`Add` refused a name.** It would not survive extraction: a `../`, an absolute path, a
   drive letter, a backslash or an empty part. The sentence names which.
+- **`the archive is finished (or was aborted)`, or `the archive is closed`.** The verb was called after
+  `Finish()`, `Abort()` or `Close()` -- or one of its own options was a getter that did it.
 - **The file is not there after the program ran.** `Finish()` was never called, so the archive was
   a temporary that was removed. A writer is not an archive until it says so.
 - **A name with an accent is not found.** Compare it exactly as `Entries` spells it; a zip
