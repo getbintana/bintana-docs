@@ -415,7 +415,7 @@ tray.Show();
 | `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu. `Text` and button labels are prose -- wrap them in `Locale.Text` |
 | `OnClick` | assign `() => …`: the primary click. On macOS with a `Menu`, the click opens the menu and this is not called |
 | `OnMenu` | assign `(action) => …`: a menu item was chosen; `action` is its `Action`. The menu is data and actions, never callbacks |
-| `Show()` / `Hide()` | add the icon and its menu; answers the tray. Refused with no application, or with no status-notifier host on the desktop |
+| `Show()` / `Hide()` | add the icon and its menu; answers the tray. Refused with no application, or with no status-notifier host on the desktop. The icon stays until `Hide`, whether or not the program keeps the object |
 | `Tooltip` | the text the platform shows on hover |
 | `Visible` (ro) | whether the icon is shown now |
 
@@ -2930,7 +2930,7 @@ srv.Start();
 | `WebSocketOrigin` | the only `Origin` a WebSocket handshake may come from; `""` (the default) accepts any. **Read at `Start`**; assigning it while running is refused |
 | `WebSocketProtocols` | the subprotocols the server selects from; `[]` (the default) offers none. **Read at `Start`**; assigning it while running is refused |
 | `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off. Applies to connections made after the assignment |
-| `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
+| `Start()` | listens until `Stop`, whether or not the program keeps the object; throws naming the reason (a busy port says which one). A second `Start` is refused |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running`, `Port`, `Url` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
 | `Answer(status, [body], [options])` | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType`. **The second argument is always the body and the third always the options**. Answers `true`; **`false` for a held request that already ended** — the deadline answered first, or the server stopped — since answering after that is an ordinary outcome. **A client that closed its end is noticed only when the answer is written**, so `true` means handed to the connection, not read. A second `Answer` throws |

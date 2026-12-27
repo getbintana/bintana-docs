@@ -33,7 +33,7 @@ srv.Start();
 | `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off | [websocket](#websocket) |
 | `Running` | `Port` is declared until `Start`, actual after | [listening](#listening) |
 | `ServerName` | the `Server:` header | [listening](#listening) |
-| `Start()` | listens; throws naming the reason (a busy port says which one) | [listening](#listening) |
+| `Start()` | listens until `Stop`, whether or not the program keeps the object; throws naming the reason (a busy port says which one) | [listening](#listening) |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child | [listening](#listening) |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing | [listening](#listening) |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` | [listening](#listening) |
@@ -62,14 +62,15 @@ srv.Start();
 | `SocketPath` | a Unix socket path, or `""`. A server with one listens there instead of `Host`/`Port`, and `Url` reads `unix:<path>`; `Stop` removes the file. **A socket a crash left behind is cleared at `Start`**; one another server listens on, a file that is not a socket, and a path past the 107 bytes a socket can name are refused. An `Http.Client` with the same `SocketPath` talks to it. Unix only: `Start` refuses it on Windows. Set before `Start` |
 | `ServerName` | the `Server:` header; `""` for soup's own |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing: `https` when set, `null` when not. **Missing files fail at `Start`, naming them**. `ClientCA` validates client certificates and asks for one; `RequireClientCert` makes it mandatory, and needs a `ClientCA` |
-| `Start()` | listens; throws naming the reason (a busy port says which one). A second `Start` is refused |
+| `Start()` | listens until `Stop`, whether or not the program keeps the object; throws naming the reason (a busy port says which one). A second `Start` is refused |
 | `Stop()` | `true` while something was listening, `false` after — like signalling a reaped child. **From inside its own handler it waits for the handler**: `Answer` fills the message in and soup sends it when the handler returns, so `req.Answer(200, "bye"); srv.Stop();` answers first and disconnects after; so does an answer it gave late that is still being written. `Running` stays true until the deferred disconnect runs. **Another server's traffic never delays it**: a `Stop` from inside another server's handler disconnects at once |
 | `Running` | `Port` is declared until `Start`, actual after; `Url` is `""` until then, and empty again after `Stop` |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
 
 A listening server **counts like a watch**: a console project that returned from
-`main` with one running stays alive for its requests. Dropping it without
-`Stop()` disconnects. **A `Stop` from inside its own handler waits for the
+`main` with one running stays alive for its requests. **It listens until
+`Stop()`**, whether or not a variable still names it: a form that starts one stops
+it in `Form_Close`. **A `Stop` from inside its own handler waits for the
 handler**: `Answer` fills the message in and soup sends it when the handler
 returns, so disconnecting during the dispatch cut the response the handler had
 already written — `req.Answer(200, "bye"); srv.Stop();` answered with a closed

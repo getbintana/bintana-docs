@@ -28,7 +28,8 @@ tray.Show();
 One tray per application: a second `new Tray()` is refused. `Show` adds the
 icon and `Hide` removes it; the object keeps its icon, tooltip and menu, so a
 second `Show` is cheap. A visible tray holds the application alive, so closing
-the window does not end the program.
+the window does not end the program, and it stays until `Hide` whether or not a
+variable still names it.
 
 ## Every member
 
@@ -49,7 +50,7 @@ the window does not end the program.
 
 | | |
 |---|---|
-| `Show()` | add the icon and its menu; answers the tray. Refused with no application, or with no status-notifier host on the desktop |
+| `Show()` | add the icon and its menu; answers the tray. Refused with no application, or with no status-notifier host on the desktop. The icon stays until `Hide`, whether or not the program keeps the object |
 | `Hide()` | remove the icon but keep the object, so `Show` is cheap. Answers the tray |
 | `Visible` (ro) | whether the icon is shown now |
 

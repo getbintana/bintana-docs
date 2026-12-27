@@ -232,6 +232,27 @@ runtime handed it, and `Terminal.Run` is `Exec` by another name. What it buys is
 a smaller language to learn and to keep promises about. For real confinement the
 boundary is the process: the IDE already runs a project as a child.
 
+## What is running stays running
+
+**What you started goes on until you stop it, whether or not a variable still names
+it.** A server listening, a socket or a serial port open, a timer, a `Task`, a program
+from `Exec.Run`, a `File.Watch`, a player playing, a tray icon, a form on the screen:
+the runtime holds each from the verb that starts it (`Start`, `Open`, `Listen`, `Show`)
+to the one that ends it (`Stop`, `Close`, `Hide`), or until it ends on its own.
+
+```js
+function Main() {
+    const srv = Http.Server({ Port: 8080 });
+    srv.Request = (req) => req.Answer(200, "hello");
+    srv.Start();                 // still listening when Main has returned
+}
+```
+
+- **Letting go of the variable stops nothing.** A form that starts a server stops it
+  in `Form_Close`; otherwise it goes on, and so does what its handler names.
+- What is not running is ordinary JavaScript: with nobody naming it, it goes.
+- The end of the program closes whatever is left.
+
 ## Application
 
 | Member | |
