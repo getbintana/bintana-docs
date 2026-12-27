@@ -22,7 +22,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves | [the range](#the-range) |
 | `Value` → number | the number in it | [the number](#the-number) |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree | [the range](#the-range) |
-| **event** `Activate()` | Enter in the field, or a double click on a row | [the number](#the-number) |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value` | [the number](#the-number) |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** | [the number](#the-number) |
 
 ## When it is not a `SpinBox`
@@ -44,7 +44,11 @@ It is a `Widget` and a control like any other, so everything on
 | `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
 | `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**. None for the value it already has |
-| **event** `Activate()` | Enter in the field, or a double click on a row |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value`. Not when what was typed is no number: that Enter puts the old value back |
+
+**One Enter confirms and activates**: `Change` first, when the value is another one, and
+then `Activate`. A text that is no number leaves the value it had, and that Enter
+raises nothing: what is saved on `Activate` is never the value from before.
 
 **`Change` fires for an assignment**, the same as a [`TextBox`](TextBox.md)'s: a
 form that fills its fields in raises its own handlers, which is what the

@@ -30,7 +30,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Text` (ro) | what the field says, with the separators, the grouping and the unit | [the value](#the-value) |
 | `Value` → Decimal | the number, a `Decimal` | [the value](#the-value) |
 | `Wrap` → boolean | past `Max` comes back to `Min` | [the range](#the-range) |
-| **event** `Activate()` | Enter in the field | [the value](#the-value) |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value` | [the value](#the-value) |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** | [the value](#the-value) |
 
 ## When it is not a `DecimalBox`
@@ -53,7 +53,11 @@ It is a `Widget` and a control like any other, so everything on
 | `Decimals` → number | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen. Default `2`, up to `9`. `0` is whole numbers, up to `9` |
 | `Group` → boolean | thousands separators. **Off by default**, because a separator appearing while a number is typed is in the way. Default `false` |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** |
-| **event** `Activate()` | Enter in the field |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value`. Not when what was typed is no number: that Enter puts the old value back |
+
+**One Enter confirms and activates**: `Change` first, when the value is another one, and
+then `Activate`. Not when the text is refused, or what is saved on `Activate` would be
+the value from before.
 
 **What it holds is what it shows.** Assigning `19.995` to a box with `Decimals:
 2` holds `20.00`: the field's scale is the value's, and a program that needs to

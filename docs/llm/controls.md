@@ -530,7 +530,7 @@ A number typed or stepped.
 | `Value` → number | the number in it |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**. None for the value it already has |
-| **event** `Activate()` | Enter in the field, or a double click on a row |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value`. Not when what was typed is no number: that Enter puts the old value back |
 
 ## DecimalBox
 
@@ -552,7 +552,7 @@ double; this holds a `Decimal`, which is what money, a duration or a weight is.
 | `Value` → Decimal | the number, a `Decimal`. Assigning a `Decimal`, a number or text; **machine text first** (`"1234.567"`, which is what a `.form` and `Decimal.toJSON()` carry) and this desktop's spelling second (`"1.234,56"`) |
 | `Wrap` → boolean | past `Max` comes back to `Min` |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** |
-| **event** `Activate()` | Enter in the field |
+| **event** `Activate()` | Enter in the field, with the value typed already in `Value`. Not when what was typed is no number: that Enter puts the old value back |
 
 **What it holds is what it shows.** `Decimals` is the scale of the value and not
 only of the text: a 3-place amount assigned to a 2-place box is rounded to two,
