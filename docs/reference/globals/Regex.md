@@ -23,7 +23,7 @@ Regex.Escape(name)                    // a name as a literal inside a pattern
 | `IsMatch(text)` | whether it matches at all |
 | `IsMatchAt(text, index)` | whether it matches starting exactly at `index` -- the text is not copied, and what must come before is a lookbehind: `(?<=\bof )` |
 | `Match(text, [start])` | the first match at or after `start`, or `null` |
-| `Matches(text)` | every match, for a `for…of` |
+| `Matches(text)` | every match, for a `for…of`. A match of nothing is never inside an emoji |
 | `Replace(text, with, [count])` | the text with the matches replaced. **All of them** unless a count says how many. The replacement is a text (`$1`, `${name}`, `$&`, `$$`) or a function handed **one argument, the `Match`** -- a group is `m.Group(1)`, not a second parameter -- that answers text or a number; a function declaring more parameters, or answering anything else, is refused |
 | `Split(text)` | the pieces between the matches |
 | `Regex.Escape(text)` | the text as a **literal** inside a pattern |
@@ -52,6 +52,10 @@ new Regex("\\p{L}+", { Unicode: true }).IsMatch("ñ")  // true
 new Regex(".").Matches("🙂").length                    // 2
 new Regex(".", { Unicode: true }).Matches("🙂").length // 1
 ```
+
+A match of **nothing**, which `x*` or an empty pattern makes at every place, is never
+found inside an emoji, with `Unicode` or without it: `new Regex("x*").Replace("a🙂", "-")`
+is `-a-🙂-`.
 
 ## The engine, and the name that is gone
 
