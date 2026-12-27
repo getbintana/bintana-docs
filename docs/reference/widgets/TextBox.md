@@ -89,10 +89,11 @@ you type, so there is no button to press and nothing to wait for.
 | `MaxLength` → number | how many characters may be typed; `0` is no limit |
 | `ReadOnly` → boolean | shown but not editable. **The program can still write to it** — which is what a field that reports something wants |
 | `Password` → boolean | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |
-| **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**: the round trip goes out to GTK and back, so a form that fills a field in raises its own handler |
+| **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**, so a form that fills a field in raises its own handler. One event for a whole assignment, and **none for the text it already has** |
 
-**`Change` fires for an assignment.** Measured: `this.Txt.Text = "hello"` raises
-`Change` once. A form that fills its fields from a record and validates in
+**`Change` fires for an assignment**, once, with the new text in the field, and not at
+all when it is the text already there: `this.Txt.Text = this.Txt.Text.toUpperCase()`
+in `Txt_Change` settles by itself. A form that fills its fields from a record and validates in
 `Change` will validate while it is filling them in, which is the re-entrance every
 data form here has to deal with: a `loading` flag around the assignments, and the
 handler returns early while it is set.

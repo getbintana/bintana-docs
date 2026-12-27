@@ -23,7 +23,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Value` → number | the number in it | [the number](#the-number) |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree | [the range](#the-range) |
 | **event** `Activate()` | Enter in the field, or a double click on a row | [the number](#the-number) |
-| **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back | [the number](#the-number) |
+| **event** `Change()` | the value changed — stepped, typed, or **assigned from code** | [the number](#the-number) |
 
 ## When it is not a `SpinBox`
 
@@ -43,7 +43,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Value` → number | the number in it |
 | `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise. `0` is whole numbers |
 | `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
-| **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed — stepped, typed, or **assigned from code**. None for the value it already has |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 
 **`Change` fires for an assignment**, the same as a [`TextBox`](TextBox.md)'s: a

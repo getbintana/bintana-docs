@@ -42,7 +42,7 @@ everything here works the same in both.
 | `Redo()` | one step forward | [undo](#undo) |
 | `Select(line, [column], [length])` | selects from there | [the cursor](#the-cursor) |
 | `Undo()` | one step back | [undo](#undo) |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back | [what is in it](#what-is-in-it) |
+| **event** `Change()` | the value changed, including from an assignment in code | [what is in it](#what-is-in-it) |
 | **event** `Cursor()` | the cursor moved | [the cursor](#the-cursor) |
 | **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** | [keys before the editor has them](#keys-before-the-editor-has-them) |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment | [where it is scrolled to](#where-it-is-scrolled-to) |
@@ -58,7 +58,7 @@ everything here works the same in both.
 | `Wrap` → boolean | wrap long lines. Default `true` on a [`TextEditor`](TextEditor.md), `false` on a [`SourceEditor`](SourceEditor.md), which is the right default for each |
 | `ReadOnly` → boolean | shown but not editable. **The program can still write to it**, which is what a log pane needs |
 | `Modified` → boolean | the editing flag. **Clear it after saving**: nothing else does, and it is what a window title's asterisk and a *save before closing?* are read from. **Already true inside the `Change` an edit raises**, so the asterisk is drawn there -- unlike `CanUndo`, which is a turn late |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 ## Spell check
 

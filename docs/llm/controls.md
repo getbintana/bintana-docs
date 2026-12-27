@@ -278,6 +278,8 @@ is what `bta_emit` really passes, counted from the call — not from prose.
 
 `data` in `DragEnter`/`DragOver` is the dragged string, read off the target with preload on — the same value `Drop` arrives with, one gesture earlier. Still loading on a very early `enter` answers `""` rather than holding the event back. There is no feedback half for `FileDrop`: files from the desktop have no travelling string to preload, so a file drag still announces itself only on arrival.
 
+**A handler may change the control that raised it**: the change is announced at once, before the assignment returns, so `if (this.busy) return;` around it works on every control. A control assigned the value it already has announces nothing.
+
 ### What every widget also answers
 
 Written in `rad.js` rather than in C, and on every widget just the same:
@@ -510,7 +512,7 @@ One line of editable text.
 | `Insert(text)` | writes it at the caret and leaves the caret after it. Not `Text = ...`, which rebuilds the field and puts the caret at the end |
 | `Select(start, length)` | selects that run, counting from `0` |
 | `SelectAll()` | selects everything, so **the next keystroke replaces it** |
-| **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**: the round trip goes out to GTK and back, so a form that fills a field in raises its own handler |
+| **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**, so a form that fills a field in raises its own handler. One event for a whole assignment, and **none for the text it already has** |
 | **event** `Activate()` | Enter in the field, when `ActivatesDefault` is off |
 | **event** `IconClick()` | the icon inside the field was clicked |
 
@@ -527,7 +529,7 @@ A number typed or stepped.
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
 | `Value` → number | the number in it |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
-| **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed — stepped, typed, or **assigned from code**. None for the value it already has |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 
 ## DecimalBox
@@ -621,7 +623,7 @@ A date on one line, with a calendar in its popover.
 | `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows. It does not change `Value`, which is always ISO |
 | `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
 | `Placeholder` → string | what the button reads while `Value` is `""`. Default `"—"`; `""` restores the dash. **Translated** |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 **`Value = ""` is no date**, which is what an optional one needs: `Field.Date`
 already spells the empty date that way and lets it through when the field is not
@@ -656,7 +658,7 @@ the same ISO text; this one has the room to mark days on it.
 | `ClearMarks()` | takes them all off |
 | `Mark(date)` | marks that date. Marking one twice marks it once |
 | `Unmark(date)` | takes that one off. One that was not marked is not an error |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 **A mark is a date, and only the ones in the month on screen are drawn.** Mark
 the 4th of April while March is showing and nothing appears until the page is
@@ -682,7 +684,7 @@ A swatch that opens the desktop's chooser, with a clear beside it.
 | Member | |
 |---|---|
 | `Value` → string | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything. `""` is no colour, and the button shows the cleared state. What comes back is what `Background` takes |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 ## FontButton
 
@@ -691,7 +693,7 @@ The font shown in itself, with a clear beside it.
 | Member | |
 |---|---|
 | `Value` → string | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](../reference/widgets/Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](library.md#text) measures with. `""` is no font, meaning *the theme's* |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 ## The four lists
 
@@ -991,7 +993,7 @@ shape — a `GtkSourceView` *is* a `GtkTextView`.
 | `Redo()` | one step forward |
 | `Select(line, [column], [length])` | selects from there. A column past the end of the line is the end of the line |
 | `Undo()` | one step back |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 | **event** `Cursor()` | the cursor moved. `Line` and `Column` say where |
 | **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it**. `KeyPress` arrives after: the view has taken Tab, Enter, the arrows and every printable key by then, so it cannot turn Tab into a snippet or Enter into something that is not a newline. Answer `true` to take the key and the editor never sees it. `key` is a name like `Tab`, `Return` or `a` |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment. One event for a diagonal move. Two panes locked together is `Before_Scroll(x, y) { this.After.ScrollY = y; }`, and it does not loop: assigning a value it already has emits nothing |

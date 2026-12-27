@@ -18,14 +18,14 @@ It is a `Widget` and a control like any other, so everything on
 | `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows | [what it reads](#what-it-reads) |
 | `Placeholder` → string | what the button reads while `Value` is `""` | [no date at all](#no-date-at-all) |
 | `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it | [the date](#the-date) |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back | [the date](#the-date) |
+| **event** `Change()` | the value changed, including from an assignment in code | [the date](#the-date) |
 
 ## The date
 
 | | |
 |---|---|
 | `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it. Default is today |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 **Turning the page in the popover is a change of value.** GTK has one date and no
 separate notion of *the month on screen*, so browsing from March to April moves

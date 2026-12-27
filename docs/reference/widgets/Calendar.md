@@ -23,14 +23,14 @@ It is a `Widget` and a control like any other, so everything on
 | `ClearMarks()` | takes them all off | [marking days](#marking-days) |
 | `Mark(date)` | marks that date | [marking days](#marking-days) |
 | `Unmark(date)` | takes that one off | [marking days](#marking-days) |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back | [the date](#the-date) |
+| **event** `Change()` | the value changed, including from an assignment in code | [the date](#the-date) |
 
 ## The date
 
 | | |
 |---|---|
 | `Value` → string | the chosen day as `"YYYY-MM-DD"` — the same text a [`Day`](../../llm/library.md#day) works in. Default is today |
-| **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
+| **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 **A `Calendar` refuses `""`.** A month is drawn with a day on it and there is no
 way to draw one without; the empty date belongs to

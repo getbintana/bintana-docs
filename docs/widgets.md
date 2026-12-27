@@ -633,6 +633,19 @@ handler that never fires. A component of the project declares its own with
 `static Events = [...]`, which is the same list the designer offers on a double
 click.
 
+**A handler may change the control that raised it.** The change is announced at once,
+before the assignment returns, so the flag anybody puts up for it works on every
+control; and a control assigned the value it already has announces nothing.
+
+```js
+Cmb_Select() {
+    if (this.busy) return;
+    this.busy = true;
+    this.Cmb.Items = this.itemsFor(this.Cmb.Text);     // Select again, and it returns
+    this.busy = false;
+}
+```
+
 ## Shortcut: the key that presses a control
 
 ```json
