@@ -1586,7 +1586,9 @@ set as it is. `RowList` and `TableView` do the same.
 `RemoveRow` -- and nothing is selected by it: the arrows go on from there. GTK
 would hand the focus to the next control, and a list there selects a row as it
 arrives, so refilling one list raised `Select` in the one beside it. The same in
-`RowList` and `TableView`.
+`RowList`, `TableView` and `TreeView`, where closing a branch over the focus does
+not lose it either. And `SetFocus()` arrives on the row selected in the four, so the
+arrows go on from it.
 
 `Activate(i)` does from code what the double click does, the way `Button.Click()`
 presses a button. It selects the row first, and alone where several are

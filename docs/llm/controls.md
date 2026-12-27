@@ -239,7 +239,7 @@ Every control and every container has all of this.
 | `Raise()` | to the top of the painting order, among its siblings on a surface |
 | `Remove()` | detaches it from its parent **without destroying it**, so it can be put somewhere else |
 | `Resize(width, height)` | sets `Width` and `Height` together; on a shown `Form` it is the window's size, asked again for a few frames so that a configure for an earlier size cannot undo it |
-| `SetFocus()` | gives it the keyboard focus |
+| `SetFocus()` | gives it the keyboard focus. In a list it arrives on the row selected |
 | `Show()` | makes it visible |
 | `SizeRequest()` | `[width, height]` as requested, with `-1` on an axis nobody declared. What the serialiser asks, so that a measurement never becomes a floor |
 | `StyleRule()` | the CSS rule this widget's own class currently carries |
