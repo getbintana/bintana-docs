@@ -1116,6 +1116,12 @@ all fixed in the runtime rather than worked around in the program:
   under it); and `SetNamespace` searches the ancestors in a detached tree too, where it
   used to declare the parent's namespace again on every child.
 
+**Moving an element keeps its namespace**, and its attributes': `Add`, `Insert` and
+`SetNamespace` write a declaration where the new place lacks it. It used to be written
+with a prefix nobody declared, or as belonging to whatever the new place declared.
+`SetAttrNS` refuses a URI that is only the default namespace, and `SetNamespace` a
+prefix that is not one.
+
 Indentation was measured and left alone: the canonical shape costs 59 % more bytes
 uncompressed and 5.5 % inside a zip.
 

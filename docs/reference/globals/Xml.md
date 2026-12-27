@@ -113,10 +113,10 @@ r.Text         // ""
 | | |
 |---|---|
 | `Attr(name)` | the value of an attribute **with no namespace**, `""` for one that is present and empty, `null` for one that is not |
-| `SetAttr(name, value)` | both as text; creates or replaces. A value XML cannot carry is refused, as `Text` refuses one |
+| `SetAttr(name, value)` | both as text; creates or replaces. A value XML cannot carry is refused, as `Text` refuses one, and so is `xmlns`, which is a declaration: `SetNamespace` writes it |
 | `RemoveAttr(name)` | takes the attribute with no namespace away; one that is not there is not an error |
 | `AttrNS(uri, name)` | the same for an attribute in a namespace — `xml:lang` is `AttrNS("http://www.w3.org/XML/1998/namespace", "lang")`, since an unprefixed name means no namespace at all. `SetAttrNS` refuses a namespace not declared in scope |
-| `SetAttrNS(uri, name, value)` | writes one. The namespace has to have a prefix in scope -- declared on this element or an ancestor, by `DeclareNamespace` or by a parsed document |
+| `SetAttrNS(uri, name, value)` | writes one. The namespace has to have a prefix in scope -- declared on this element or an ancestor, by `DeclareNamespace` or by a parsed document. A default declaration is not one: it does not apply to attributes |
 | `RemoveAttrNS(uri, name)` | takes away the attribute in that namespace; one that is not there -- or only a DTD's default -- is not an error |
 | `AttributeNames()` | the local names, sorted as the file had them |
 
@@ -157,7 +157,7 @@ An `xmlns` declaration is not in `AttributeNames()` and cannot be read with
 | `Name` → string (ro) | the local name, the prefix, the URI — `""` when there is none |
 | `Prefix` → string (ro) | the prefix, `""` when there is none |
 | `Namespace` → string (ro) | the URI, `""` when there is none |
-| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
+| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again. What is under it keeps the namespace it had, and what had none takes a default one, as with `Add` |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet. A prefix is required (a default namespace is `SetNamespace`'s); one already bound to the same URI in scope writes nothing, and one bound to another URI here or above is refused |
 
 ```js
@@ -185,7 +185,27 @@ read back, answered the URI. So `SetNamespace` on the root of a part is the whol
 of it, and nothing below repeats the declaration -- in a detached tree too, where
 `SetNamespace` on a child used to declare the parent's namespace again. What is
 given up is a child *meant* to have no namespace under a default one, which would
-need `xmlns=""`; this API does not write that.
+need `xmlns=""`; that is written only for an element put out of every namespace with
+`SetNamespace("")`. It is the same for children that were there first: `SetNamespace`
+on their parent gives a default namespace to those with none.
+
+**What has a namespace keeps it, wherever it is put.** `Add`, `Insert` and
+`SetNamespace` write a declaration where the new place has none that says the same,
+for elements and for attributes, and nothing where it has:
+
+```js
+const doc = Xml.Parse('<r><a xmlns:x="urn:x"><x:k/></a><c/></r>');
+
+doc.Root.Find("c").Add(doc.Root.Find("a").Find("k"));
+// <r><a xmlns:x="urn:x"/><c><x:k xmlns:x="urn:x"/></c></r>
+```
+
+That `x:k` used to be written with nobody declaring `x`, and read back it was an
+element named `x:k` that `Find("k")` did not find; under another default namespace it
+was read as belonging to that one. An attribute whose prefix means something else in
+the new place is written with another prefix -- compare `AttrNS`, not the spelling. A
+prefix inside a *value* (`xsi:type="x:Kind"`) is text to `Xml`, and declaring it where
+it goes is the program's.
 
 Asking twice for the same namespace is one declaration. A *different* URI for a
 prefix (or a default namespace) the element already declares throws, naming the
@@ -200,7 +220,7 @@ A name that is not one — with a space in it, say — is refused at `Add` and
 | | |
 |---|---|
 | `Element(name)` | a detached element; its own tree, not in any document |
-| `Add(child)` | a node or an element name. An element with no namespace added under a default namespace **takes it** -- and so does what is under it with none -- because that is what the written text says; the tree used to answer `""` for it while the text, read back, answered the URI. A second argument is refused: the value goes on what it answers -- `parent.Add(Xml.Element("Name")).Text = text` |
+| `Add(child)` | a node or an element name. An element with no namespace added under a default namespace **takes it** -- and so does what is under it with none -- because that is what the written text says; the tree used to answer `""` for it while the text, read back, answered the URI. A second argument is refused: the value goes on what it answers -- `parent.Add(Xml.Element("Name")).Text = text`. What has a namespace keeps it wherever it is put, attributes too: a declaration is written where the new place has none that says the same |
 | `Insert(index, child)` | before the element child at `index`, or at the end |
 | `Remove()` | takes the node out for good. **An argument is refused** -- it is *this* node that goes, so `child.Remove()` and not `parent.Remove(child)`, which took the parent out |
 | `Copy()` | a detached subtree of its own |
@@ -325,7 +345,10 @@ that is a mistake in the program, not a fact about the file.
   carry -- often a control character pasted from somewhere, or half an emoji cut by a
   `slice`. Take it out before assigning; the sentence says where it is.
 - **`SetAttrNS` says no prefix is declared.** Declare one with `DeclareNamespace(uri,
-  prefix)` on the element or an ancestor.
+  prefix)` on the element or an ancestor. `xmlns="…"` for the same URI is not enough: a
+  default namespace does not apply to attributes, so there would be no way to write it.
+- **`SetAttr("xmlns", …)` throws.** A declaration is not an attribute; it is
+  `SetNamespace(uri)`, or `DeclareNamespace(uri, prefix)` for one with a prefix.
 
 - **`Parse` threw naming a line and a column.** A malformed document is not an
   empty one. Catch it, or `File.Exists` first for the file road.

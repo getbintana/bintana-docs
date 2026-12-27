@@ -663,7 +663,7 @@ A **document** answers `Root` (→ element, or `null`). An **element** answers:
 | `Add(child)`, `Insert(index, child)`, `Remove()` | see below |
 | `Parent` → XmlNode | the parent element, or `null` for a root or a detached node |
 | `Copy()` | a detached subtree of its own |
-| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
+| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again. What is under it keeps the namespace it had, and what had none takes a default one, as with `Add` |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet. A prefix is required (a default namespace is `SetNamespace`'s); one already bound to the same URI in scope writes nothing, and one bound to another URI here or above is refused |
 
 **A node from another tree is copied in, and `Add` answers the node that is in
@@ -679,7 +679,9 @@ the element already declares throws, naming the one it has.
 how `r:id` is written (`book.DeclareNamespace(RELS, "r")`, then `SetAttrNS(RELS, "id",
 …)` on a sheet); one bound to another URI in scope is refused. **An element added
 under a default namespace takes it**, with what is under it -- the tree says what the
-text will. **What `Xml` writes, `Xml` reads**: `Text`, `SetAttr` and `SetAttrNS` refuse a
+text will. What has a namespace keeps it when it is moved or its parent gets another:
+the declaration is written where it is missing. `SetAttrNS` needs a *prefix* in scope
+(a default namespace does not apply to attributes), and `SetAttr("xmlns", …)` throws. **What `Xml` writes, `Xml` reads**: `Text`, `SetAttr` and `SetAttrNS` refuse a
 NUL, a control character other than tab/newline/return, U+FFFE/FFFF and half a
 surrogate pair, naming it -- each used to be written into a document `Xml.Parse`
 refused, and a NUL cut the text short in silence.
