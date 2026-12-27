@@ -1577,6 +1577,11 @@ without watching for double clicks by hand. `ActivateOnSingleClick` turns one
 click into the decision, for a list that *is* the choice -- a palette, a picker in
 a popover -- and is off, like every other list here.
 
+Whatever the gesture, **the row activated is left the only one selected**, so
+`Index` names it: with several selected, Enter on another row had the handler
+open the first of them. Ctrl or Shift held is somebody adding rows, and leaves the
+set as it is. `RowList` and `TableView` do the same.
+
 `Activate(i)` does from code what the double click does, the way `Button.Click()`
 presses a button. It selects the row first, and alone where several are
 allowed, deliberately: `Activate` carries no

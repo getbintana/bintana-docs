@@ -150,7 +150,7 @@ and their own requests; only their heights are equal.
 | `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
-| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one* |
+| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 `Index` answers the **first** selected row once there is more than one; ask
 `Selection` whenever `MultiSelect` is on. `Text` follows `Index`, so it is the

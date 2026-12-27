@@ -781,7 +781,7 @@ A list of strings.
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `SelectAll()` | with `MultiSelect` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
-| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one* |
+| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 **Accessibility is three words and one relation.** GTK names a button by its words and nothing else: a button that is only an icon, a field beside a caption and a picture are *unnamed* to a screen reader. `AccessibleName` and `AccessibleDescription` say it; **a button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when `AccessibleName` is empty (words given to it later take over); `Label.For = "TxtName"` says which field a caption captions. `AccessibleHidden = true` marks a control as decoration: a screen reader skips it. `AccessibleInfo()` reads back what GTK holds, which is what a test asserts. Mnemonics are refused, as before: Orca does not need one.
 
@@ -915,7 +915,7 @@ A list with columns, **and its rows may nest**. The control to reach for wheneve
 | `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing. The indices stay the declared ones |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
 | **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`). Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
-| **event** `Activate()` | a double click on a row, or Enter on it. The gesture for *open this one* |
+| **event** `Activate()` | a double click on a row, or Enter on it. The gesture for *open this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 | **event** `Data(row, column)` | the table needs a cell. **The return value is the answer**: a string, or `{ Text, Icon, Uri, Style, Editable }` for a cell with a picture, an address or a theme class of its own, or one that does not edit in a column that does (`Editable: false`). In a `Link` column an absent `Uri` means the text is the address and `""` means this cell is not a link |
 | **event** `Sort(column, ascending)` | a sortable header was clicked. **The handler decides** — `SortBy` is what actually reorders |
 | **event** `CellEditor(row, column)` | an edit is about to begin -- a click, F2 or `EditCell`. `row` is an index in a flat table and a key in a tree. **Returning `false` refuses it**; an object is this edit's editor over the column's -- `{ Items: [...] }` for a list that is the row's, `{ Max: 1000 }`, or `{ Kind: "Date" }` for a cell whose kind depends on its row (a `Check` column stays one). For a `Custom` column this is the whole edit: open the dialog here and write with `SetCell` |
@@ -1455,7 +1455,7 @@ One row per child, each row **a widget of its own**, with scrolling and selectio
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `SelectAll()` | with `MultiSelect` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
-| **event** `Activate()` | Enter in the field, or a double click on a row |
+| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 | **event** `Filter(control, index)` | asked while the list is laid out. **Returning `false` hides the row**; no handler shows every one. A lookup and nothing else |
 
 ## Overlay

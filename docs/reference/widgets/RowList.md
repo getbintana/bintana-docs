@@ -140,7 +140,7 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 | `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
-| **event** `Activate()` | Enter in the field, or a double click on a row |
+| **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 **An assignment chooses, and `Select(index)` adds.** With `MultiSelect` on,
 `Index = 3` leaves that row selected and no other, with one `Select`;
