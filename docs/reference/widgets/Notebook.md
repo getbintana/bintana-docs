@@ -24,7 +24,7 @@ follows is what is its own.
 | `RemovePage(index)` | takes that page out, and the control in it goes with it | [the pages](#the-pages) |
 | `SetAction(control, [where])` | puts a widget **in the tab strip** instead of making it a page | [a widget in the strip](#a-widget-in-the-strip) |
 | `SetTabLabel(index, label)` | renames one, and **`label` is a widget** like `Append`'s — what a tab showing a file name and an asterisk needs | [the strip](#the-strip) |
-| **event** `Switch(index)` | a different page is showing — chosen by the user or assigned | [the page showing](#the-page-showing) |
+| **event** `Switch(index)` | a different page is showing — chosen by the user, assigned, or left in front by a page that was taken out | [the page showing](#the-page-showing) |
 | **event** `Reordered(page, index)` | the pages changed order — a tab dragged along the strip, or `Reorder(page, index)` from code, and **both arrive here** | [the pages](#the-pages) |
 
 ## The pages
@@ -51,14 +51,20 @@ the wrong page from the next click on.
 
 | | |
 |---|---|
-| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
-| **event** `Switch(index)` | a different page is showing — chosen by the user or assigned |
+| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`** before the assignment is over. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| **event** `Switch(index)` | a different page is showing — chosen by the user, assigned, or left in front by a page that was taken out. `index` is `Current`, **the page arrived at**, and the handler may assign `Current`, add pages and take any of them out, the one just shown included |
 
 **`Current` in a `.form` is the page the form opens on.** The loader applies a
 node's properties before it builds its pages, so the index is kept and applied
 when that page arrives — and so is an assignment from code that names a page
 not added yet. A form designer that shows other pages while editing keeps that
 in the node's `design` block, not here: see [ide.md](../../ide.md).
+
+**`Switch` comes when the change is over**: `Current` is already the page arrived at,
+and the handler may assign it, add pages or take any out, the one just shown included
+-- a tab that finds its file gone can close itself. What the program does raises it
+before the call returns; a click, right after. The page being left is not in it: a
+program that needs it keeps the last `index` it was given.
 
 **A notebook with no pages is not nothing**: it is an expanding widget with an
 empty body, which is why a window that may have none hides the whole thing rather

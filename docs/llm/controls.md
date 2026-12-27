@@ -1541,7 +1541,7 @@ Pages in tabs. Its `children` **are** its pages.
 
 | Member | |
 |---|---|
-| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`** before the assignment is over. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
 | `Strip` → string | where the tabs are: `Top` `Bottom` `Start` `End`, or `None` for no strip at all — which is a notebook only code switches, and a [`Switcher`](../reference/widgets/Switcher.md) is usually the better answer. Default `"Top"` |
 | `Tabs` → string[] | the labels, as an array of strings. **Translated** |
 | `Count` (ro) | how many pages there are. **An action widget in the strip is not one** |
@@ -1551,7 +1551,7 @@ Pages in tabs. Its `children` **are** its pages.
 | `RemovePage(index)` | takes that page out, and the control in it goes with it |
 | `SetAction(control, [where])` | puts a widget **in the tab strip** instead of making it a page. `where` is `Start` or `End`; `null` takes it out. In a `.form` this is a child carrying `"strip": "End"` |
 | `SetTabLabel(index, label)` | renames one, and **`label` is a widget** like `Append`'s — what a tab showing a file name and an asterisk needs |
-| **event** `Switch(index)` | a different page is showing — chosen by the user or assigned |
+| **event** `Switch(index)` | a different page is showing — chosen by the user, assigned, or left in front by a page that was taken out. `index` is `Current`, **the page arrived at**, and the handler may assign `Current`, add pages and take any of them out, the one just shown included |
 | **event** `Reordered(page, index)` | the pages changed order — a tab dragged along the strip, or `Reorder(page, index)` from code, and **both arrive here**. `index` is where the page landed, which is the half a caller keeping its own list of pages needs |
 
 ## Switcher
