@@ -160,6 +160,9 @@ first one's words.
 `Index = 3` or `Key = "save"` leaves that row selected and no other, with one
 `Select`; `Select(3)` keeps the ones already chosen.
 
+**The list keeps the focus when the row it was in goes** -- `Clear`, `Items`,
+`RemoveRow` -- and nothing is selected by it, here or in the list beside it.
+
 **`Select` is for following a selection and `Activate` for acting on it.** A form
 that opens a note on `Select` opens one every time somebody walks the list with
 the arrow keys; `ActivateOnSingleClick` is there for the lists where a click *is*

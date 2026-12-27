@@ -1582,6 +1582,12 @@ Whatever the gesture, **the row activated is left the only one selected**, so
 open the first of them. Ctrl or Shift held is somebody adding rows, and leaves the
 set as it is. `RowList` and `TableView` do the same.
 
+**A list keeps the focus when the row it was in goes** -- `Clear`, `Items`,
+`RemoveRow` -- and nothing is selected by it: the arrows go on from there. GTK
+would hand the focus to the next control, and a list there selects a row as it
+arrives, so refilling one list raised `Select` in the one beside it. The same in
+`RowList` and `TableView`.
+
 `Activate(i)` does from code what the double click does, the way `Button.Click()`
 presses a button. It selects the row first, and alone where several are
 allowed, deliberately: `Activate` carries no

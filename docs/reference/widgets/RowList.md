@@ -147,6 +147,10 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 `Select(3)` keeps the ones already chosen. `Index` answers the
 **first** selected row once there is more than one; `Selection` has them all.
 
+**The list keeps the focus when the row it was in goes.** `RemoveRow`, `Clear`
+and a row's own `Delete()` move it to the row beside it, selecting nothing; a
+field in the row that goes hears its `LostFocus` first.
+
 **The indices count every row, shown or hidden.** That is the one thing to hold
 on to when a list filters: `Count` is what was added, `Index` is a position in
 that, and the array beside the list lines up with both.
