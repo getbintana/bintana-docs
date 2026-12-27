@@ -135,6 +135,9 @@ that was already set. Declaring them first is the habit.
 
 ## What goes wrong
 
+- **What was typed was not taken.** Text that is no number here leaves the value it
+  had: in Spanish `1,234.56` is refused, because the thousands go with a dot. The
+  symbol and the unit need not be typed.
 - **The number came back with the wrong places.** `Decimals` is the field's
   scale: `19.995` at `2` is `20.00`.
 - **The separator appeared while typing.** `Group`, or the locale's own rule

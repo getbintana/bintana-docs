@@ -58,7 +58,7 @@ number in it.
 |---|---|
 | `Number(value, [decimals \| options])` | grouped, with this desktop's separators. As many decimals as the value has, unless told |
 | `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others |
-| `Parse(text, [options])` | a [`Decimal`](Decimal.md), or `null` when the text is not a number. **`null` and not a throw**: a field being typed into is not an error. The same format read backwards |
+| `Parse(text, [options])` | a [`Decimal`](Decimal.md), or `null` when the text is not a number. **`null` and not a throw**: a field being typed into is not an error. The same format read backwards, with the symbol, the prefix and the suffix read when they are there and not asked for. A thousands separator has to be where this desktop puts it: `1,234.56` is `null` where the comma is the decimal point |
 | `Size(bytes, [options])` | a count of bytes as a person reads it: `"0 B"`, `"512 B"`, `"1,5 MB"`, with this desktop's decimal comma and one decimal. Units of 1000 (`kB`, `MB` -- what file managers show); `{ Binary: true }` is units of 1024 (`KiB`, `MiB`); `{ Decimals: n }` another precision |
 | `Duration(seconds, [options])` | a length of time as a clock shows it: `"0:07"`, `"4:05"`, `"1:02:03"` -- minutes and seconds, and hours only when there are some. Rounded to the second; `{ Hundredths: true }` keeps two decimals with this desktop's decimal mark (`"4:05,27"`), cut rather than rounded, as a stopwatch reads. A negative length keeps its sign |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
@@ -92,6 +92,13 @@ keeps**, so a label and a field spell an amount the same way:
 `{ Decimals, Group, Prefix, Suffix, Symbol, Before, Space, Currency }`. A unit is
 format and not prose — a suffix that has to be translated goes through
 [`Locale.Text`](#the-catalogue) at the call site.
+
+**`Parse` reads what a person types, and does not guess.** The symbol, the prefix and
+the suffix may be missing, and the sign may go on either side of the symbol. A
+thousands separator has to be where this desktop puts it: in Spanish `1.234,56` and
+`1234,56` are the same number, and `1,234.56` is `null`. With no decimal sign in the
+text, one out of its place is read as the decimal point: `12.5` is twelve and a half,
+and `1.234` is 1234.
 
 **`Symbol` is another currency, and the side it goes on is still this desktop's.**
 `{ Symbol: "US$" }` writes `US$ 1.234,56` here and `$1,234.56` on a US desktop,
