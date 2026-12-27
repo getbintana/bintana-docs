@@ -1568,7 +1568,7 @@ Pages picked from a strip of linked buttons.
 | `Count` (ro) | how many there are |
 | `Append(child, [name])` | one more page. The child is the page, and `name` is a **string** — a segmented control has nowhere for a widget, where a [`Notebook`](../reference/widgets/Notebook.md)'s tab label is one |
 | `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip: "None"`. What a form designer asks to turn a click on the strip into a page, since it keeps the pointer for itself and the strip never sees the press |
-| `RemovePage(index)` | takes it out, with the control in it |
+| `RemovePage(index)` | takes it out, with the control in it. When it was the one showing, the page that takes its place is shown -- the one before, if it was the last -- and `Switch` is raised, as a `Notebook` does |
 | **event** `Switch(index)` | a different page is showing |
 
 ---
