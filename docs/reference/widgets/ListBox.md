@@ -37,7 +37,7 @@ matters is in the section.
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one | [the selection](#the-selection) |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants | [the rows](#the-rows) |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
-| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` | [the rows](#the-rows) |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, alone | [the rows](#the-rows) |
 | `KeyAt(index)` | that row's key, without selecting it | [the rows](#the-rows) |
 | `Clear()` | empties it | [the rows](#the-rows) |
 | `Deselect(index)` | unselects it | [the selection](#the-selection) |
@@ -100,7 +100,7 @@ why the rows go in in the array's order and stay in it.
 |---|---|
 | `Items` → string[] | the whole list, as an array of strings. Assigning replaces every row at once, keeping the chosen row's `Index` while the new list has one there; reading gives the rows as they are now. **Translated** — a list declared in a `.form` goes through the catalogue |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants. `key` is the application's own name for it |
-| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, alone; `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
 | `KeyAt(index)` | that row's key, without selecting it. **`RangeError`** when there is no such row |
 | `RemoveRow(index)` | takes that row out. **`RangeError`** when there is no such row |
 | `SetText(index, text)` | renames one in place, leaving the selection and the scroll where they are. **Translated**; **`RangeError`** when there is no such row |
@@ -139,7 +139,7 @@ and their own requests; only their heights are equal.
 
 | | |
 |---|---|
-| `Index` → number | the selected row, `-1` for none. Assigning selects it — and **raises `Select`**. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it alone — and **raises `Select`**. With several selected it is the first of them, and `Select(index)` is what adds one. Default `-1` |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection |
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `MultiSelect` → boolean | more than one row at a time |
@@ -155,6 +155,10 @@ and their own requests; only their heights are equal.
 `Index` answers the **first** selected row once there is more than one; ask
 `Selection` whenever `MultiSelect` is on. `Text` follows `Index`, so it is the
 first one's words.
+
+**An assignment chooses, and `Select(index)` adds.** With `MultiSelect` on,
+`Index = 3` or `Key = "save"` leaves that row selected and no other, with one
+`Select`; `Select(3)` keeps the ones already chosen.
 
 **`Select` is for following a selection and `Activate` for acting on it.** A form
 that opens a note on `Select` opens one every time somebody walks the list with

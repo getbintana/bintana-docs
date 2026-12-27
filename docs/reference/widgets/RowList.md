@@ -130,7 +130,7 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 
 | | |
 |---|---|
-| `Index` → number | the selected row, `-1` for none. Assigning selects it and **raises `Select`**. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it alone and **raises `Select`**; `Select(index)` is what adds one. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `MultiSelect` → boolean | more than one row at a time |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
@@ -141,6 +141,10 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
+
+**An assignment chooses, and `Select(index)` adds.** With `MultiSelect` on,
+`Index = 3` leaves that row selected and no other, with one `Select`;
+`Select(3)` keeps the ones already chosen.
 
 **The indices count every row, shown or hidden.** That is the one thing to hold
 on to when a list filters: `Count` is what was added, `Index` is a position in

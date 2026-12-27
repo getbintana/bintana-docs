@@ -1565,7 +1565,9 @@ read-only on purpose -- what is selected is a fact about the moment and not part
 the design, and a setter would have the serialiser write it into the `.form`.
 `Select(i)`/`Deselect(i)` answer whether there was such a row; `SelectAll()` needs
 `MultiSelect` and says so rather than selecting the one row a single-selection list
-would allow.
+would allow. **Assigning `Index` or `Key` selects that row alone**, in either mode
+and with one `Select`, as `TableView` does; adding a row to the others is
+`Select(i)`'s.
 
 **Picking a row is not landing on one.** `Select` fires wherever the highlight
 goes -- on every arrow key -- and `Activate` is the user saying *this one*: a
@@ -1582,14 +1584,13 @@ which one and the list has to already know. A row that is not there is not an
 error, the way a list nobody has selected in is an ordinary state.
 
 `Index` and `Text` are worked out by walking the rows and not by asking
-`gtk_list_box_get_selected_row`, which answers `NULL` in multiple mode: the two
-would have gone blank the moment `MultiSelect` was turned on, on a list with three
-rows selected.
+`gtk_list_box_get_selected_row`, which in multiple mode is the row last touched:
+`NULL` after `SelectAll()`, and a row no longer selected after `Deselect(i)`.
 
-`Select` fires for both modes, but from two different signals -- GTK reports a
-single selection through `row-selected` and a multiple one through
-`selected-rows-changed`, and it emits the second in both modes, so the multiple
-handler stays quiet while the single one is talking. Either way it fires only when
+`Select` fires for both modes, but from two different signals. GTK raises
+`row-selected` and `selected-rows-changed` for a row chosen in *either* mode, so
+each handler answers in one of them: the first while one row is allowed, the
+second while several are. Either way it fires only when
 something *is* selected: a list that just went empty selected nothing.
 
 ### ComboBox
@@ -3614,9 +3615,9 @@ Two of them are not quite a copy. **`RemoveRow(index)` goes through the containe
 a row holds a widget the application made and the list is holding a JS reference
 to it, so unparenting the `GtkListBoxRow` would leave that behind —
 `bta_container_detach` is the same act as deleting the child. And **`Select`
-needs `selected-rows-changed` as well as `row-selected`**: GTK says nothing
-through the second one when several rows may be chosen, so without both the event
-would have gone quiet the moment `MultiSelect` was turned on.
+needs `selected-rows-changed` as well as `row-selected`**: with several rows
+allowed only the first comes for every change of the set, and GTK raises both
+for a row chosen, so each handler answers in one mode and the event comes once.
 
 **What it costs against a `ListBox`, measured** (marginal, from 1,000 rows to
 10,000, one `Label` per row against one string): **0.053 ms and 11.3 KB a row
