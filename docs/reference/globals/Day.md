@@ -30,7 +30,7 @@ is exactly what a calendar date must not do.
 
 | | |
 |---|---|
-| `Add(date, days)` | the date `days` later. `days` may be negative, and it **refuses to leave the calendar** rather than answering something impossible |
+| `Add(date, days)` | the date `days` later. `days` may be negative, and it **refuses to leave the calendar** rather than answering something impossible. A whole number: `undefined`, an empty text or a fraction throws |
 | `Between(from, to)` | whole days from one to the other, signed |
 
 ```js

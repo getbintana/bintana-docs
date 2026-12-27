@@ -24,7 +24,7 @@ sorts as a string, survives JSON as itself, and carries no day to be wrong about
 
 | | |
 |---|---|
-| `Add(time, minutes)` | `minutes` may be negative, and it **wraps at midnight**, because a time of day has no day to fall off |
+| `Add(time, minutes)` | `minutes` may be negative, and it **wraps at midnight**, because a time of day has no day to fall off. `0.5` is thirty seconds; what is no number, `undefined` or an empty text, throws |
 | `Between(from, to)` | whole minutes from one to the other, signed |
 | `Seconds(time)` | seconds since midnight — the exact number, for anything finer than a minute |
 

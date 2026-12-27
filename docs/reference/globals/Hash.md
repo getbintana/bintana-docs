@@ -25,7 +25,7 @@ and lives there, with the rest of what a file answers.
 
 | | |
 |---|---|
-| `Md5(v)` | the MD5 digest. Old and broken for anything adversarial; fine for a cache key or an etag somebody else chose. `v` is text (hashed as its UTF-8) or a [`Bytes`](../../llm/library.md#bytes) (hashed as the bytes it is) |
+| `Md5(v)` | the MD5 digest. Old and broken for anything adversarial; fine for a cache key or an etag somebody else chose. `v` is text (hashed as its UTF-8) or a [`Bytes`](../../llm/library.md#bytes) (hashed as the bytes it is), and **nothing else**: `undefined` or a number throws, in the four |
 | `Sha1(v)` | likewise, and likewise |
 | `Sha256(v)` | **the one to reach for** unless something else decided |
 | `Sha512(v)` | when what you are comparing against used it |
@@ -69,11 +69,9 @@ and answers `false` — **not an error** — for text that is not hex or not the
 length, because that is what a forged one looks like and a caller should be able
 to branch on it without a `try`.
 
-**The key and the message are text or `Bytes`, and nothing else.** `Hash.Sha256(v)`
-will hash what it is given; a signature cannot be so lenient, since
-`Hmac(secret, undefined)` would sign the word `"undefined"` and hand back a
-signature that looks valid and covers nothing. A number or a missing argument is
-refused naming which one.
+**What is hashed or signed is text or `Bytes`, and nothing else.** A field that is
+not there would be the digest of the word `"undefined"`, which looks valid and
+covers nothing. A number is refused as well: write it as the text it should be.
 
 [`examples/webhook`](https://github.com/getbintana/bintana/tree/main/examples/webhook) is the whole of this running: a receiver that
 verifies a signature over the timestamp and the body's own bytes, and six deliveries —

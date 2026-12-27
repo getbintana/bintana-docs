@@ -38,7 +38,7 @@ are written where they live.
 | | |
 |---|---|
 | `Text(msgid, …args)` | the catalogue's version of a string, with `{0}`, `{1}` filled in from the arguments. **The msgid itself when there is no entry**, so an application with no catalogue at all still reads correctly |
-| `Plural(one, many, n, …args)` | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself. `n` also fills `{0}` |
+| `Plural(one, many, n, …args)` | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself. `n` also fills `{0}`. A fraction takes the plural, and `{0}` is all of it, spelled as `Locale.Text` spells a number. What is no number throws |
 | `Context(ctxt, msgid, …args)` | gettext's `msgctxt`, for the word that is not translated the same way twice — *Open* the verb on a button and *Open* the state of a file. The context is part of the key and is never shown |
 | `Current` | which catalogue is in use, `""` for none. **Assigning reloads it, and affects only what is built afterwards** — a form already on screen keeps the words it was built with |
 | `Available` | the catalogue names this project ships, sorted — what a language menu is built from |

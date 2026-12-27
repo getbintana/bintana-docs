@@ -436,7 +436,7 @@ backend. The full plan is `docs/plans/tray-plan.md` in the runtime.
 | | |
 |---|---|
 | `Text(msgid, ...args)` | the catalogue's version of a string, with `{0}`, `{1}` filled in from the arguments. **The msgid itself when there is no entry**, so an application with no catalogue at all still reads correctly |
-| `Plural(one, many, n, ...args)` | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself. `n` also fills `{0}` |
+| `Plural(one, many, n, ...args)` | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself. `n` also fills `{0}`. A fraction takes the plural, and `{0}` is all of it, spelled as `Locale.Text` spells a number. What is no number throws |
 | `Context(ctxt, msgid, ...args)` | gettext's `msgctxt`, for the word that is not translated the same way twice — *Open* the verb on a button and *Open* the state of a file. The context is part of the key and is never shown |
 | `Current` | which catalogue is in use, `""` for none. **Assigning reloads it, and affects only what is built afterwards** — a form already on screen keeps the words it was built with |
 | `Available` | the catalogue names this project ships, sorted — what a language menu is built from |
@@ -1901,7 +1901,7 @@ const total = price * qty + tax;             // exact, to the cent
 | | |
 |---|---|
 | `new Decimal(value, [decimals])` | from text, a number or another decimal; `decimals` fixes the scale |
-| `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
+| `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"`. `decimals` is a whole number, and anything else throws |
 | `Trim()` | drops trailing zeros: `2.50` → `2.5` |
 | `Abs()`, `Scale`, `Sign` | |
 | `IsExact` | whether the value is exactly what its digits say. `false` for a third, written at nine places, and for one that needs more than eighteen places or more digits than fit: its text, its JSON and what a database stores are rounded, and the value in memory is not |
@@ -1957,7 +1957,7 @@ already orders.
 | | |
 |---|---|
 | `Today` | today's date as `"YYYY-MM-DD"`, at **local** midnight |
-| `Add(date, days)` | the date `days` later. `days` may be negative, and it **refuses to leave the calendar** rather than answering something impossible |
+| `Add(date, days)` | the date `days` later. `days` may be negative, and it **refuses to leave the calendar** rather than answering something impossible. A whole number: `undefined`, an empty text or a fraction throws |
 | `Between(from, to)` | whole days from one to the other, signed |
 | `Weekday(date)` | `"Monday"` … `"Sunday"` — **a key to test against, never text to show** |
 
@@ -2156,7 +2156,7 @@ text `"HH:MM"`** — or `"HH:MM:SS"` — and nothing else.
 | | |
 |---|---|
 | `Now` | the time of day now, with seconds (`"21:03:58"`) |
-| `Add(time, minutes)` | `minutes` may be negative, and it **wraps at midnight**, because a time of day has no day to fall off |
+| `Add(time, minutes)` | `minutes` may be negative, and it **wraps at midnight**, because a time of day has no day to fall off. `0.5` is thirty seconds; what is no number, `undefined` or an empty text, throws |
 | `Between(from, to)` | whole minutes from one to the other, signed |
 | `Seconds(time)` | seconds since midnight — the exact number, for anything finer than a minute |
 

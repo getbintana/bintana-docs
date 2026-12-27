@@ -53,7 +53,7 @@ program reads like arithmetic.
 
 | | |
 |---|---|
-| `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
+| `Round(decimals, [how])` | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"`. `decimals` is a whole number, and anything else throws |
 | `Trim()` | drops trailing zeros: `2.50` → `2.5` |
 
 **Round where the money is decided and not on the way to the screen**: a total
