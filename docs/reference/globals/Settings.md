@@ -21,7 +21,7 @@ saved in between; a task reports the value and lets the main thread store it.
 | `Has(key)` | whether there is a value under `key` | [reading and writing](#reading-and-writing) |
 | `Keys()` | every key there is a value under | [reading and writing](#reading-and-writing) |
 | `Path` | where the settings are kept | [where it lives](#where-it-lives) |
-| `Set(key, value)` | stores `value` under `key`, anything JSON carries, and writes the file at once | [reading and writing](#reading-and-writing) |
+| `Set(key, value)` | stores `value` under `key` and writes the file at once | [reading and writing](#reading-and-writing) |
 
 ## Reading and writing
 
@@ -38,6 +38,16 @@ A key is a name you choose. Dotting them — `tree.view`, `session.window` — i
 what this tree does, because a settings file is something a person may open and a
 prefix is how the entries of one subject stay together.
 
+**What the file cannot hold is refused**, naming where it is, and nothing changes:
+
+```js
+Settings.Set("zoom", 0 / 0);       // Settings.Set: 'zoom' is NaN, which the file cannot hold
+Settings.Set("zoom", undefined);   // refused too: Delete("zoom") forgets a key
+```
+
+`Set` answers `false` for the other failure, a disk that would not take the file; the
+value is still there while the program runs.
+
 ## Where it lives
 
 | | |
@@ -47,6 +57,10 @@ prefix is how the entries of one subject stay together.
 Named after the project, so **two projects never read each other's**, and in the
 config directory rather than beside the project — a project is a thing people
 hand to each other, and where somebody's divider sits is not part of it.
+
+**A file that cannot be read does not stop the program**: it starts with no settings
+and says so through `Logger`. The first change sets the damaged file aside as
+`settings.json.bad` -- the last one, if it happens twice -- and starts another.
 
 ## What belongs here
 
@@ -64,7 +78,8 @@ user's home.
 - **Two projects shared a setting.** They cannot; the file is named after the
   project.
 - **A value came back as a plain object.** JSON is what it carries: a `Decimal`,
-  a `Date` or a class instance goes in as its JSON and comes back as that.
+  a `Date` or a class instance goes in as its JSON and comes back as that, from the
+  moment it is stored.
 
 ## See also
 

@@ -455,7 +455,7 @@ because it names the idiom somebody arrives with:
 `File.SaveJson` writes one canonical shape — indented by two, one trailing
 newline — so the choice never comes up and every file the runtime writes reads
 the same. **It also refuses what JSON cannot hold**: `NaN`, `Infinity`,
-`-Infinity` and an `undefined` inside a list, which `JSON.stringify` writes as
+`-Infinity`, an invalid `Date`, and an `undefined` or a function inside a list, which `JSON.stringify` writes as
 `null` without a word — the error names where the value is (`'items[3].x' is
 NaN`), and the file is left as it was. That is the limit, and the left column of
 the table above is the way past it: `JSON.stringify` still writes those nulls,
@@ -1786,7 +1786,7 @@ Bintana; what it cannot belongs here.
 | | |
 |---|---|
 | `Get(key, fallback)` | the value, or the fallback when there is none |
-| `Set(key, value)` | anything JSON carries; written immediately |
+| `Set(key, value)` | anything JSON carries, kept as JSON carries it; written immediately. What it cannot is refused |
 | `Has(key)`, `Delete(key)`, `Keys()`, `Clear()` | |
 | `Path` | the file, under `Application.ConfigDirectory` |
 
@@ -1794,7 +1794,8 @@ Bintana; what it cannot belongs here.
 write in it. Read once and cached, written on every `Set`: a setting lost because
 the application died before some flush would be a poor trade for the writes it
 saves. A file that cannot be read counts as empty — settings are the last thing
-that should stop an application from starting.
+that should stop an application from starting — and is set aside as
+`settings.json.bad` before another is written.
 
 The fallback matters more than it looks: `Get("on", true)` tells a missing
 setting from one that is `false`, which a bare read cannot.
