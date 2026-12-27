@@ -34,7 +34,7 @@ matters is in the section.
 
 | | | |
 |---|---|---|
-| `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one | [the selection](#the-selection) |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument | [the selection](#the-selection) |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants | [the rows](#the-rows) |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
 | `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, alone | [the rows](#the-rows) |
@@ -52,7 +52,7 @@ matters is in the section.
 
 | | | |
 |---|---|---|
-| `Activate()` | raises `Activate` for that row, as a double click would; answers whether there was one | [the selection](#the-selection) |
+| `Activate()` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument | [the selection](#the-selection) |
 | `Select()` | selects that row, leaving the others where several are allowed | [the selection](#the-selection) |
 
 ## Which list is this one
@@ -147,7 +147,7 @@ and their own requests; only their heights are equal.
 | `Deselect(index)` | unselects it |
 | `SelectAll()` | with `MultiSelect` |
 | `DeselectAll()` | selects nothing |
-| `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one* |

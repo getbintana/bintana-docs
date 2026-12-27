@@ -1578,7 +1578,8 @@ click into the decision, for a list that *is* the choice -- a palette, a picker 
 a popover -- and is off, like every other list here.
 
 `Activate(i)` does from code what the double click does, the way `Button.Click()`
-presses a button. It selects the row first, deliberately: `Activate` carries no
+presses a button. It selects the row first, and alone where several are
+allowed, deliberately: `Activate` carries no
 row of its own -- `TreeView`'s does not either -- so the handler asks the list
 which one and the list has to already know. A row that is not there is not an
 error, the way a list nobody has selected in is an ordinary state.

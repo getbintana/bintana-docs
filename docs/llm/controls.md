@@ -770,7 +770,7 @@ A list of strings.
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, alone; `""` clears the selection, and a key nothing has is a `RangeError`. **Compare `Key`, never `Text`** — the words are prose and a translated build answers in another language |
 | `KeyAt(index)` | that row's key, without selecting it. **`RangeError`** when there is no such row |
-| `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants. `key` is the application's own name for it |
 | `Clear()` | empties it |
 | `Deselect(index)` | unselects it |
@@ -1442,11 +1442,11 @@ One row per child, each row **a widget of its own**, with scrolling and selectio
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | `Homogeneous` → boolean | every row the same height, the tallest one's. The rows are the widgets you put there, each in its own GTK row; this is the size group GTK has no list property for. Default `false` |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none. Assigning text makes it a header GTK lays out across the list, **outside the rows `Count` numbers and the selection can reach**; `style` is one or more CSS classes, like `Style`, and `""` takes it away. A header is not a row: it does not change an index, and it goes when its row does |
-| `Index` → number | the selected row, `-1` for none. Assigning selects it alone and **raises `Select`**; `Select(index)` is what adds one. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it alone and **raises `Select`**. With several selected it is the first of them, and `Select(index)` is what adds one. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
 | `Count` (ro) | how many rows there are, **hidden ones included** |
 | `MultiSelect` → boolean | more than one row at a time |
 | `Selection` (ro) | every selected row, as an array of indices in order |
-| `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument. Answers whether there was one |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
 | `Refilter()` | says the answer to `Filter` may have changed. The whole of the API on this side — what a handler answers *from* is yours |

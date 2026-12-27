@@ -38,7 +38,7 @@ rows](#the-rows).
 
 | | | |
 |---|---|---|
-| `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument | [the selection](#the-selection) |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument | [the selection](#the-selection) |
 | `Deselect(index)` | unselects it | [the selection](#the-selection) |
 | `DeselectAll()` | selects nothing | [the selection](#the-selection) |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none | [headers and equal rows](#headers-and-equal-rows) |
@@ -52,7 +52,7 @@ rows](#the-rows).
 
 | | | |
 |---|---|---|
-| `Activate()` | raises `Activate` for that row, as a double click would; the selected one with no argument | [the selection](#the-selection) |
+| `Activate()` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument | [the selection](#the-selection) |
 | `Filter(control, index)` | should this row be shown? | [filtering](#filtering) |
 | `Select()` | selects that row, leaving the others where several are allowed | [the selection](#the-selection) |
 
@@ -130,21 +130,22 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 
 | | |
 |---|---|
-| `Index` → number | the selected row, `-1` for none. Assigning selects it alone and **raises `Select`**; `Select(index)` is what adds one. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
+| `Index` → number | the selected row, `-1` for none. Assigning selects it alone and **raises `Select`**. With several selected it is the first of them, and `Select(index)` is what adds one. **A hidden row is still a row**: `Filter` changes what is on screen, not what the list holds. Default `-1` |
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `MultiSelect` → boolean | more than one row at a time |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `Deselect(index)` | unselects it |
 | `SelectAll()` | with `MultiSelect` |
 | `DeselectAll()` | selects nothing |
-| `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument. Answers whether there was one |
+| `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
 | **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 
 **An assignment chooses, and `Select(index)` adds.** With `MultiSelect` on,
 `Index = 3` leaves that row selected and no other, with one `Select`;
-`Select(3)` keeps the ones already chosen.
+`Select(3)` keeps the ones already chosen. `Index` answers the
+**first** selected row once there is more than one; `Selection` has them all.
 
 **The indices count every row, shown or hidden.** That is the one thing to hold
 on to when a list filters: `Count` is what was added, `Index` is a position in
