@@ -108,7 +108,7 @@ things and which one is not decided by how it looks:
 | `text` (the default) | an inline string, with its spaces kept. **`01234` is a postal code and stays text**, or it becomes 1234 and a customer is somewhere else |
 | `number` | a number as it is. A `Decimal` goes in by its own digits (`120.50`), because `"120.50"` as text is the one thing a column of money must not be |
 | `money` | a number shown with two decimals (`0.00`) |
-| `date` | `"YYYY-MM-DD"`, written as a serial number with a date format, because that is what a date *is* here |
+| `date` | `"YYYY-MM-DD"`, written as a serial number with a date format, because that is what a date *is* here. One that does not exist (`2026-02-30`) is refused, and one before `1900-03-01` is written as text, since Excel has no right number for it |
 | `bool` | `true` or `false` |
 
 An empty value (`null`, `undefined`, `""`) is **no cell at all**, which is how an
