@@ -111,6 +111,16 @@ is what makes an object options rather than a JSON body**. A `Query` value of
 `page=undefined` — and a header or query value that cannot become text is refused
 by the call, not skipped with the conversion's error left pending.
 
+**A header holds one line.** A value with a line break or a null character, and a
+name with a space or a colon, are refused where they are written -- the request, the
+client, a `WebSocket`, a server's `Answer`, a `Multipart`'s names. A key read from a
+file usually ends in a newline, so trim it:
+
+```js
+const key = File.Load("key.txt").trim();
+Http.Get(url, { Headers: { "X-Key": key } }, (r) => { /* … */ });
+```
+
 A `Post` body is text, `Bytes`, or an object — which is sent as canonical JSON
 with `application/json`.
 
@@ -272,7 +282,7 @@ reach a request that has not answered. A call handed none is not cancelled by
 |---|---|
 | `Client([options])` | a client with its own session: `BaseUrl`, `Headers`, `Timeout` (ms, `0` waits forever for the callback verbs), `FollowRedirects` (default `true`), `Http1` (default `false`), `Language`, `UserAgent`, `Proxy`, `Auth`, `Cookies`, `IdleTimeout`, `MaxConns`, `MaxPerHost`, `MaxSize` (bytes an answer may hold in memory, 256 MiB unless asked). The options are an object — a bare URL is refused |
 | `BaseUrl` | what a relative path in a call is relative to, so the program's requests are one-liners |
-| `Headers` | sent with every request this client makes — an API key, an `Accept` |
+| `Headers` | sent with every request this client makes — an API key, an `Accept`. A name or a value a header cannot carry is refused here |
 | `Timeout` | ms before a request is given up on; `0` waits forever for the callback verbs. The blocking ones use it when it is not zero and otherwise give up after 30 s — `{ Timeout: 0 }` on the call is the explicit *wait forever* |
 | `FollowRedirects` | follow a `3xx`. Default `true` |
 | `Http1` | ask for HTTP/1.1 rather than HTTP/2. Default `false`. Over HTTP/2 libsoup notices a cancel only when the server next sends something, so a `Stop`, a `Timeout` or a `Cancellable` ends a request late; a program whose requests must stop when told sets this. `{ Http1 }` on one call does the same for that call. Needs libsoup 3.4; before it a request asking is refused, naming `SOUP_FORCE_HTTP1` |
