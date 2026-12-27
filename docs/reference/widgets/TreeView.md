@@ -121,7 +121,7 @@ nothing has added yet is not there to go under.
 
 | | |
 |---|---|
-| `Add(key, text, [parentKey], [icon])` | a node. `key` is yours to choose and must be unique in this tree; an empty `parentKey` is a root; `icon` is a name from the theme, and one the theme lacks is dropped rather than drawn as a hole |
+| `Add(key, text, [parentKey], [icon])` | a node. `key` is yours to choose and must be unique in this tree; an empty `parentKey`, or none, is a root. A number is as good as its text for all three, so a database's `id` serves as it is. `icon` is a name from the theme, and one the theme lacks is dropped rather than drawn as a hole |
 | `SetText(key, text)` | renames a node, keeping it where it is — and keeping the selection on it. **Translated** |
 | `SetIcon(key, name)` | its icon, or `""` for none. One column, so no column argument — otherwise it is `TableView`'s |
 | `SetTooltip(key, text)` | what resting the pointer on that row says, or `""` for nothing. For what the label cannot hold — a full path under a file's name. **Not translated**: it is yours to say in the language you mean |

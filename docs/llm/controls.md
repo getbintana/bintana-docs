@@ -836,7 +836,7 @@ Three things differ, and each for a reason worth knowing:
 | `Key` → string | the selected node's key, `""` for none. Assigning selects that node, **opening the way to it**, and raises `Select`. Keys are yours to choose — a path, an id |
 | `Text` (ro) | the words of the selected node, `""` when nothing is selected |
 | `Count` (ro) | how many nodes there are, **at every level**, open or closed |
-| `Add(key, text, [parentKey], [icon])` | a node. `key` is yours to choose and must be unique in this tree; an empty `parentKey` is a root; `icon` is a name from the theme, and one the theme lacks is dropped rather than drawn as a hole |
+| `Add(key, text, [parentKey], [icon])` | a node. `key` is yours to choose and must be unique in this tree; an empty `parentKey`, or none, is a root. A number is as good as its text for all three, so a database's `id` serves as it is. `icon` is a name from the theme, and one the theme lacks is dropped rather than drawn as a hole |
 | `Clear()` | empties the whole tree |
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
