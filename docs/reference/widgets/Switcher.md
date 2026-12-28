@@ -57,7 +57,7 @@ is kept until the page it names arrives.
 | | |
 |---|---|
 | `Strip` → string | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches. Default `"Top"` |
-| `Tabs` → string[] | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it |
+| `Tabs` → string[] | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it. Assigning names the pages there are; one added later, or given `""`, reads `Page N` |
 | `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip: "None"`. What a form designer asks to turn a click on the strip into a page, since it keeps the pointer for itself and the strip never sees the press |
 
 A hidden page has no button on the strip, so the buttons after it answer for

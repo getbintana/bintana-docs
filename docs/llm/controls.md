@@ -1546,7 +1546,7 @@ Pages in tabs. Its `children` **are** its pages.
 |---|---|
 | `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`** before the assignment is over. An index no page answers to **moves nothing**, and is not kept for a page that comes later; a `.form` may declare the page it opens on, since `Current` is applied once its pages are built. Default `-1` |
 | `Strip` → string | where the tabs are: `Top` `Bottom` `Start` `End`, or `None` for no strip at all — which is a notebook only code switches, and a [`Switcher`](../reference/widgets/Switcher.md) is usually the better answer. Default `"Top"` |
-| `Tabs` → string[] | the labels, as an array of strings. **Translated** |
+| `Tabs` → string[] | the labels, as an array of strings. **Translated**. Assigning names the pages there are; one added later has no name until it is given one |
 | `Count` (ro) | how many pages there are. **An action widget in the strip is not one** |
 | `Append(child, [label])` | one more page, at the end. The child **is** the page — usually a [`Panel`](../reference/widgets/Panel.md), which is then an ordinary container. **`label` is a widget too** (a [`Label`](../reference/widgets/Label.md)), not text: a tab has room for one, where a [`Switcher`](../reference/widgets/Switcher.md)'s page name is a string. A tab label that has to change is a `Label` you keep and mutate |
 | `GetAction(where)` | the widget in that end of the strip, or `null` |
@@ -1565,7 +1565,7 @@ Pages picked from a strip of linked buttons.
 |---|---|
 | `Current` → number | which page is showing. Assigning it switches, and **raises `Switch`**. An index no page answers to **moves nothing**, and is not kept for a page that comes later; a `.form` may declare the page it opens on, since `Current` is applied once its pages are built. Default `-1` |
 | `Strip` → string | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches. Default `"Top"` |
-| `Tabs` → string[] | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it |
+| `Tabs` → string[] | the labels, as strings. **Translated**. A segmented control has nowhere to put a widget, so this is the whole of it. Assigning names the pages there are; one added later, or given `""`, reads `Page N` |
 | `Count` (ro) | how many there are |
 | `Append(child, [name])` | one more page. The child is the page, and `name` is a **string** — a segmented control has nowhere for a widget, where a [`Notebook`](../reference/widgets/Notebook.md)'s tab label is one |
 | `PageAt(x, y)` | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip: "None"`. What a form designer asks to turn a click on the strip into a page, since it keeps the pointer for itself and the strip never sees the press |

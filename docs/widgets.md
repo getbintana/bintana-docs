@@ -3355,10 +3355,9 @@ an array of plain strings: an ordinary property that round-trips through the fil
 and that the designer's grid edits like any other list. Reading answers what the
 labels say, whatever they are made of; writing replaces them with plain labels.
 
-The list is also *remembered*: the loader applies properties before it builds
-children, so a notebook is told its tab names while it still has no pages, and
-each page takes its name as it arrives. Without that the names would be assigned
-to nothing and lost on every load.
+`Tabs` names the pages there are, so in code it comes after them; a page added
+later has no name until it is given one. A `.form` may declare it freely: it is
+applied once the node's pages are built.
 
 `Reorder(page, index)` moves a page, and the tab goes with it. **A tab can also
 be dragged along the strip**, and both roads report the same thing:
@@ -3407,10 +3406,8 @@ part of the design: named once in the `.form`, and not added to afterwards.
 
 `Tabs` is the whole of the strip, as an array of plain strings — a page's name
 here is a **string** on its `GtkStackPage` and not a widget, so there is nothing
-else it could be, and nothing else to keep in step. It is *remembered* the way a
-notebook's is: the loader applies properties before it builds children, so a
-switcher is told its names while it still has no pages and each page takes its
-name as it arrives. A page nobody named gets `Page N` rather than nothing — a
+else it could be, and nothing else to keep in step. It names the pages there
+are, as a notebook's does, and a `.form`'s is applied once they are built. A page nobody named gets `Page N` rather than nothing — a
 button with nothing written on it is not something anybody can aim at, which a
 notebook's thin blank tab at least still is.
 

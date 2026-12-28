@@ -75,7 +75,7 @@ than leaving a blank band. That is what the IDE does when every file is closed.
 | | |
 |---|---|
 | `Strip` → string | where the tabs are: `Top` `Bottom` `Start` `End`, or `None` for no strip at all — which is a notebook only code switches, and a [`Switcher`](Switcher.md) is usually the better answer. Default `"Top"` |
-| `Tabs` → string[] | the labels, as an array of strings. **Translated** |
+| `Tabs` → string[] | the labels, as an array of strings. **Translated**. Assigning names the pages there are; one added later has no name until it is given one |
 | `SetTabLabel(index, label)` | renames one, and **`label` is a widget** like `Append`'s — what a tab showing a file name and an asterisk needs |
 | `PageAt(x, y)` | the index of the page whose tab is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip, on a widget in the strip (`SetAction`), or with `Strip: "None"`. What a form designer asks to turn a click on the strip into a page, since it keeps the pointer for itself and the strip never sees the press |
 
