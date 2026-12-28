@@ -189,12 +189,13 @@ class MainForm extends Form {
 - A method named `<Control>_<Event>` is connected by name. Nothing else is.
 - The form's own events are `Form_Open`, `Form_Close`, `Form_Resize` —
   **literally `Form_`**, whatever the class is called.
-- **The `.form`'s controls and parts are in scope in its instance methods**: a
-  named child of the form, at any depth, and a part in `components` are
-  `BtnSave` and `Clock` — not `this.BtnSave` and `this.Clock`. `this.` reaches
+- **The names of the `.form` are in scope in its instance methods**: a named child
+  of the form, at any depth, a part in `components`, a menu item (a control's
+  `Menu` and a table's `HeaderMenu` too) and an action are `BtnSave`, `Clock`,
+  `MnuSave` and `ActDelete` — no `this.` needed. `this.` reaches
   them too, and is the way around a local of that name; it is also how the form
-  itself, its fields and methods, a menu item and a control the code makes
-  (`this.MnuSave`) are reached. A constructor, a static member and a class
+  itself, its fields and methods, and a control or a menu the code makes are
+  reached. A constructor, a static member and a class
   field initializer do not see them.
 - **A form name is read-only.** `BtnSave = x`, `BtnSave++` and
   `delete BtnSave` are refused when the file is compiled; write `this.BtnSave`

@@ -1629,7 +1629,7 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 | `Reload()` | forgets the rows, so the next `Rows()` reads the source again |
 | `Rows(record)` | the records the form's `Source` holds, as the class given **The class is the caller's**, because the prelude cannot resolve a name to a class: a project's `class Customer` is a lexical binding, and the runtime's own lookup (`Widget.New`, `Widget.Members`) answers about a name without handing the class back.  A form has the class anyway -- `Bind` refuses a record whose class is not the one `Record` names. Read once and kept: `Reload()` reads the file again. |
 
-Menu items are reached the same way a control is — `this.MnuSave` — and each has
+Menu items are reached the same way a control is — `MnuSave` — and each has
 `Name`, `Enabled`, `Value` and `Click([index])`. See
 [forms.md](forms.md#menus).
 

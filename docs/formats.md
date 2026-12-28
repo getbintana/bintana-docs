@@ -447,10 +447,11 @@ A child node:
 
 ### What the class sees
 
-The class the `.form` names has its controls and parts in scope in every
+The class the `.form` names has its controls, parts, menu items and actions in scope in every
 instance method: `BtnSave.Text` is `this.BtnSave.Text`, and `Clock.Delay` is
-`this.Clock.Delay`. A child at any depth and a part in `components` are names;
-a menu item (`this.MnuSave`) and a control the code makes are not. `this.`
+`this.Clock.Delay`. A child at any depth, a part in `components`, an item of
+`menus`, of a control's `Menu` or of a table's `HeaderMenu`, and an entry of
+`actions` are names; a control or a menu the code makes is not. `this.`
 reaches the form itself, its fields and its methods, and reaches a control or a
 part too.
 
