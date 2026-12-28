@@ -1952,8 +1952,11 @@ from -- which is a different sentence and is said as one. A new file goes to the
 desktop's trash where there is one, as every delete in the IDE does, and an
 untracked **folder** -- which the porcelain names as one row, `?? d/` -- goes
 whole; it used to reach `File.Delete`, which takes only an empty directory, and
-throw after the restore beside it had already run. Whatever happens, the window
-and the page refresh afterwards.
+throw after the restore beside it had already run. Git is asked what each file is
+when the question is put and again at the answer, so a commit made from a terminal
+is not a new file to delete; one that changed in between is left alone, and that,
+or a file git refuses to restore, is said in a window. Whatever happens, the
+window and the page refresh afterwards.
 
 *Delete from project* is the same rule from the file tree: to the trash, and on a
 filesystem with none (a share, a stick, a tmpfs) **a second question** --
