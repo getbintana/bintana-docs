@@ -795,7 +795,9 @@ is the `Connection`/`Model` version.
 `Execute`, `Table` and the rest of the connection's verbs; `Model` is the
 `Table` for its record; `HttpClient` makes the session on first use and offers
 `Client`, `Get`, `Post`, `Request` and the other verbs. Changing a property
-drops the handle, so the next use starts with the new setting.
+drops the handle, so the next use starts with the new setting -- a `Model` too:
+give `Connection` another `Path` and `Model.Table` is over the new file, its
+table made there if it is not. Read `Model.Table` each time and do not keep it.
 
 - **`type` is a part name**, not a control class. The runtime has `Timer`,
   `Connection` (one `Database.Sqlite` file or `Database.Odbc` server), `Model` (one record over one
