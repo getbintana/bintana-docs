@@ -151,6 +151,11 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 and a row's own `Delete()` move it to the row beside it, selecting nothing; a
 field in the row that goes hears its `LostFocus` first.
 
+**Tab chooses no row.** With nothing in the rows to stop at, the list is one stop,
+on the row chosen; with fields or buttons in them, Tab goes through those and
+`Index` stays as it was. To know the row of the field with the focus, ask the
+rows: `List.Children.findIndex((row) => row.Focused)`.
+
 **The indices count every row, shown or hidden.** That is the one thing to hold
 on to when a list filters: `Count` is what was added, `Index` is a position in
 that, and the array beside the list lines up with both.

@@ -1588,8 +1588,12 @@ would hand the focus to the next control, and a list there selects a row as it
 arrives, so refilling one list raised `Select` in the one beside it. The same in
 `RowList`, `TableView` and `TreeView`, where closing a branch over the focus does
 not lose it either. And `SetFocus()` and Tab arrive on the row selected in the four, so
-the arrows go on from it; Tab once more leaves the list, except a
-`RowList`, where it goes on through the rows.
+the arrows go on from it; Tab once more leaves the list.
+
+**Tab chooses no row** and raises no `Select`, in any of the four. In a `RowList`
+whose rows hold controls it goes through those, row by row, and not to the rows
+themselves: `Index` is the row chosen, which need not be the one the field with
+the focus is in. The arrows choose, starting from that field's row.
 
 `Activate(i)` does from code what the double click does, the way `Button.Click()`
 presses a button. It selects the row first, and alone where several are

@@ -162,6 +162,7 @@ first one's words.
 
 **The list keeps the focus when the row it was in goes** -- `Clear`, `Items`,
 `RemoveRow` -- and nothing is selected by it, here or in the list beside it.
+Tab into it and out of it chooses nothing either: it arrives on the row chosen.
 
 **`Select` is for following a selection and `Activate` for acting on it.** A form
 that opens a note on `Select` opens one every time somebody walks the list with
