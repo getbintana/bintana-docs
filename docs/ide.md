@@ -1830,6 +1830,7 @@ writing it wrong on purpose and watching what the runtime did:
 | a control named `Close` | a **method** of `Form`: binding the control over it used to succeed and the form lost its own `Close()`. A control's methods are not writable now, so the runtime refuses that form too, and this is an **error** |
 | a property the class lacks | applied, ignored, never mentioned |
 | a `.js` `sources` does not list | never loaded; the symptom is a `ReferenceError` in another file |
+| a `startup`, a `uses` or an `import` with nothing behind it | the program stops with an error and no window |
 | a key nothing reads | ignored — `"format"` was in one of this repository's own examples |
 | source that does not compile | refused at the first line, **in every `.js` and not only in the ones with a `.form` beside them** — a module is most of a project, and the save-time check reads the tab in front of you, so a module was read by nobody at any point and its mistake arrived as a `ReferenceError` in whichever *other* file called it |
 | a handler whose control is gone | `Btn1_Click()` after `Btn1` was renamed or deleted in the designer is called by nobody. Reported when the half after the underscore is **an event some control raises** — so `save_draft` is a helper and stays quiet — and not for a name the file builds itself (`this.Btn1 =` or `"Btn1"` in it), which binds by `Name` like a declared one |

@@ -49,6 +49,12 @@ the library beside itself under `share/bintana/`; the source tree finds
   string|number`, `Items -> string[]`); `Widget.Members` and the IDE show it;
 - a `.js` that does not compile, whether or not a `.form` sits beside it;
 - a `.js` on disk that `sources` does not list, so it is never loaded;
+- what stops the program before its first line, as errors: an `import` of a file
+  that is not there, a `startup` or a `main` nothing declares or a module keeps to
+  itself, and a library in `uses` that is not installed (`name?` is one the
+  project works without);
+- an event a control does not raise (`BtnSave.On("Clik", …)`), with the nearest one,
+  for a control of the `.form` and a variable that is always a `new` of one class;
 - a key in `project.btp` that nothing reads;
 - a project with a `startup` or a `main` and no `id` (`declares no id`), which
   neither host starts; a library, with neither key, needs none, and an `id` on
