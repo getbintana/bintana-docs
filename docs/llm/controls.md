@@ -526,7 +526,7 @@ A number typed or stepped.
 | `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along. Default `1000000` |
 | `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Above `Max` it takes `Max` along. Default `-1000000` |
 | `Numeric` → boolean | refuse anything that is not a number. Default `true`, and there is rarely a reason to turn it off |
-| `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves: above zero, refused otherwise. Default `1` |
 | `Value` → number | the number in it |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**. None for the value it already has |
@@ -546,7 +546,7 @@ double; this holds a `Decimal`, which is what money, a duration or a weight is.
 | `Max` → Decimal | the ceiling, a `Decimal`. Default `1000000000000000` |
 | `Min` → Decimal | the floor, as a `Decimal`. Default `-1000000000000000` |
 | `Prefix` → string | text outside the number — `"aprox. "` |
-| `Step` → Decimal | what one press of an arrow moves, a `Decimal`. Default `1` |
+| `Step` → Decimal | what one press of an arrow moves, a `Decimal` above zero, refused otherwise. Default `1` |
 | `Suffix` → string | text outside it — `" kg"`, `" h"`, `" km/h"` |
 | `Text` (ro) | what the field says, with the separators, the grouping and the unit |
 | `Value` → Decimal | the number, a `Decimal`. Assigning a `Decimal`, a number or text; **machine text first** (`"1234.567"`, which is what a `.form` and `Decimal.toJSON()` carry) and this desktop's spelling second (`"1.234,56"`) |
@@ -579,11 +579,11 @@ The same four words a `SpinBox` uses, asked with the mouse.
 |---|---|
 | `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more. Default `0` |
 | `Inverted` → boolean | put the high end where the low one was |
-| `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
-| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
+| `Max` → number | the ceiling, likewise: a value over it is brought down. Default `100`, which is what a percentage wants |
+| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox`: a value under it is brought up to it, with a `Change`. Above `Max` it takes `Max` along. Default `0` |
 | `Orientation` → string | `Horizontal` or `Vertical`. A vertical slider reads bottom to top. Default `"Horizontal"` |
 | `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
-| `Step` → number | what an arrow key moves; Page moves ten of them. `Value` has at least the decimals this needs. Default `1` |
+| `Step` → number | what an arrow key moves; Page moves ten of them. Above zero, refused otherwise. `Value` has at least the decimals this needs. Default `1` |
 | `Value` → number | where it sits |
 | `ValuePosition` → string | which side that number sits on: `Top` `Bottom` `Left` `Right`. Default `"Top"` |
 | `ClearMarks()` | takes them all off |

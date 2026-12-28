@@ -19,7 +19,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along | [the range](#the-range) |
 | `Min` → number | the floor | [the range](#the-range) |
 | `Numeric` → boolean | refuse anything that is not a number | [the number](#the-number) |
-| `Step` → number | what one press of an arrow, or one notch of the wheel, moves | [the range](#the-range) |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves: above zero, refused otherwise | [the range](#the-range) |
 | `Value` → number | the number in it | [the number](#the-number) |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree | [the range](#the-range) |
 | **event** `Activate()` | Enter in the field, with the value typed already in `Value` | [the number](#the-number) |
@@ -60,7 +60,7 @@ form that fills its fields in raises its own handlers, which is what the
 |---|---|
 | `Min` → number | the floor. **Declare it before `Value`**, or the value is clamped to the factory range first and the number you set is not the number you get. Above `Max` it takes `Max` along. Default `-1000000` |
 | `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along. Default `1000000` |
-| `Step` → number | what one press of an arrow, or one notch of the wheel, moves. Default `1` |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves: above zero, refused otherwise. Default `1` |
 | `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 
 **The order matters and it is the one thing that bites**: in a `.form` the

@@ -16,7 +16,7 @@ It is a `Widget` and a control like any other, so everything on
 |---|---|---|
 | `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more | [the number](#the-number) |
 | `Inverted` → boolean | put the high end where the low one was | [how it is drawn](#how-it-is-drawn) |
-| `Max` → number | the ceiling | [the range](#the-range) |
+| `Max` → number | the ceiling, likewise: a value over it is brought down | [the range](#the-range) |
 | `Min` → number | the floor | [the range](#the-range) |
 | `Orientation` → string | `Horizontal` or `Vertical` | [how it is drawn](#how-it-is-drawn) |
 | `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not | [how it is drawn](#how-it-is-drawn) |
@@ -44,9 +44,9 @@ restarts.
 
 | | |
 |---|---|
-| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox` |
-| `Max` → number | the ceiling. Default `100`, which is what a percentage wants |
-| `Step` → number | what an arrow key moves; Page moves ten of them. `Value` has at least the decimals this needs. Default `1` |
+| `Min` → number | the floor. **Declare it before `Value`**, as in a `SpinBox`: a value under it is brought up to it, with a `Change`. Above `Max` it takes `Max` along. Default `0` |
+| `Max` → number | the ceiling, likewise: a value over it is brought down. Default `100`, which is what a percentage wants |
+| `Step` → number | what an arrow key moves; Page moves ten of them. Above zero, refused otherwise. `Value` has at least the decimals this needs. Default `1` |
 
 ## How it is drawn
 

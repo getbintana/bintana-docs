@@ -25,7 +25,7 @@ It is a `Widget` and a control like any other, so everything on
 | `Max` → Decimal | the ceiling, a `Decimal` | [the range](#the-range) |
 | `Min` → Decimal | the floor, as a `Decimal` | [the range](#the-range) |
 | `Prefix` → string | text outside the number — `"aprox. "` | [money, and units](#money-and-units) |
-| `Step` → Decimal | what one press of an arrow moves, a `Decimal` | [the range](#the-range) |
+| `Step` → Decimal | what one press of an arrow moves, a `Decimal` above zero, refused otherwise | [the range](#the-range) |
 | `Suffix` → string | text outside it — `" kg"`, `" h"`, `" km/h"` | [money, and units](#money-and-units) |
 | `Text` (ro) | what the field says, with the separators, the grouping and the unit | [the value](#the-value) |
 | `Value` → Decimal | the number, a `Decimal` | [the value](#the-value) |
@@ -130,7 +130,7 @@ set from `Change` is the plural case with neither, and a value that is only ever
 |---|---|
 | `Min` → Decimal | the floor, as a `Decimal`. Default `-1000000000000000` |
 | `Max` → Decimal | the ceiling, a `Decimal`. Default `1000000000000000` |
-| `Step` → Decimal | what one press of an arrow moves, a `Decimal`. Default `1` |
+| `Step` → Decimal | what one press of an arrow moves, a `Decimal` above zero, refused otherwise. Default `1` |
 | `Wrap` → boolean | past `Max` comes back to `Min` |
 
 **The order matters, as it does on a `SpinBox`**: a `.form` applies properties in
