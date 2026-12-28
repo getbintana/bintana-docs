@@ -54,7 +54,7 @@ pasted from a spreadsheet.
 | `Refilter()` | asks `Filter` of every row again, in both halves | [the rows](#the-rows) |
 | `Index` | the selected row, or the anchor row of a cell rectangle, `-1` for none | [the selection](#the-selection) |
 | `MultiSelect` | more than one row at a time, in both halves | [the selection](#the-selection) |
-| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers | [the selection](#the-selection) |
+| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers on screen, in the order shown: one that `Filter` hides or that is in another group is not among them | [the selection](#the-selection) |
 | `Totals()` | the row of totals as it is drawn: one value per declared column, `""` where a column declares none | [totals](#totals) |
 | `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered | [a spreadsheet](#a-spreadsheet) |
 | `Range` (ro) | the rectangle of cells marked on screen, `{ Row, Column, ToRow, ToColumn }` with rows as data indices, or `null` | [a spreadsheet](#a-spreadsheet) |
@@ -101,7 +101,7 @@ locale orders it, and fills both halves in that order.
 |---|---|
 | `Index` | the selected row, or the anchor row of a cell rectangle, `-1` for none. Assigning selects a row in both halves and lets the rectangle go |
 | `MultiSelect` | more than one row at a time, in both halves. Default `false` |
-| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers |
+| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers on screen, in the order shown: one that `Filter` hides or that is in another group is not among them |
 | **event** `Select()` | the selection moved, in either half |
 | **event** `Activate()` | a double click or Enter on a row |
 
@@ -120,7 +120,7 @@ a `Decimal`, a number, or text that reads as one -- so a sum is exact, and
 
 | | |
 |---|---|
-| `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered. With a rectangle marked, that rectangle instead |
+| `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered. With a rectangle marked, that rectangle instead, with the rows on screen alone |
 | `Range` (ro) | the rectangle of cells marked on screen, `{ Row, Column, ToRow, ToColumn }` with rows as data indices, or `null` |
 | `SelectRange(row, column, toRow, toColumn)` | mark a rectangle of cells, in any order, and answer the grid. The row selection lets go, as a press does. A grouped grid speaks of data rows; its group rows are not cells |
 | `ClearRange()` | take the mark off every cell, leaving no rows selected; answers the grid |

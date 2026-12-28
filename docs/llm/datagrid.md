@@ -59,7 +59,7 @@ or not.
 | `CollapseAll()` | closes every group |
 | `Count` (ro) | how many rows the grid holds |
 | `Index` | the selected row, or the anchor row of a cell rectangle, `-1` for none. Assigning selects a row in both halves and lets the rectangle go |
-| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers |
+| `Selection` (ro) | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers on screen, in the order shown: one that `Filter` hides or that is in another group is not among them |
 | `Add(row)` | adds a row, the array of its values in declared column order |
 | `AddRows(rows)` | adds many rows in one change to both halves |
 | `Clear()` | takes every row away |
@@ -69,7 +69,7 @@ or not.
 | `RemoveRow(index)` | takes one row out |
 | `Refilter()` | asks `Filter` of every row again, in both halves |
 | `Totals()` | the row of totals as it is drawn: one value per declared column, `""` where a column declares none |
-| `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered. With a rectangle marked, that rectangle instead |
+| `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered. With a rectangle marked, that rectangle instead, with the rows on screen alone |
 | `Range` (ro) | the rectangle of cells marked on screen, `{ Row, Column, ToRow, ToColumn }` with rows as data indices, or `null` |
 | `SelectRange(row, column, toRow, toColumn)` | mark a rectangle of cells, in any order, and answer the grid. The row selection lets go, as a press does. A grouped grid speaks of data rows; its group rows are not cells |
 | `ClearRange()` | take the mark off every cell, leaving no rows selected; answers the grid |
@@ -112,5 +112,8 @@ falls back to them when there is no rectangle. **The arrow keys move the cell**:
 a plain arrow moves the anchor and collapses the rectangle, Shift extends it,
 and the current-cell frame crosses the frozen split with the column. A grouped
 grid has a rectangle too: its group headings sit between the data rows and are
-not cells, and the rectangle speaks of data rows. `Paste` writes from the
+not cells, and the rectangle speaks of data rows. **It holds the rows on screen**:
+`Copy` and `Selection` leave out a row that `Filter` hides or that is in another
+group, though its index is between the two ends, and answer in the order shown. A
+filter or a fold that hides an end lets the rectangle go. `Paste` writes from the
 current cell down and across, and makes no new rows.
