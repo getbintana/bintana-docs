@@ -683,7 +683,7 @@ A swatch that opens the desktop's chooser, with a clear beside it.
 
 | Member | |
 |---|---|
-| `Value` → string | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything. `""` is no colour, and the button shows the cleared state. What comes back is what `Background` takes |
+| `Value` → string | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything. `""` is no colour, and the button shows the cleared state; what is not a colour is a `RangeError`. What comes back is what `Background` takes |
 | **event** `Change()` | the value changed, including from an assignment in code. One event each time, and **none for the value it already has** |
 
 ## FontButton
