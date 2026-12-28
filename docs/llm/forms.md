@@ -811,7 +811,7 @@ table made there if it is not. Read `Model.Table` each time and do not keep it.
   the form closes; a `Model` shares it; an `HttpClient` makes its session on
   first use.
 - **Its handler is the usual name**, `<Name>_<Event>` — `Clock_Tick` — and a
-  part also accepts its own `On("Tick", fn)`. `Emit` runs the part's handler
+  part also accepts its own `On("Tick", fn)`, which `null` removes. `Emit` runs the part's handler
   first, then the form's. `Connection`, `Model` and `HttpClient` raise no
   events of their own; their verbs take callbacks.
 - **The designer draws it in a tray**, not on the canvas: a part has no

@@ -25,7 +25,7 @@ Clock_Tick() { this.LblTime.Text = Time.Now(); }
 | `EventNames()` | every event the class declares in `static Events` | [the object](#the-object) |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue | [the object](#the-object) |
 | `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here | [the object](#the-object) |
-| `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does | [events](#events) |
+| `On(event, handler)` | assign `handler` to `event`; assigning again replaces it and `null` removes it, the way a control's `On` does | [events](#events) |
 | `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries | [events](#events) |
 | `Apply(properties)` | applies a property dictionary to the part, refusing a name it has not got | [the object](#the-object) |
 | `Serialize()` | this part as a `.form` node | [the object](#the-object) |
