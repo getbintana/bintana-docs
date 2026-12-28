@@ -17,7 +17,7 @@ It is a `Widget` and a control like any other, so everything on
 | | | |
 |---|---|---|
 | `Max` → number | the top | [the scale](#the-scale) |
-| `Min` → number | the bottom of the scale | [the scale](#the-scale) |
+| `Min` → number | the bottom of the scale: zero or more, and below `Max` -- refused otherwise, since a level needs two ends to sit between | [the scale](#the-scale) |
 | `Mode` → string | `Continuous` is a bar that fills | [how it is drawn](#how-it-is-drawn) |
 | `Orientation` → string | `Horizontal` `Vertical` | [how it is drawn](#how-it-is-drawn) |
 | `Value` → number | where the reading sits | [the scale](#the-scale) |
@@ -27,8 +27,8 @@ It is a `Widget` and a control like any other, so everything on
 | | |
 |---|---|
 | `Value` → number | where the reading sits |
-| `Min` → number | the bottom of the scale |
-| `Max` → number | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic |
+| `Min` → number | the bottom of the scale: zero or more, and below `Max` -- refused otherwise, since a level needs two ends to sit between. To move both up, assign `Max` first |
+| `Max` → number | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic. Above `Min`, refused otherwise |
 
 ## How it is drawn
 

@@ -543,8 +543,8 @@ double; this holds a `Decimal`, which is what money, a duration or a weight is.
 | `Decimals` → number | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen. Default `2`, up to `9`. `0` is whole numbers, up to `9` |
 | `Format` → string | `Number` `Currency`. Default `"Number"` |
 | `Group` → boolean | thousands separators. **Off by default**, because a separator appearing while a number is typed is in the way. Default `false` |
-| `Max` → Decimal | the ceiling, a `Decimal`. Default `1000000000000000` |
-| `Min` → Decimal | the floor, as a `Decimal`. Default `-1000000000000000` |
+| `Max` → Decimal | the ceiling, a `Decimal`. Below `Min` it takes `Min` along. Default `1000000000000000` |
+| `Min` → Decimal | the floor, as a `Decimal`. Above `Max` it takes `Max` along. Default `-1000000000000000` |
 | `Prefix` → string | text outside the number — `"aprox. "` |
 | `Step` → Decimal | what one press of an arrow moves, a `Decimal` above zero, refused otherwise. Default `1` |
 | `Suffix` → string | text outside it — `" kg"`, `" h"`, `" km/h"` |
@@ -608,8 +608,8 @@ A reading, not a progress.
 
 | Member | |
 |---|---|
-| `Max` → number | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic |
-| `Min` → number | the bottom of the scale |
+| `Max` → number | the top. **Default `1`**, which is GTK's own convention for this control: a fraction, where `0.75` is three quarters. Give it `100` if a percentage reads better in your arithmetic. Above `Min`, refused otherwise |
+| `Min` → number | the bottom of the scale: zero or more, and below `Max` -- refused otherwise, since a level needs two ends to sit between. To move both up, assign `Max` first |
 | `Mode` → string | `Continuous` is a bar that fills; `Discrete` is blocks — five bars of signal, four blocks of battery — which is what to use when the underlying reading has steps. Default `"Continuous"` |
 | `Orientation` → string | `Horizontal` `Vertical`. Default `"Horizontal"` |
 | `Value` → number | where the reading sits |

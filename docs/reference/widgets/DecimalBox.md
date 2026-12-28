@@ -128,8 +128,8 @@ set from `Change` is the plural case with neither, and a value that is only ever
 
 | | |
 |---|---|
-| `Min` → Decimal | the floor, as a `Decimal`. Default `-1000000000000000` |
-| `Max` → Decimal | the ceiling, a `Decimal`. Default `1000000000000000` |
+| `Min` → Decimal | the floor, as a `Decimal`. Above `Max` it takes `Max` along. Default `-1000000000000000` |
+| `Max` → Decimal | the ceiling, a `Decimal`. Below `Min` it takes `Min` along. Default `1000000000000000` |
 | `Step` → Decimal | what one press of an arrow moves, a `Decimal` above zero, refused otherwise. Default `1` |
 | `Wrap` → boolean | past `Max` comes back to `Min` |
 

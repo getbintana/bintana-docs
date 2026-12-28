@@ -1361,7 +1361,8 @@ draws: `Continuous` fills, `Discrete` shows blocks.
 
 `Value` is clamped to the range rather than refused, the way a `ProgressBar`'s
 is: a reading out of range is still a reading, and a meter that threw would take
-the program down for a disk that filled up.
+the program down for a disk that filled up. The range itself has to be one: `Min`
+is zero or more and below `Max`, and an assignment that breaks that is refused.
 
 ### ProgressBar
 
