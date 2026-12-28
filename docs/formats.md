@@ -296,7 +296,10 @@ class that is not in the project tree.
 
 **A name ending in `?` is optional**: a library that is installed is loaded as
 usual, and one that is not is skipped, so a project can name a capability it
-works without -- a native half, a plugin it may not have.  The `?` is not part
+works without -- a native half, a plugin it may not have.  **What it exports is
+reached by its bare name** (`typeof GiacFlow !== "undefined"`), not with an
+`import`: a file that imports a library does not load where it is not installed,
+and a file in `sources` takes the program with it. `bintana check` warns of one.  The `?` is not part
 of the name; `Runtime.Uses()` lists only what the run really loaded.  A name
 without the marker that is not installed still stops the program, with every
 path it tried.
