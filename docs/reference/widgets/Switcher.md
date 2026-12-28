@@ -43,7 +43,7 @@ follows is what is its own.
 
 | | |
 |---|---|
-| `Current` → number | which page is showing. Assigning it switches, and **raises `Switch`**. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| `Current` → number | which page is showing. Assigning it switches, and **raises `Switch`**. An index no page answers to **moves nothing**, and is not kept for a page that comes later; a `.form` may declare the page it opens on, since `Current` is applied once its pages are built. Default `-1` |
 | **event** `Switch(index)` | a different page is showing |
 
 **`Strip: "None"` plus `Current` is the whole of a wizard**, and of the IDE's

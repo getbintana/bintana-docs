@@ -64,7 +64,7 @@ drop-down of the project's files is filled from code and must not be.
 | | |
 |---|---|
 | `AllowEmpty` → boolean | `true` lets the drop-down show **nothing chosen**, for a field that is optional: `Index = -1`, `Text = ""` and `Key = ""` then clear the choice, `Items` and `Add` leave it empty, and removing the chosen row empties it. Default `false`, where a drop-down with rows always has one chosen. Set it before `Items`; a `.form` orders it already |
-| `Index` → number | which is chosen; `-1` when the list is empty or, with `AllowEmpty`, when nothing is chosen. Assigning chooses the row; **assigning `-1` moves nothing** unless `AllowEmpty` is on, because a drop-down with items always has one chosen (the first, until told otherwise) |
+| `Index` → number | which is chosen; `-1` when the list is empty or, with `AllowEmpty`, when nothing is chosen. Assigning chooses the row; **assigning `-1` moves nothing** unless `AllowEmpty` is on, because a drop-down with items always has one chosen (the first, until told otherwise), and neither does an index no row answers to |
 | `Key` → string | the selected row's application key; assigning selects the row it belongs to, and a key nothing has is a `RangeError`. `""` moves nothing, as `Index = -1` does — a drop-down with items always has one chosen; with `AllowEmpty` it clears the choice |
 | `Text` → string | the chosen row's words, `""` when nothing is. Reading it is reading the *translated* text. Assigning `""` clears the choice with `AllowEmpty` on, and is a `RangeError` on a list with rows otherwise |
 | **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |

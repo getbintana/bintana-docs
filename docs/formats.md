@@ -431,7 +431,8 @@ A child node:
   whatever place it has in the file**: `ListBox.Index` and `ComboBox.Index`
   select a row, and the rows arrive with `Items` — the serialiser writes `Index`
   first because it sorts, and the loader puts it right. `RowList.Index` is the
-  same, and its rows are its `children`. `Widget.DeferredProperties(type)`
+  same, and its rows are its `children`; so are `Notebook.Current` and
+  `Switcher.Current`, whose pages are. `Widget.DeferredProperties(type)`
   is the list, so the order is the class's answer and not a rule each file has
   to remember.
   **Applying a property raises no handler by name.** A setter GTK answers with

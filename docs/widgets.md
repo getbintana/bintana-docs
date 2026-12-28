@@ -3416,9 +3416,9 @@ notebook's thin blank tab at least still is.
 
 `Current` is the page on screen, `Count` the total, `Switch(index)` fires on
 change (during the `.form` load too, like a notebook's). `Append(child, name?)`
-is `Add()` with the name in the same call. Setting `Current` past the end leaves
-the strip alone rather than blanking it: a switcher is routinely told which page
-to show before its pages exist.
+is `Add()` with the name in the same call. Setting `Current` to a page that is
+not there leaves the strip alone, and is not kept for a page that comes later;
+a `.form` declares the page it opens on, applied once its pages are built.
 
 `Strip` is where the buttons go — `Top` (the default), `Bottom`, `Start`, `End` —
 or **`None`**, and that last one is why it is a property and not a second class.

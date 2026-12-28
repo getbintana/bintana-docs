@@ -24,7 +24,7 @@ matters is in the section.
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two | [the selection](#the-selection) |
 | `Count` (ro) | how many rows there are | [the rows](#the-rows) |
 | `Homogeneous` → boolean | every row the same height, the tallest one's | [headers and equal rows](#headers-and-equal-rows) |
-| `Index` → number | the selected row, `-1` for none | [the selection](#the-selection) |
+| `Index` → number | the selected row, `-1` for none, and for an index no row answers to | [the selection](#the-selection) |
 | `Items` → string[] | the whole list, as an array of strings | [the rows](#the-rows) |
 | `MultiSelect` → boolean | more than one row at a time | [the selection](#the-selection) |
 | `Selection` (ro) | every selected row, as an array of indices in order | [the selection](#the-selection) |
@@ -139,7 +139,7 @@ and their own requests; only their heights are equal.
 
 | | |
 |---|---|
-| `Index` → number | the selected row, `-1` for none. Assigning selects it alone — and **raises `Select`**. With several selected it is the first of them, and `Select(index)` is what adds one. Default `-1` |
+| `Index` → number | the selected row, `-1` for none, and for an index no row answers to. Assigning selects it alone — and **raises `Select`**. With several selected it is the first of them, and `Select(index)` is what adds one. Default `-1` |
 | `Text` (ro) | the words of the selected row, `""` when there is no selection |
 | `Selection` (ro) | every selected row, as an array of indices in order |
 | `MultiSelect` → boolean | more than one row at a time |

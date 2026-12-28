@@ -51,7 +51,7 @@ the wrong page from the next click on.
 
 | | |
 |---|---|
-| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`** before the assignment is over. An index past the last page is **kept and applied when that page arrives**, so a `.form` may declare the page it opens on. Default `-1` |
+| `Current` → number | which page is showing, `-1` when there are none. Assigning it switches, and **raises `Switch`** before the assignment is over. An index no page answers to **moves nothing**, and is not kept for a page that comes later; a `.form` may declare the page it opens on, since `Current` is applied once its pages are built. Default `-1` |
 | **event** `Switch(index)` | a different page is showing — chosen by the user, assigned, or left in front by a page that was taken out. `index` is `Current`, **the page arrived at**, and the handler may assign `Current`, add pages and take any of them out, the one just shown included |
 
 **`Current` in a `.form` is the page the form opens on.** The loader applies a

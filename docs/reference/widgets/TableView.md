@@ -35,7 +35,7 @@ not repeated here.
 | `HeaderHeight` (ro) | how tall the row of column headings is | [beside something else](#beside-something-else-the-geometry-it-can-say) |
 | `HeaderMenu` → object[]\|undefined | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes | [the heading's menu](#the-headings-menu) |
 | `HeaderMinHeight` → number | a floor for the row of column headings, in pixels | [beside something else](#beside-something-else-the-geometry-it-can-say) |
-| `Index` → number | the selected row, `-1` for none | [the selection](#the-selection) |
+| `Index` → number | the selected row, `-1` for none, and for an index no row answers to | [the selection](#the-selection) |
 | `Key` → string | the selected node's key; assigning selects it alone, opening the way to it | [a tree](#a-tree) |
 | `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them | [the selection](#the-selection) |
 | `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect` | [a tree](#a-tree) |
@@ -292,7 +292,7 @@ perfectly until somebody selects two.
 
 | | |
 |---|---|
-| `Index` → number | the selected row, `-1` for none. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
+| `Index` → number | the selected row, `-1` for none, and for an index no row answers to. Assigning selects it, brings it into view, and makes it the row the keyboard comes back to when Tab brings the focus in again. Default `-1` |
 | `Selection` (ro) | every selected row, as an array of indices in order. In a tree they are positions of the rows shown, which a fold moves -- `SelectedKeys` names the nodes |
 | `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them. Ctrl+click adds or takes a row, Shift+click selects a range, and Shift+Up/Down grows or shrinks the range from the row the reader is on; a plain click or arrow goes back to one. A Ctrl or Shift click opens no editor. Default `false` |
 | `Select(index)` | move the selection from code. `Select` leaves the others alone where several are allowed. In a tree the index is a position of the rows shown, as `Index` is |
