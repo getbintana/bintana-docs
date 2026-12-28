@@ -4303,7 +4303,9 @@ The one thing it must not get wrong is losing what it does not model.
 the msgstr values and the fuzzy flag, and `Locale.Write` puts the rest back
 untouched — the suite reads the hand-written `tests/widgets/po/zz.po`, writes it
 back, and asserts that nothing was lost and that a second pass changes not one
-byte.
+byte. And a file that somebody else wrote while the window was open -- a `git
+pull`, Poedit -- is not saved over without asking: a no leaves their file on the
+disk and the work in the window.
 
 Three shapes worth knowing: the boxes are `TextEditor`s -- the plain editor, which
 is what this form used to fake with the source one -- because a translation may
