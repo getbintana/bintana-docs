@@ -673,6 +673,11 @@ Menus are declared on the form, next to its controls:
 | `radio` | `true` on a `dynamic` item: marks the entry chosen, and `Value` is its index |
 | `enabled` | `false` for an item that starts disabled, as a command declares |
 
+Any other key is refused by name when the form loads, `Enabled` for `enabled`
+included (`menu: MnuSave has no option Enabled: did you mean enabled?`), and
+`bintana check` says it before. A control's `Menu`, a table's `HeaderMenu` and the
+`actions` block are held to their keys the same way.
+
 The IDE edits this block with `Ctrl+M` rather than by hand; see
 [ide.md](ide.md#the-menu-editor).
 
