@@ -64,7 +64,9 @@ the library beside itself under `share/bintana/`; the source tree finds
   -- the two manifests the window's runtime refuses to start -- and one on a
   `main` project, where there is no window to bring forward and it does nothing;
 - `this.Control.Member` where the class has no such member, and a
-  `Control_Event` handler for an event the control does not raise;
+  `Name_Event` method for an event its owner does not raise -- a control, a menu
+  item, an action, a part, or the form or component itself (`Form_Load`). It is
+  dead code, so a method the program calls anywhere is not reported;
 - a name two modules export and a file uses without importing it;
 - a member a global of the runtime does not have (`Database.Open`), with the
   nearest one it does; and a global's **method read as a property**
