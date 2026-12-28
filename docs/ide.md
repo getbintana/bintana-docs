@@ -1037,7 +1037,9 @@ does not compile.
 
 A class whose file is named after it **moves with it**, because the file is where
 a project's class is looked for; one that shares its file with others stays where
-it is. And the libraries are read and never written: a rename that reached into
+it is. **What `project.btp` starts at moves too**: `main` and `startup` name a function and
+a class with no code around them, and a program whose manifest kept the old name does
+not start. And the libraries are read and never written: a rename that reached into
 one would edit it behind every other project that has it.
 
 Nothing is written before every refusal has been checked, so the two outcomes are
