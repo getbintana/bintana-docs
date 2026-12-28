@@ -1166,8 +1166,8 @@ measures with.
 | `MoveTo(x, y)` | start somewhere |
 | `Polygon(points)` | the same, closed |
 | `Polyline(points)` | a flat array — `[x, y, x, y, …]` — as one call. Worth about 2× over a loop of `LineTo`, measured, because filling the array costs what the calls would |
-| `Pop()` | back to the last `Push`, and `Color` reads what it was then. Throws with none to go back to |
-| `Push()` | remember the colour, the pen, the transform and the clip |
+| `Pop()` | back to the last `Push`: `Color` and `Font` read what they were then. Throws with none to go back to |
+| `Push()` | remember the colour, the font, the pen, the transform and the clip |
 | `Rectangle(x, y, width, height)` | into the path |
 | `Render(area, page, width, height)` | another control's page drawn here, at `width` by `height`, through its own `DrawPage` -- or `Draw` for page 0, or for a control that declares none -- as `Printer` would draw it. Under this painter's transform, so `Scale` first makes a preview or a thumbnail |
 | `Rotate(degrees)` | degrees, like `Arc` |
