@@ -26,7 +26,7 @@ are written where they live.
 | | | |
 |---|---|---|
 | `Compare(a, b)` | `-1`, `0` or `1`, in the order this desktop puts names in | [order and search](#order-and-search) |
-| `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others | [numbers and money](#numbers-and-money) |
+| `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others — and the minus where this desktop puts that | [numbers and money](#numbers-and-money) |
 | `Date(when, [format])` | `"Date"` `"Time"` `"DateTime"` `"ISO"` `"Weekday"` `"Month"` | [dates](#dates) |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back | [numbers and money](#numbers-and-money) |
 | `Contains(text, needle)` | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text` | [order and search](#order-and-search) |
@@ -56,8 +56,8 @@ number in it.
 
 | | |
 |---|---|
-| `Number(value, [decimals \| options])` | grouped, with this desktop's separators. As many decimals as the value has, unless told |
-| `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others |
+| `Number(value, [decimals \| options])` | grouped, with this desktop's separators. As many decimals as the value has, unless told. What rounds to zero has no sign |
+| `Currency(value, [decimals \| options])` | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others — and the minus where this desktop puts that: `-$ 5,00` in Argentina, `€ -5,00` in the Netherlands, `($5.00)` in Hong Kong |
 | `Parse(text, [options])` | a [`Decimal`](Decimal.md), or `null` when the text is not a number. **`null` and not a throw**: a field being typed into is not an error. The same format read backwards, with the symbol, the prefix and the suffix read when they are there and not asked for. A thousands separator has to be where this desktop puts it: `1,234.56` is `null` where the comma is the decimal point |
 | `Size(bytes, [options])` | a count of bytes as a person reads it: `"0 B"`, `"512 B"`, `"1,5 MB"`, with this desktop's decimal comma and one decimal. Units of 1000 (`kB`, `MB` -- what file managers show); `{ Binary: true }` is units of 1024 (`KiB`, `MiB`); `{ Decimals: n }` another precision |
 | `Duration(seconds, [options])` | a length of time as a clock shows it: `"0:07"`, `"4:05"`, `"1:02:03"` -- minutes and seconds, and hours only when there are some. Rounded to the second; `{ Hundredths: true }` keeps two decimals with this desktop's decimal mark (`"4:05,27"`), cut rather than rounded, as a stopwatch reads. A negative length keeps its sign |
