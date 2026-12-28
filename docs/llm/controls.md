@@ -212,7 +212,7 @@ Every control and every container has all of this.
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK**: `{ Role, Label, Description, LabelledBy, Hidden }` -- the role is GTK's name for the kind of control (`button`, `text-box`), `Label` and `Description` are what a screen reader says (an icon-only button's tooltip included, which no assignment shows), and `LabelledBy` is whether a caption's `For` points at it, and `Hidden` is whether a screen reader skips it -- `AccessibleHidden`, **or the control not being on screen yet**, which GTK marks the same way. Read off the control that takes the focus, which is what is read. Empty where the desktop has no accessibility at all (`GTK_A11Y=none`) |
 | `Dark` (ro) | whether it is drawn on a dark ground, derived from the ink its text uses. The same answer `Painter.Dark` gives, and a `Form` raises `ThemeChange` when the desktop moves it. What a drawing chooses its palette by |
 | `DataField` → string | the field this control shows, or `""` |
-| `Error` (ro) | the sentence of the last refusal on this control, or `""`.  **Read-only**: the binding sets it and the program reads it -- what a person is told about it is the program's to decide -- and a setter would put a row for it in every property grid |
+| `Error` (ro) | the sentence of the last refusal on this control, or `""`. It stays while the control shows the value its field refused.  **Read-only**: the binding sets it and the program reads it -- what a person is told about it is the program's to decide -- and a setter would put a row for it in every property grid |
 | `VAlign` → string | the same, vertically |
 | `VExpand` → boolean | absorbs vertical slack |
 | `Visible` → boolean | shown or not. `true` by default; a `Form` starts `false` and `Show()` is what presents it |
@@ -1625,7 +1625,7 @@ The window. See [forms.md](forms.md#form-the-window) for the behaviour a table c
 | `Source` → string | the file the form's records come from, or `""` |
 | `Serialize()` | the whole file, keyed by class |
 | `SaveForm(path)` | `Serialize()` plus `File.Save`, pretty-printed |
-| `Bind(record)` | shows a record on this form: every control that names a field is filled with it, and from then on the control gives its value back when the person is done with it |
+| `Bind(record)` | shows a record on this form: every control that names a field is filled with it, and from then on the control gives its value back when the person is done with it. The value is in the record before the program's own handler for that event runs, whether it is an `On` or one named on the form |
 | `Reload()` | forgets the rows, so the next `Rows()` reads the source again |
 | `Rows(record)` | the records the form's `Source` holds, as the class given **The class is the caller's**, because the prelude cannot resolve a name to a class: a project's `class Customer` is a lexical binding, and the runtime's own lookup (`Widget.New`, `Widget.Members`) answers about a name without handing the class back.  A form has the class anyway -- `Bind` refuses a record whose class is not the one `Record` names. Read once and kept: `Reload()` reads the file again. |
 
