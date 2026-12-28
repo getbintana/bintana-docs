@@ -635,7 +635,7 @@ A command several places point at, declared once:
 | `name` | required. It becomes `this.<name>` and `<name>_Click`, exactly as a menu item's does |
 | `text` | the label a control or a menu item takes when it declared none. **Translated**, once, however many places show it |
 | `icon` | likewise |
-| `shortcut` | an accelerator, or a list of them |
+| `shortcut` | an accelerator, or a list of them. One that is not (`Ctrl+S` for `<Control>s`) is refused when the form loads |
 | `enabled` | `false` for a command that starts unavailable — which a command needing a selection does |
 
 A control names one with the ordinary property `"Action": "ActDelCtl"`, and a
@@ -667,7 +667,7 @@ Menus are declared on the form, next to its controls:
 | `name` | required for a leaf: it becomes `this.<name>` and `<name>_Click` |
 | `children` | makes it a submenu; a submenu needs no name |
 | `separator` | `true` for a rule between items |
-| `shortcut` | an accelerator, or a list of them |
+| `shortcut` | an accelerator, or a list of them. One that is not (`Ctrl+S` for `<Control>s`) is refused when the form loads |
 | `dynamic` | `true` for a submenu whose entries the application assigns |
 | `check` | `true` for an item that ticks on and off; `Value` is the tick |
 | `radio` | `true` on a `dynamic` item: marks the entry chosen, and `Value` is its index |

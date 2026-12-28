@@ -510,7 +510,7 @@ Declared on the form, next to its controls, and handled like any other event.
 | `name` | required on a leaf: it becomes `this.<name>` and `<name>_Click`. Unique across the whole form and not something a `Form` already answers to, the same rule a control's name keeps and for the same reason — it is the same assignment |
 | `children` | makes it a submenu; a submenu needs no name |
 | `separator` | `true` for a rule between items |
-| `shortcut` | an accelerator, or a list of them: `["F2", "<Control><Shift>r"]` |
+| `shortcut` | an accelerator, or a list of them: `["F2", "<Control><Shift>r"]`. One that is not (`Ctrl+S`) is refused |
 | `dynamic` | `true` for a submenu whose entries the application assigns |
 | `check` | `true` for an item that ticks on and off; `Value` is the tick |
 | `radio` | `true` on a `dynamic` item: marks the chosen entry, `Value` is its index |
