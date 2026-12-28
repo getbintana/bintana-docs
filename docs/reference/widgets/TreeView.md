@@ -148,7 +148,7 @@ key space; if the same tree holds files and categories, `cat:forms` and
 | `Text` (ro) | the words of the selected node, `""` when nothing is selected |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
-| **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible. Ask `Key` or `Text` for what it is now |
+| **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible or no longer there. Ask `Key` or `Text` for what it is now |
 | **event** `Activate()` | a double click on a node, or Enter on it: the gesture for *open this one* |
 
 **There is no `MultiSelect` and no `Index`.** This control selects one node at a

@@ -139,7 +139,7 @@ is being designed* (`item` in [formats.md](../../formats.md#item-what-a-list-hol
 | `DeselectAll()` | selects nothing |
 | `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
-| **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
+| **event** `Select()` | the selection moved, **or went**: a row cleared, taken out or deselected leaves none, and `Index` is `-1`. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 **An assignment chooses, and `Select(index)` adds.** With `MultiSelect` on,

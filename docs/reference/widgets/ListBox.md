@@ -149,7 +149,7 @@ and their own requests; only their heights are equal.
 | `DeselectAll()` | selects nothing |
 | `Activate([index])` | raises `Activate` for that row, as a double click would, and leaves it the only one selected; the row `Index` answers with no argument. Answers whether there was one |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
-| **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
+| **event** `Select()` | the selection moved, **or went**: a row cleared, taken out or deselected leaves none, and `Index` is `-1`. Ask `Index` or `Text` for what it is now. A handler that empties its own list is called again, with nothing selected |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 `Index` answers the **first** selected row once there is more than one; ask
@@ -173,13 +173,18 @@ the action — a menu of choices, a palette.
 
 - **The handler runs while the program fills the form in.** Assigning `Index` from code
   raises `Select`, so a method that rebuilds the list and then selects a row
-  re-enters whatever `Select` does. Assigning `Items` and calling `Add` do
-  **not** raise it. `examples/notes` carries a `showing` flag for exactly this,
+  re-enters whatever `Select` does. Calling `Add`
+  does **not** raise it, nor does assigning `Items` while the row chosen is still
+  there. `examples/notes` carries a `showing` flag for exactly this,
   which is the plain answer: set it around the assignment and return early.
-- **The button stayed enabled after the row was removed.** `RemoveRow` and `Clear`
-  leave nothing selected — `Index` is `-1` — and **raise no event**, so whatever
-  `Select` was keeping up to date is now stale. Update it yourself on the line
-  after, or call the same method `Select` calls.
+- **The handler ran with nothing selected.** `Select` is raised when the selection
+  goes too: `RemoveRow` of the row chosen, `Clear`, `Deselect`, `Index = -1`. That
+  is what turns a button off again, and `Index` is `-1` in it: write
+  `BtnDelete.Enabled = List1.Index >= 0`, and ask before reading the row. `RowList`,
+  `TableView` and `TreeView` do the same (`Key` is `""` in a tree).
+- **A handler that refills its own list ran twice.** Clearing the list takes the
+  selection with it, which is a `Select` with nothing selected. Return at once when
+  `Index` is `-1`.
 - **The rows and the data drifted apart.** `Index` is a subscript into your
   array; anything that reorders one has to reorder the other, which is why
   sorting belongs to the array.

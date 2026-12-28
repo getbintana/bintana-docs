@@ -780,7 +780,7 @@ A list of strings.
 | `Reveal(index)` | brings that row into view with the least scrolling it takes, and answers whether there was one |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `SelectAll()` | with `MultiSelect` |
-| **event** `Select()` | the selection moved. Ask `Index` or `Text` for what it is now |
+| **event** `Select()` | the selection moved, **or went**: a row cleared, taken out or deselected leaves none, and `Index` is `-1`. Ask `Index` or `Text` for what it is now. A handler that empties its own list is called again, with nothing selected |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 **Accessibility is three words and one relation.** GTK names a button by its words and nothing else: a button that is only an icon, a field beside a caption and a picture are *unnamed* to a screen reader. `AccessibleName` and `AccessibleDescription` say it; **a button with only an icon and a `Tooltip` of 60 characters or fewer is named by the tooltip** when `AccessibleName` is empty (words given to it later take over); `Label.For = "TxtName"` says which field a caption captions. `AccessibleHidden = true` marks a control as decoration: a screen reader skips it. `AccessibleInfo()` reads back what GTK holds, which is what a test asserts. Mnemonics are refused, as before: Orca does not need one.
@@ -851,7 +851,7 @@ Three things differ, and each for a reason worth knowing:
 | `ExpandAll()` | opens every node |
 | `ExpandNode(key)` | opens it, **and the way to it**: a node only exists on screen once its ancestors are open. Not `Expand`, which is `Widget`'s layout property |
 | `Expanded(key)` | whether it is open |
-| **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible. Ask `Key` or `Text` for what it is now |
+| **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible or no longer there. Ask `Key` or `Text` for what it is now |
 | **event** `Activate()` | a double click on a node, or Enter on it: the gesture for *open this one* |
 
 ## TableView
@@ -914,7 +914,7 @@ A list with columns, **and its rows may nest**. The control to reach for wheneve
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date. **Stable**: equal cells keep the order they had, so sorting by one column and then another nests them. A comparator that throws leaves the rows as they were |
 | `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing. The indices stay the declared ones |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
-| **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`). Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
+| **event** `Select()` | the selection moved — by the user, by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`), **or because the rows selected went**: cleared, removed, filtered out or under a node that closed, and `Index` is `-1`. Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
 | **event** `Activate()` | a double click on a row, or Enter on it. The gesture for *open this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 | **event** `Data(row, column)` | the table needs a cell. **The return value is the answer**: a string, or `{ Text, Icon, Uri, Style, Editable }` for a cell with a picture, an address or a theme class of its own, or one that does not edit in a column that does (`Editable: false`). In a `Link` column an absent `Uri` means the text is the address and `""` means this cell is not a link |
 | **event** `Sort(column, ascending)` | a sortable header was clicked. **The handler decides** — `SortBy` is what actually reorders |
@@ -1454,7 +1454,7 @@ One row per child, each row **a widget of its own**, with scrolling and selectio
 | `Reveal(index)` | brings that row into view with the least scrolling it takes, and answers whether there was one |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
 | `SelectAll()` | with `MultiSelect` |
-| **event** `Select()` | the selection moved. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
+| **event** `Select()` | the selection moved, **or went**: a row cleared, taken out or deselected leaves none, and `Index` is `-1`. Ask `Index` or `Selection` for which rows; what is *in* them is the widgets you put there |
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 | **event** `Filter(control, index)` | asked while the list is laid out. **Returning `false` hides the row**; no handler shows every one. A lookup and nothing else |
 

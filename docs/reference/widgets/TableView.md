@@ -301,7 +301,7 @@ perfectly until somebody selects two.
 | `DeselectAll()` | selects nothing |
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument. Answers whether there was one. In both the flat and the tree shape, because a click lands on a position |
 | `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two. Default `false` |
-| **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`). Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
+| **event** `Select()` | the selection moved — by the user, by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`), **or because the rows selected went**: cleared, removed, filtered out or under a node that closed, and `Index` is `-1`. Ask `Index` for where it is and `Cell`/`Row` for what is there; `Key` when the table is a tree, and `Selection`/`SelectedKeys` for every row of a `MultiSelect` one |
 | **event** `Activate()` | a double click on a row, or Enter on it. The gesture for *open this one*. **The row is left the only one selected**, so `Index` names it -- unless Ctrl or Shift is held, which is adding rows |
 
 `Select` fires for a selection made in code as well as one made with the mouse,
