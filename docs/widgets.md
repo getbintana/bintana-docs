@@ -316,6 +316,23 @@ and its title buttons as `windowcontrols button { padding: 0; min-height: 26px }
 and neither `window` nor `windowcontrols` is a node a form designer can build. The
 designer's preview of a form's decoration is what asked for all three.
 
+### Texts, and what is not one
+
+A property that holds a text takes a string, a number, a `Decimal`, or any object
+with a `toString` of its own. `null` is no text, which is what an empty field of a
+database arrives as, and anything else is refused, leaving what was there:
+
+```js
+TxtPhone.Text = row.phone;   /* NULL in the database: "" */
+LblName.Text  = row.fone;    /* TypeError: Text: undefined is not a text */
+LblName.Text  = row;         /* TypeError: Text: an object is not a text */
+LblTotal.Text = 5;           /* "5" */
+```
+
+The rows of a list, the cells of a table and the nodes of a tree are held to the
+same. **A NULL shown and saved back is `""`** and not NULL: a program that tells
+the two apart asks before it shows the value.
+
 ### Numbers, and what is not one
 
 Every numeric property goes through `bta_to_number` / `bta_to_int`, which answer a
