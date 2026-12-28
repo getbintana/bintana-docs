@@ -499,7 +499,7 @@ One line of editable text.
 | `ActivatesDefault` → boolean | Enter presses the form's **default button** *instead of* raising `Activate` |
 | `Alignment` → string | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
 | `Completion` → string[] | the words it offers while somebody types, an array of strings; `[]` offers none. It completes and **does not restrict**: what is typed is still `Text`, which is the difference from a `ComboBox` |
-| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
+| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick`. A name the theme lacks is not drawn and is kept |
 | `Mask` → string | the shape of what may be typed: `0` a digit, `A` a letter, `?` any character, `*` a letter or digit, everything else a literal put in for the person. `""` is no mask. What does not fit is refused — dropped while typing, a `TypeError` when `Text` is assigned from code |
 | `MaxLength` → number | how many characters may be typed; `0` is no limit |
 | `Password` → boolean | the characters are drawn as dots. `Text` still answers with the real thing, because the program is the one asking |

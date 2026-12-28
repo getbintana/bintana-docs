@@ -122,7 +122,7 @@ being re-run. `SetFocus()` alone leaves the caret where it was.
 |---|---|
 | `Purpose` → string | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect. Default `"Text"`. On a phone it is which keyboard appears; on a desktop it is what the input method does. **It does not validate**: a field of `Purpose: "Number"` still takes letters, and what refuses them is a [`SpinBox`](SpinBox.md) or your own check |
 | `Alignment` → string | `Left` `Center` `Right`, default `"Left"`. Numbers read right-aligned, which is the one case worth changing it for |
-| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick` |
+| `Icon` → string | an icon **inside** the field, at the end. Clicking it raises `IconClick`. A name the theme lacks is not drawn and is kept |
 | **event** `IconClick()` | the icon inside the field was clicked |
 
 The icon is the field's own verb: a magnifier that clears the search, an eye that
