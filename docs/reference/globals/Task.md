@@ -242,7 +242,8 @@ library of several modules declares the subset a task may evaluate in its
 module is the control (`Markdown extends Component`), and it parses while it
 lays out, so importing it in a task refuses with that sentence. `report` and
 `charts` have no module to import at all, and their documents would need
-`Drawing`/`Text` besides.
+`Drawing`/`Text` besides. One that may not be installed is
+`import optional { X } from "x"`, and `X` is undefined where it is not.
 
 **A library's native half crosses when its plugin says it may.** A plugin
 that declares `BTA_PLUGIN_WORKER_SAFE` is initialised again in every task, in

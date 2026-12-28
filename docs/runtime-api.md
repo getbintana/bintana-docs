@@ -75,7 +75,16 @@ evaluated before the file that imports it and only once, need not be listed in
 `sources`, and hands its exports to every file like any module; a file with no
 `export` cannot be imported, since its names already reach everybody. A `Task`'s
 worker loads the task's file **and what it imports**, which is how a task gets
-its helpers. What a sequence is written with
+its helpers.
+
+**`import optional { GiacFlow } from "giacflow"` is for a library that may not
+be installed**, one `uses` marks `"giacflow?"`: the names are undefined where it
+is not, and the file loads. Where it is, it is an ordinary import, and a library
+that is there and broken is still an error. Only the form with braces has it, and
+a file or a library not marked is refused. Outside a task it is seldom needed,
+since a library's names reach every file: `typeof GiacFlow !== "undefined"`.
+
+What a sequence is written with
 instead, and what would make that answer change, is
 [plans/async-plan.md](https://github.com/getbintana/bintana/blob/main/docs/plans/async-plan.md).
 
