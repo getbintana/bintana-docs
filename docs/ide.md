@@ -16,6 +16,7 @@ ide/
     NewProjectForm   name, id, description, folder    ProjectForm    its settings
     MenuForm         the menu editor                  ColumnForm     a TableView's columns
     ListForm         a list of strings, one per line
+    ShortcutForm     a shortcut, pressed instead of typed
     ActionForm       the command editor
     IconForm         the icon chooser                 ImageForm      an image, full size
     SearchForm       find across the project          PoForm         a catalogue, entry by entry
@@ -3980,6 +3981,22 @@ applied as if it had been typed, so it goes through the same setter and is one
 undo entry. The JSON stays in the field because it is the value and somebody will
 want to paste one; the dialog is for adding a row without typing quotes and
 brackets.
+
+## A shortcut, pressed
+
+`<Control>s` is GTK's spelling, and nobody knows it by heart. The `Shortcut` row of
+the property grid and the shortcut fields of the menu and command editors carry a
+keyboard at the end that opens `ShortcutForm`: press the combination, see it as
+*Ctrl+S* with its spelling under it, and Enter writes it in the field. The last one
+pressed is the one. Where there was a shortcut already, a tick says whether it is
+kept beside the new one -- several are a list -- or replaced.
+
+Three bare keys are the dialog's own: Enter accepts, Escape cancels, Tab goes to the
+buttons. Those, and a combination the desktop keeps for itself (Alt+Tab, anything
+with the Super key), are typed in the field, which stays editable. **Shift is left
+out of a symbol**: Ctrl and `+` is `<Control>plus` on a keyboard where `+` needs Shift
+and on one where it does not. A field that holds something that is not a shortcut
+is refused on OK, naming it.
 
 ## The icon chooser
 
