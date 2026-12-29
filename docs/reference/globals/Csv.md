@@ -12,7 +12,7 @@ file is [`File`](File.md)'s, with `File.LoadCsv` and `File.SaveCsv`.
 | | |
 |---|---|
 | `Parse(text, options)` | the rows of a CSV text, each an array of strings. `options`: `Separator` (one character; `""` or absent finds it among comma, semicolon, tab and vertical bar), `Quote` (default `"`). A last line break makes no empty row |
-| `Stringify(rows, options)` | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are. A value is quoted when it holds the separator, the quote, a line break or space at either end; `null` and `undefined` are empty, and a number is written as the language writes it, never in the desktop's format. `options`: `Separator` (default `,`), `Quote`, `LineEnd` (default LF) |
+| `Stringify(rows, options)` | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are. A value is quoted when it holds the separator, the quote, a line break, a space at either end or any of the separators `Parse` looks for, so `Parse` with no options reads back what was written; `null` and `undefined` are empty, and a number is written as the language writes it, never in the desktop's format. `options`: `Separator` (default `,`), `Quote`, `LineEnd` (default LF) |
 
 ## When to reach for it
 
@@ -28,7 +28,9 @@ File.SaveCsv(out, [["host", "cpu"], ...hosts.map((h) => [h.Name, h.Cpu])]);
 that the first line holds most of, outside quotes. A spreadsheet in a locale
 whose decimal separator is the comma (Spanish, German, French) saves with `;`,
 and a reader that assumed `,` would see one column per line and say nothing.
-Give `Separator` when the file is known.
+Give `Separator` when the file is known. What `Stringify` and `File.SaveCsv` write
+needs none of that when the separator is one of the four: a value holding any of
+them is quoted, so `Ana;Luis;Eva` in a file of commas is still one value.
 
 A quoted value may hold the separator, a line break, or a quote written twice
 (`"dijo ""sí"""`). A line may end in LF or CRLF, and a UTF-8 byte-order mark
