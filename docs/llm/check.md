@@ -56,6 +56,10 @@ the library beside itself under `share/bintana/`; the source tree finds
   what they cannot read, so the form does not load. Each property declares
   what it holds, as its member's `Returns` (`Width -> number`, `Padding ->
   string|number`, `Items -> string[]`); `Widget.Members` and the IDE show it;
+- a `.js`, a `.form` or a `project.btp` that is not UTF-8, with the line: an
+  error where the byte means something, since the program does not load (and the
+  run names no file), and a warning in a comment or for a file in UTF-16, which
+  run but which the IDE opens read-only;
 - a `.js` that does not compile, whether or not a `.form` sits beside it;
 - a `.js` on disk that `sources` does not list, so it is never loaded;
 - what stops the program before its first line, as errors: an `import` of a file
