@@ -4213,7 +4213,7 @@ Three details make it work with no new widget:
   Lorem is not a runtime feature at all: the file holds text rather than an
   `@sample/lorem` the loader would have to understand, and the sample is stable
   between runs, which is what makes two screenshots comparable.
-- **A design value is undoable and dirties the form** with nothing added for it:
+- **A design value is undoable and dirties the form**, a control's and the form's own alike:
   undo is a snapshot of the serialised tree, and `design` is part of that tree.
 
 A stand-in is the honest exception: the designer does not have the component's
