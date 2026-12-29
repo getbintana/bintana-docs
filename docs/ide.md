@@ -1166,6 +1166,11 @@ long as it is on screen. The test is the bytes' (`Bytes.ToText()` refuses what i
 not valid UTF-8), not a search for U+FFFD, which a UTF-8 file may hold on purpose.
 No road writes one: saving, saving everything, the IDE's own rewrites of a source
 (a control's handlers following a rename), a recovery snapshot and its restore.
+**What would have to write one is refused before anything changes**, naming the
+file: renaming a symbol, a form or a control that it mentions, writing a handler
+into it, and editing `project.btp`, a record, a connection, `app.css` or a
+translation saved in another encoding. Convert it to UTF-8 first
+(`iconv -f latin1 -t utf-8`). `bintana check --fix` leaves such a form alone too.
 
 ## What a save says about the file
 
