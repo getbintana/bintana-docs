@@ -2306,8 +2306,9 @@ and the breakpoint stays. The runtime's `when` has evaluated in the frame since
 conditions were built, and what the IDE owed it was the way in; the same dialog
 writes a **logpoint**'s message, which the runtime evaluates the way a watch is,
 sends as a line of the run and **does not stop on** -- so a breakpoint inside a
-loop records every turn and holds none. Both settings travel with the
-breakpoint when the runtime moves it to a line that can stop, and both are read
+loop records every turn and holds none. Both settings, and the hit
+count, travel with the breakpoint when the runtime moves it to a line that can
+stop and when lines are typed or deleted above it, and both are read
 back from the mark's tooltip, since one mark kind is one picture.
 
 **Run to cursor is a one-shot breakpoint.** It is armed on the caret's line and
