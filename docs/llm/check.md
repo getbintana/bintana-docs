@@ -32,7 +32,16 @@ the library beside itself under `share/bintana/`; the source tree finds
   and the IDE names it after its class when it opens the form;
 - a control named `Actions` or `Close` -- a read-only member or a method of
   `Form` -- which makes the form refuse to load;
-- a property the class does not have, which the loader applies and ignores;
+- a property the class does not have, which the loader applies and ignores --
+  of a control, of the form, or of a component of the project, unless its source
+  mentions the word;
+- a `type` nothing can make (`Labl`), with the nearest one: an error, since the
+  form does not load. A class its module does not export, a part among the
+  controls and a control among the `components` are the same. Nothing is said when
+  a library in `uses` is missing or has a native half, which may bring the class;
+- a part (`Timer`, `Connection` …) with no name, a name the form already has, a
+  property it has not got or a value its setter refuses -- errors, in the
+  setter's own words: `Timer.Delay: expected milliseconds, 0 or more -- not abc`;
 - a value of an enumerated property that is not one of its values
   (`Widget.PropertyOptions`), on a control or on the form itself -- an error:
   the setter refuses it when the form loads. The spelling is exact (`"Center"`, not
@@ -111,9 +120,9 @@ IDE:
 | Class | |
 |---|---|
 | `Check` | the pass over the project. `new Check(host).run()` answers every finding and reports them through the host; `forget()` takes them back; `applyFix(finding)` applies the one repair a finding carries (a caption's `Label.For`), which is what `bintana check --fix` and the IDE's *Fix* both call |
-| `Names` | the member and handler checks, and the taken-away-name table. It asks the host for a component's events (`componentEvents(type)`) and for the owners of an exported name (`owners()`), and for what the libraries export (`libraryOwners()`) |
+| `Names` | the member and handler checks, and the taken-away-name table. It asks the host for a component's events (`componentEvents(type)`) and for the owners of an exported name (`owners()`), and for what the libraries export (`libraryOwners()`). `notAControl(type)` says why a form cannot make a type and `propertyOwner(type, key)` which runtime class a property answers from: they ask for the program's classes (`declaredClasses()`, from `Names.declaredClasses(texts)`) and whether those are all of them (`complete()`), and say nothing without them |
 | `Accessibility` | the three rules over a `.form`'s JSON, with `level(json)` and `kind(level)` |
-| `FormValues` | a value held to its property: `notAnOption(type, key, value)` (one of `Widget.PropertyOptions`), `notOfType(type, key, value)` (the type it declares), each answering the sentence or `""`, and `returnsOf(type, key)`. `Check` asks them of every `.form`, and the IDE's control port of every value an agent sets |
+| `FormValues` | a value held to its property: `notAnOption(type, key, value)` (one of `Widget.PropertyOptions`), `notOfType(type, key, value)` (the type it declares), each answering the sentence or `""`, `returnsOf(type, key)`, and `ofPart(type, properties)`, every value of a part its own setters refuse. `Check` asks them of every `.form`, and the IDE's control port of every value an agent sets |
 | `ProjectFile` | `project.btp` as a record: the keys it may hold, validation, and `Kind` |
 | `LaunchConfig` | one named launch configuration, as `project.btp` stores it |
 | `ProjectFiles` | the project's files and the `.form` beside a `.js`, for a console host; `isActive` / `activeFiles` / `sources` keep only the running build's platform variants (`Foo.<platform>.js`) and drop a plain file a host variant shadows |
