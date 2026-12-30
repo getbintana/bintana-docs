@@ -119,6 +119,12 @@ Application.OnSecondInstance = (args, directory) => {
 };
 ```
 
+**A second run that comes early waits.** Several files opened together start several
+copies at once: the ones that reach the first while it is still loading are kept and
+told in order once the startup form's `Form_Open` is over, so that is where to assign
+the handler. One that comes while the first is closing is the only instance left, and
+opens as any first run does.
+
 `Path.Join(directory, "/etc/x")` is `directory/etc/x`, **not** `/etc/x`, so an absolute
 path has to be told apart first, as above; and `Path.Absolute` resolves against the
 *first* instance's working directory, which is not where the second run was typed.
