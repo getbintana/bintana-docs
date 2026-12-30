@@ -129,7 +129,11 @@ so they may use what that platform has and this one lacks. A plain `Foo.js` is
 the fallback when there is no matching variant; when the two exist together the
 host variant wins and the plain file is not loaded. A `sources` (or a library's
 `worker`) list may name the logical file, a variant, or several variants of it:
-the host's file loads once and the others are skipped. `Environment.Platform`
+the host's file loads once and the others are skipped. An `import` of a path takes
+the same file: `import { X } from "./Foo.js"` reads the host's variant when there is
+one. It names the logical file and never another platform's, which is an error; so
+is a variant that imports its own logical name, since that is itself -- what the
+variants share goes in a file of another name. `Environment.Platform`
 answers the tag the build compares against (`"linux"`, `"windows"`, `"macos"`).
 The same rule applies to a library's `.js`; `bintana check` and the IDE read only
 the running platform's variant.

@@ -35,7 +35,10 @@ included, sorted by path. An empty list means the same as no list.
 running build's variant is read, others are not compiled at all; a plain `Foo.js`
 is the fallback, and is not loaded when its host variant exists beside it. A
 `sources` (or a library's `worker`) list may name the logical file or the
-variants: the host's loads once and the rest are skipped.
+variants: the host's loads once and the rest are skipped. `import { X } from
+"./Foo.js"` takes the host's variant too; importing another platform's file, or
+`./Foo.js` from inside `Foo.linux.js`, is an error -- what the variants share goes
+in a file of another name.
 `Environment.Platform` answers the tag (`"linux"`, `"windows"`, `"macos"`);
 `bintana check` and the IDE read only the running platform's variant too. The
 same rule applies to a library's `.js` and to a library's `worker` list.
