@@ -146,7 +146,9 @@ keeps reading the rest of the project.
   `RowList.Index` needs the rows that are its `children`, and `Tabs` and `Current` of a
   `Notebook` or a `Switcher` the pages that are. `Widget.DeferredProperties(type)` is the list when you need to know.
 
-A form with no `.form` file is legal; it is built from code.
+A class with no `.form` is built from its parent's, the nearest that has one; its own
+replaces the parent's whole, and nothing is merged. A form whose parents have none
+either is legal; it is built from code.
 
 ### design values
 

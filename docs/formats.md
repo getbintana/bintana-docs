@@ -49,7 +49,15 @@ Its `.form` is looked for in this order:
    `ui/Stepper.form`, whatever other `Stepper.form` the project or a library has;
 2. failing that, a `Stepper.form` anywhere in the project, the one nearest its
    root — for a class whose `.form` is in another folder. A `.form` with a `.js`
-   of its name beside it is that file's, never another class's.
+   of its name beside it is that file's, never another class's;
+3. failing that, **its parent's**, found the same way, and so on up: `class Invoice
+   extends Document` with no `Invoice.form` is built from `Document.form`. The
+   controls are names in its own methods too, except in a class with no name
+   (`new (class extends Document { … })()`), which writes `this.Name`.
+
+One of its own **replaces** the parent's whole, and nothing is merged: a method of
+the parent that uses a control the new `.form` does not have fails when it runs. A
+class that wants none of its parent's controls has a `.form` with no children.
 
 A `.record` file is looked for the same way. Two at the **same depth** with one
 name, and none beside the class, is a genuine ambiguity: the runtime refuses to
@@ -562,7 +570,8 @@ widget must be attached to its parent **before** `X`/`Y` are applied, or the
 coordinates never reach a live `GtkFixed`. The loader and `Container.AddNode()`
 both do it in that order.
 
-A form with no `.form` file is legal — it is built from code, and that is what
+A form with no `.form` file, its parents' included, is legal — it is built from
+code, and that is what
 `tests/widgets` does for its round-trip check.
 
 Note that the sentence about `GtkFixed` above is now `BtaFixed`, but the order is

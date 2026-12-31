@@ -4572,8 +4572,10 @@ the same as a new form; the only difference in the file is that a component has 
 `Text`, because it has no title bar.
 
 The IDE finds them by reading the code: `componentsInProject()` looks for
-`class <Base> extends Component` in each `<Base>.js` next to a `<Base>.form`. It
-cannot ask the class -- that class belongs to the project and is loaded in the
+`class <Base> extends Component` in each `<Base>.js` next to a `<Base>.form`, and for the
+classes that extend one of those: with a `.form` of their own or without, in which
+case they are drawn from their parent's, and the grid and the *Events* list have
+what both classes publish. It cannot ask the class -- that class belongs to the project and is loaded in the
 project's process, not the IDE's. What the declaration says is what the runtime
 will act on, so that is what the IDE reads.
 
@@ -4581,8 +4583,7 @@ The scan feeds two things, both from `listFiles()`:
 
 - the tree, where components are a group of their own;
 - `designer.setComponents(list)`, which rebuilds the palette with a `Project` tab,
-  one button per component, sized from the component's own `.form`. Each is
-  listed under the name a `.form` will use for it — `Partes.Chip`, not `Chip`.
+  one button per component, sized from the `.form` it is built from.
 
 Placing one creates a **stand-in**: the designer has the runtime's widgets and none
 of the project's, so there is nothing to instantiate. The stand-in is a `Component`
