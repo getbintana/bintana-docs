@@ -206,8 +206,8 @@ answer is `null` (see [Answering](#answering)), not a value with a hole in it.
 **This language, not a subset of it.** The worker builds its context the way
 the main thread does — the same `init` functions, then the same `rad.js` — so
 the classes are the same classes: `Decimal` and `Bytes` out of their own
-files, and `Dictionary`, `Regex`, `Stopwatch`, `Record`, `Field`, `Table` and
-`Namespace` out of the prelude. Plus `Console`'s writing half (`WriteLine`,
+files, and `Dictionary`, `Regex`, `Stopwatch`, `Record`, `Field` and `Table`
+out of the prelude. Plus `Console`'s writing half (`WriteLine`,
 `Write`, `Error`, `Style` and the facts -- not `Read*` or `Status`, which are
 the main thread's), `Logger`, `Day`/`Time`, `Hash`,
 `File` and `Directory` for reading, `Database`/`Sqlite`, and an `Application`

@@ -497,7 +497,7 @@ point — the directory ends up shaped like the view one reads it in.
 the first, and once the IDE writes there by default every project has it.
 `TOOL_DIRS` in `Classes` names the four folders a *tool* chose — `forms`,
 `components`, `modules` and the runtime's `po` — and `subfoldersOf` leaves them
-off the tree (it is also what keeps them from becoming namespaces, below); their files are gathered as though they were at the root, into the
+off the tree; their files are gathered as though they were at the root, into the
 categories they would have had anyway. This is not a new rule but the old one
 finally stated: **a folder the programmer organised is a node, a folder a tool
 named is not**, which is what `po/` had been doing alone since translations
@@ -509,9 +509,9 @@ somebody's file from them — and a `src/forms/` somebody nested is theirs, draw
 like any other. The Files view is untouched by all of it: there the folder is
 there, because on the disk it is.
 
-**And a folder is not a namespace**, which is what makes this safe to do by
-default: nothing about a folder's name reaches a class, so filing a file into
-`forms/` changes where it lives and not what its class is called. `startup` in a new project is still `Form1`, and the runtime finds a
+**A folder's name never reaches a class**, which is what makes this safe to do by
+default: filing a file into `forms/` changes where it lives and not what its class
+is called. `startup` in a new project is still `Form1`, and the runtime finds a
 form by name wherever the file is.
 
 The IDE's own tree is the first client: `ide/forms/` holds the twelve
@@ -529,8 +529,7 @@ offers the same four as its strip, one icon button each.
 
 **Project is a lie about the disk, deliberately.** A form's two files are one
 node, catalogues from anywhere gather under one category, the folders a tool
-named are not drawn at all, **the hierarchy is the namespaces and not the
-directories**, and everything is grouped by what it *is*. What it is not is a
+named are not drawn at all, and everything is grouped by what it *is*. What it is not is a
 *short* list: a file no kind claims — a `.txt`, a `.bin`, the `.gpx` of a track —
 sits under `Other`, so the file an application ships is never one the person who
 put it there cannot see.
@@ -1063,7 +1062,6 @@ nothing more is claimed. `ide/modules/Completion.js` answers the other half, thr
 | `this.MnuSave.` | the same, on a real `MenuItem`: `Enabled`, `Visible`, `Items`, `Value` |
 | `Btn1_` | `EventNames()`, most derived first, so `Ok_Click` comes before the mouse events |
 | `File.`, `Timer.`, `Confirm.` | `Widget.Members(name)` -- a global, a class of the runtime or a class of a library this project `uses`, statics included, each with its signature, what it answers and what it is for. A global that gains a member in C gains it here |
-| `Ide.` | what the project's own sources assign into that namespace |
 | `btn.`, `this.lbl.` | what a `new Foo()` **written in this file** says the name is: a widget class answers from the runtime, one of the project's from its own two files |
 | `this.ide.` | what a `/** @param {MainForm} ide */` line says. Nothing else can say it -- a constructor parameter has no `new` |
 
@@ -2945,9 +2943,8 @@ that runs* is a fact about the project that used to live only in a key of a file
 own would read `project.btp` once per form.
 
 Choosing it is *Set as startup form*, on the tree's context menu, which is where
-one is looking when the thought arrives. What is written down is the **qualified**
-name, because that is what the runtime looks a class up by: a form in a namespace
-whose bare name was written would not be found.
+one is looking when the thought arrives. What is written down is the name
+of the class.
 
 **The item acts on the file that is open, not on the row under the pointer.** That
 is what the File menu's Rename and Delete already do, and here it is not only

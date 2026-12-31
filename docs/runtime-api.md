@@ -200,8 +200,7 @@ returns the control, and a missing dictionary applies nothing, so a caller never
 has to check.
 
 Deleting a global takes away the *name*, not what it reached: `rad.js` captured
-the global object before it went, which is how `Namespace()` still publishes.
-That is also the pattern for anything else that needs a captured reference.
+the global object before it went. That is the pattern for anything else that needs a captured reference.
 
 **Still there**, because the language is made of them: `JSON` (a `.form` is
 JSON), `Map`/`Set`, `Date`, `Math`, generators, and every ordinary object and
@@ -2842,9 +2841,9 @@ top of a file, the shape the IDE used to rebuild inside its loops to stay out of
 trouble.
 
 **`Replace` replaces all.** The `g` that had to be remembered is not a flag any
-more. `count` is there for when one was genuinely meant — moving a class between
-namespaces rewrites its *declaration*, and a comment further down that happens to
-name it is not a second declaration.
+more. `count` is there for when one was genuinely meant — renaming a class
+rewrites its *declaration*, and a comment further down that happens to name it is
+not a second declaration.
 
 **A function is handed the `Match`.** JavaScript hands a replacer a list of
 arguments whose shape depends on how many groups the pattern happens to have,
@@ -2856,7 +2855,7 @@ control by looking for `\bButton1\b`, and a class name derived from a file calle
 `My.Form.form` has a dot in it that would otherwise match anything. The designer
 already refuses a control name that is not an identifier, so this is the second
 lock rather than the first — but the names that reach these patterns come from
-file names, from `Namespace()` declarations read out of a project's source, and
+file names and
 from `Widget.Name`, which the runtime does not check at all.
 
 **What this is not is a second engine.** .NET's balancing groups, conditionals,

@@ -36,63 +36,24 @@ A class is found by its **name**, from anywhere: `Widget.New("Stepper")` and a
 `.form` node of `"type": "Stepper"` both mean *the* Stepper of this project, and
 the runtime looks for `Stepper.form` throughout the tree.
 
-## Namespaces
+## How a class is named
 
-A folder full of classes can put them under one name:
+**A class goes by its own name, whatever folder its file is in.** `startup`, the
+`type` of a control and `Widget.New` name it that way, with no dot:
+`Gadgets.Stepper` is refused with the word to write (`write 'Stepper'`), and
+`bintana check` says it before the run.
 
-```js
-/* Widgets/Stepper.js */
-Namespace("Widgets");
-
-Widgets.Stepper = class Stepper extends Component {
-    Up_Click() { this.Value = this.Value + 1; }
-};
-```
-
-```json
-{ "type": "Widgets.Stepper", "name": "Step1", "properties": { "Value": 5 } }
-```
-
-A namespace is an ordinary object on `globalThis` and nothing more — no module
-system of its own, nothing to import, no compile step. `Namespace("A.B")` nests, creating both.
-What it buys is that two folders may each have a `Stepper`.
-
-The namespace is declared **by the code**, not deduced from the directory: the
-runtime obeys what the file says. Nothing requires a folder to be a namespace,
-and the IDE asks before making one — it just keeps the two in step afterwards,
-because that is a sane convention. It never asks for `forms/`, `components/`,
-`modules/` or `po/`: those are folders a *tool* named, and a name nobody chose is
-not a namespace. The IDE's own classes live in `modules/` and answer to
-`Designer`, `TabSet` and so on — no folder named them `Modules.Designer`.
-
-### How a name resolves
-
-| written | resolved by |
-|---|---|
-| `Stepper` | the global lexical scope — a top-level `class` binds there, not onto `globalThis` |
-| `Widgets.Stepper` | a walk down properties from `globalThis`; no `eval` is involved |
-
-And its `.form` is looked for in this order:
+Its `.form` is looked for in this order:
 
 1. **beside the file the class is written in** — `ui/Stepper.js` takes
    `ui/Stepper.form`, whatever other `Stepper.form` the project or a library has;
-2. the qualified name, matched against the path (`Widgets/Stepper.form`);
-3. failing that, the bare last segment — so a class that calls itself
-   `Widgets.Stepper` still finds its file when the file sits elsewhere.
+2. failing that, a `Stepper.form` anywhere in the project, the one nearest its
+   root — for a class whose `.form` is in another folder. A `.form` with a `.js`
+   of its name beside it is that file's, never another class's.
 
-A `.record` file is looked for the same way. The last two are for a class whose
-`.form` is in another folder, and a `.form` with a `.js` of its name beside it is
-that file's, never another class's.
-
-For a **bare** name, the file nearest the project root wins. A class in no
-namespace conceptually lives at the top, so a project holding both
-`Stepper.form` and `Widgets/Stepper.form` resolves a plain `Stepper` to the
-first and `Widgets.Stepper` to the second. Putting one class in a namespace
-never breaks the one that was already there.
-
-Two files at the **same depth** with one name is a genuine ambiguity: neither is
-"the" one, the runtime refuses to load either and says so, and the IDE warns as
-soon as it lists the files. Putting each beside its class is the way out.
+A `.record` file is looked for the same way. Two at the **same depth** with one
+name, and none beside the class, is a genuine ambiguity: the runtime refuses to
+load either and says so. Putting each beside its class is the way out.
 
 Two modules may export classes of one name, and an `import` with `as` chooses in
 code. **A `.form` and `startup` have no `import`**: there a name two files export
@@ -509,10 +470,8 @@ this does not. It holds for a node's `type` and `name`, for `startup` and
 `año` as *"form: 'año' is not a usable control name"*, and both refusals are
 about the spelling rather than about the class being missing.
 
-A **folder** is the one place this is not a refusal: a folder whose name is not
-an identifier simply contributes no namespace prefix, and the classes under it
-stay findable by their bare names. A file is indexed whatever it is called; it
-is the *class* the code declares that has to be spellable.
+A **folder** and a file are found whatever they are called; it is the *class* the
+code declares that has to be spellable.
 
 The limit is the runtime's own and not the engine's, and it is worth knowing
 because nothing about it is obvious from an error that says a class was not
