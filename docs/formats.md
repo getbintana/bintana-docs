@@ -401,11 +401,12 @@ A child node:
 - `name` becomes `widget.Name`, is in scope as the bare name in the form's
   instance methods, and is the prefix of its handlers. It has to be a valid
   identifier **in ASCII** — see the note below, because that is narrower than
-  what JavaScript itself accepts. **Every control has one.** The loader builds
-  a node without it, but nothing can then reach the control — no handler, no
-  `this.<name>`, no row in the IDE's control tree — so `bintana check` warns,
-  and the IDE names it after its class (`Separator1`) when it opens the form,
-  which leaves the tab unsaved until the name is written. A `""` is refused.
+  what JavaScript itself accepts. **Every control has one**: a node
+  without it, or with `""`, is given its class and the first number free
+  (`Separator1`) as it loads. That number moves when another control takes it,
+  so `bintana check` warns, and the IDE writes the name when it opens the form,
+  which leaves the tab unsaved until it is saved. A name given that way is
+  `this.Separator1`, never the bare name.
 - `properties` are applied **in the order written**, as plain assignments. A
   value that is a **plain object or array** is written as JSON and assigned as
   the same shape — a report's `Sections` is the case — while a class instance is

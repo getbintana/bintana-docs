@@ -25,11 +25,11 @@ the library beside itself under `share/bintana/`; the source tree finds
 
 ## What it finds
 
-- two controls of one name, a `.form` losing the first one silently;
+- two controls of one name, only the last one answering to it;
 - a control with no name, said by its place in the file
-  (`children[2].children[1], a Separator, has no name`) -- a warning: it is
-  built, but no handler, no `this.<name>` and nothing in the IDE can reach it,
-  and the IDE names it after its class when it opens the form;
+  (`children[2].children[1], a Separator, has no name`) -- a warning: it
+  runs as its class and the first number free, which another control can move,
+  and the IDE writes the name when it opens the form;
 - a control named `Actions` or `Close` -- a read-only member or a method of
   `Form` -- which makes the form refuse to load;
 - a property the class does not have, which the loader applies and ignores --

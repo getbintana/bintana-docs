@@ -1831,7 +1831,7 @@ writing it wrong on purpose and watching what the runtime did:
 
 | Written | What happens |
 |---|---|
-| two controls of one name | the first is **gone**: two nodes in the file, one control on the window. A menu item and a command are bound by name too, so two of either is the same loss |
+| two controls of one name | only the last answers to it: both are on the window, and the name reaches one. A menu item and a command are bound by name too, so two of either is the same loss |
 | a control named `Actions` | `this.Actions` answers the *form's* actions, so the control has no name at all. The runtime refuses such a form now -- control, menu item and command alike -- so this reports it as an **error**: the program will not start, and saying so before it is run is the whole of what is left to do about it |
 | a control named `Close` | a **method** of `Form`: binding the control over it used to succeed and the form lost its own `Close()`. A control's methods are not writable now, so the runtime refuses that form too, and this is an **error** |
 | a property the class lacks | applied, ignored, never mentioned |
