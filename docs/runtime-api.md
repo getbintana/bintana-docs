@@ -4031,7 +4031,8 @@ the one that speaks to a network.
 
 `AddNode` / `BuildChildren` are the loader's job done in JS. Having both is what
 lets the designer display a form it is not running, and lets undo be a snapshot of
-the serialised tree instead of a list of inverse actions.
+the serialised tree instead of a list of inverse actions. They keep the loader's
+rules too: a tree that is wrong is refused before the container is touched.
 
 `Controls` is a view over the form's own widget-valued properties — everything the
 loader assigned by name. `Children`, by contrast, is the real containment tree, one

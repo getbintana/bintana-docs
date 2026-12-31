@@ -849,6 +849,14 @@ List.AddNode({ type: "Button", name: "B1", properties: { Text: "Go" } });
 created in code has no handler wired to it unless the form declares one by that
 name.
 
+A node keeps a `.form`'s rules, and the whole tree is asked before anything is
+built: a missing `type`, a class nobody has, a `name` that is no identifier, a
+`properties` that is not an object, `children` on what is no container, a `strip`
+where there is no tab strip or more than 128 levels throws with the container as
+it was. A value the control itself refuses (`Width: "x"`) is found while building:
+`AddNode` takes out what it had added; `BuildChildren` has emptied the container by
+then.
+
 **Anything that measures needs a frame first.** `OriginIn`, `PickAt`, `Bounds`
 and an unset `Width`/`Height` all read GTK's allocation, and a widget just
 created has none until the main loop runs again. `Form_Open` itself runs before

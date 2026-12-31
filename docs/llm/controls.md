@@ -317,8 +317,8 @@ Written in `rad.js` rather than in C, and on every widget just the same:
 | `LocalPoint(x, y, from)` | `[x, y]`: a point in another widget's coordinates, expressed in this container's |
 | `PickAt(x, y)` | the topmost child at that point, or `null`. **At any depth**: what comes back may be a label inside a panel inside a row |
 | `Reorder(child, index)` | moves a child among its siblings. The index counts them *without* the one being moved. **Every container with an order answers it**: a box, a `Grid`, a `Flow`, a `RowList`, a `Notebook`, a `Switcher`, a `Split` (the index names the half) and an `Overlay` (index `0` is the base layer, the one that fills). A `Fixed` refuses — there the order is the painting order, which is `Raise`/`Lower` |
-| `AddNode(node)` | builds a live widget from a `.form` node and adds it |
-| `BuildChildren(node)` | replaces the contents with that node's children |
+| `AddNode(node)` | builds a live widget from a `.form` node and adds it. A node that is not one is refused, and nothing is added |
+| `BuildChildren(node)` | replaces the contents with that node's children. A tree that is not one is refused with the contents as they were |
 
 Every container has all of this as well as everything under
 [`Widget`](#widget--inherited-by-everything).

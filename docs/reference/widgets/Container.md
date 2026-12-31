@@ -40,7 +40,8 @@ between [`Widget`](Widget.md) and the containers themselves. Everything on
 
 **And what `rad.js` adds** — `AddNode(node)`, which builds a live widget from a
 `.form` node and adds it, and `BuildChildren(node)`, which replaces the contents
-with that node's children. They are how a form is built, and how a program builds
+with that node's children. A tree that breaks a `.form`'s rules is refused before
+the container is touched. They are how a form is built, and how a program builds
 part of one at run time from a file.
 
 ## The two layout models
