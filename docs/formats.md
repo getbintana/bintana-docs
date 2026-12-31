@@ -74,9 +74,15 @@ not a namespace. The IDE's own classes live in `modules/` and answer to
 
 And its `.form` is looked for in this order:
 
-1. the qualified name, matched against the path (`Widgets/Stepper.form`);
-2. failing that, the bare last segment — so a class that calls itself
+1. **beside the file the class is written in** — `ui/Stepper.js` takes
+   `ui/Stepper.form`, whatever other `Stepper.form` the project or a library has;
+2. the qualified name, matched against the path (`Widgets/Stepper.form`);
+3. failing that, the bare last segment — so a class that calls itself
    `Widgets.Stepper` still finds its file when the file sits elsewhere.
+
+A `.record` file is looked for the same way. The last two are for a class whose
+`.form` is in another folder, and a `.form` with a `.js` of its name beside it is
+that file's, never another class's.
 
 For a **bare** name, the file nearest the project root wins. A class in no
 namespace conceptually lives at the top, so a project holding both
@@ -86,7 +92,12 @@ never breaks the one that was already there.
 
 Two files at the **same depth** with one name is a genuine ambiguity: neither is
 "the" one, the runtime refuses to load either and says so, and the IDE warns as
-soon as it lists the files. Qualifying the name is the way out.
+soon as it lists the files. Putting each beside its class is the way out.
+
+Two modules may export classes of one name, and an `import` with `as` chooses in
+code. **A `.form` and `startup` have no `import`**: there a name two files export
+is an error, which `bintana check` says before the run, and one of the two has to
+be renamed.
 
 ## project.btp
 

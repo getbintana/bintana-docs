@@ -47,9 +47,11 @@ second `Start` on the same task.
 | | |
 |---|---|
 | `Start(data, [options], [cancellable])` | serialises the message, loads the class's file in a fresh runtime on a fresh thread, builds the class, and calls `Run(msg)`. **Once** — a second `Start` is refused; work that repeats is a new `Task`. A `Cancellable` last stops it when raised, and stops every task given the same one; raised already, `Run` is not called and the task ends `Cancelled` |
-The file is found the way a form is: `<ClassName>.js` anywhere in the project
-or its libraries, the project shadowing a library. Two files claiming one
-name is refused naming the name; the class must be self-contained in its file.
+The file is the one the class is written in, which has to be named after it:
+`<ClassName>.js`. Two files may each export a `Job`, and the `import` that chose
+the class chose the file. A class written in a file of another name is looked for
+as `<ClassName>.js` anywhere in the project or its libraries, and there two files
+claiming one name are refused; the class must be self-contained in its file.
 
 `Timeout` is milliseconds before the run is aborted, absent waits forever.
 A [`Cancellable`](Cancellable.md) given last is shared: raising it stops every
