@@ -56,7 +56,8 @@ Its `.form` is looked for in this order:
    (`new (class extends Document { … })()`), which writes `this.Name`.
 
 One of its own **replaces** the parent's whole, and nothing is merged: a method of
-the parent that uses a control the new `.form` does not have fails when it runs. A
+the parent that uses a control the new `.form` does not have fails when it runs,
+and `bintana check` says so on that `.form`. A
 class that wants none of its parent's controls has a `.form` with no children.
 
 A `.record` file is looked for the same way. Two at the **same depth** with one
