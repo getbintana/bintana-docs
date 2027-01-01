@@ -62,6 +62,7 @@ library like any application's.
 | `Serve()` | Serves on stdin and stdout, for a `main` project an MCP client launches as a command: one JSON-RPC message (or batch) a line in, one answer a line out, nothing else on stdout -- diagnostics go to stderr through `Logger` or `Console.Error`. **It answers when the input ends**, the client gone, so it is the last thing `Main` does. The origin, host and token checks are the HTTP transport's: here the client owns the process. A tool answers when it returns: stdin is read one line at a time, so a held call (`call.Hold`) is refused rather than left waiting for a loop that is not turning. |
 | `Start([port])` | Starts listening. `port` is a TCP port, `0` (the default) for one the system picks, or a Unix socket path; the answer is `Url`. A second `Start` is refused. |
 | `Stop()` | Stops listening and drops every connection. Answers `true` when it was running; a second `Stop` is not an error. |
+| `Token` | The token every request must carry in `Authorization: Bearer <token>`, or it is `401`; `""` for an open loopback. It can be changed while the server listens: it is compared on every request, so a client holding the old one is refused from its next, and the port and a call already being answered stay as they are. Anything that is not a string is refused, rather than read as no token. |
 | `Tool(name, description, schema, handler, [options])` | Adds a tool the client can call. `schema` is the JSON Schema of its arguments, and **the arguments are checked against it** before the handler runs; `handler(args, call)` is the application's function, and what it returns is the tool's answer -- or, after `call.Hold()`, what it later passes to `call.Answer`. `options` says what kind of tool it is, which a client uses to decide what to ask the person first: `Title` is a name for people, `ReadOnly` that it changes nothing, `Destructive` that what it changes is lost, `Idempotent` that calling it twice is calling it once, `OpenWorld` that it reaches outside the application. A name is one per server; a handler is required. |
 | `Url` | The address a client connects to, `http://127.0.0.1:<port>/mcp` or `unix:<path>`, and `""` before `Start` and after `Stop`. |
 
@@ -72,7 +73,7 @@ library like any application's.
 | `Name`, `Version` | what the server says it is (`serverInfo`); `"bintana"` and `"1.0"` unless told |
 | `Instructions` | the sentence the client shows its model: which tool to call first, and what the others take |
 | `Host` | `"local"` (the default) listens on loopback only; `"any"` on every interface -- for a network you trust, and only with a `Token` |
-| `Token` | a request must carry `Authorization: Bearer <token>`, or it is `401`. `""` (the default) is an open loopback |
+| `Token` | The token every request must carry in `Authorization: Bearer <token>`, or it is `401`; `""` for an open loopback. It can be changed while the server listens: it is compared on every request, so a client holding the old one is refused from its next, and the port and a call already being answered stay as they are. Anything that is not a string is refused, rather than read as no token. |
 | `Origins` | the web origins whose pages may call it (`["http://localhost:5173"]`); none by default |
 
 ## A tool

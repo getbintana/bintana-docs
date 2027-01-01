@@ -40,6 +40,7 @@ is a canvas whose only drawing tool is the agent.
 | `Serve()` | Serves on stdin and stdout, for a `main` project an MCP client launches as a command: one JSON-RPC message (or batch) a line in, one answer a line out, nothing else on stdout -- diagnostics go to stderr through `Logger` or `Console.Error` | [serve](#serve) |
 | `Start([port])` | Starts listening | [start-and-stop](#start-and-stop) |
 | `Stop()` | Stops listening and drops every connection | [start-and-stop](#start-and-stop) |
+| `Token` | The token every request must carry in `Authorization | [start-and-stop](#start-and-stop) |
 | `Url` | The address a client connects to, `http://127.0.0.1:<port>/mcp` or `unix:<path>`, and `""` before `Start` and after `Stop` | [start-and-stop](#start-and-stop) |
 
 ## The constructor
@@ -51,7 +52,7 @@ is a canvas whose only drawing tool is the agent.
 | `Name`, `Version` | what the server says it is to the client (`serverInfo`); `"bintana"` and `"1.0"` unless told |
 | `Instructions` | the sentence the client shows its model: which tool to call first, and what the others take |
 | `Host` | `"local"` (the default) listens on loopback only; `"any"` on every interface -- a network you trust, and only with a `Token` |
-| `Token` | every request must carry `Authorization: Bearer <token>`, or it is `401`; `""` (the default) is an open loopback |
+| `Token` | The token every request must carry in `Authorization: Bearer <token>`, or it is `401`; `""` for an open loopback. It can be changed while the server listens: it is compared on every request, so a client holding the old one is refused from its next, and the port and a call already being answered stay as they are. Anything that is not a string is refused, rather than read as no token. |
 | `Origins` | the web origins whose pages may call it, such as `["http://localhost:5173"]`; none by default |
 
 ## What it leaves to the application
@@ -160,12 +161,18 @@ names it. A second tool with the same name is refused.
 |---|---|
 | `Start([port])` | Starts listening. `port` is a TCP port, `0` (the default) for one the system picks, or a Unix socket path; the answer is `Url`. A second `Start` is refused. |
 | `Stop()` | Stops listening and drops every connection. Answers `true` when it was running; a second `Stop` is not an error. |
+| `Token` | The token every request must carry in `Authorization: Bearer <token>`, or it is `401`; `""` for an open loopback. It can be changed while the server listens: it is compared on every request, so a client holding the old one is refused from its next, and the port and a call already being answered stay as they are. Anything that is not a string is refused, rather than read as no token. |
 | `Url` | The address a client connects to, `http://127.0.0.1:<port>/mcp` or `unix:<path>`, and `""` before `Start` and after `Stop`. |
 
 `Start` answers the address to give the client, with the port the system chose
 when it was asked for `0`. **Log it**, with the token: the person copies both
 into the client's configuration. A port somebody else holds, or a build with no
 libsoup, throws -- catch it and let the application go on without the server.
+
+**To revoke a token, assign another**: `server.Token = Random.Bytes(16).ToHex()`.
+There is no need to stop the server and start it on the same port, and it is
+better not to: between the two the port can be refused, which Windows does, and
+then the application is left with no server.
 
 Stop it when the form that owns it closes; a server left running keeps
 answering with handlers whose form is gone.
